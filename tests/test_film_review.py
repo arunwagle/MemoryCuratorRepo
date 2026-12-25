@@ -8,6 +8,25 @@ from memory_curator_engine.documentary import film, sanitation
 
 
 class TestFilmReview(unittest.TestCase):
+    def test_persistent_borders_block_review_but_fades_do_not(self):
+        scene = np.full((90, 160, 3), 90, dtype=np.uint8)
+        black = np.zeros_like(scene)
+        self.assertFalse(sanitation.has_black_borders(black))
+        for sidebars in (True, False):
+            frame = scene.copy()
+            if sidebars:
+                frame[:, :10] = frame[:, -10:] = 0
+            else:
+                frame[:6] = frame[-6:] = 0
+            plan = {"shots": [{"id": "a", "layers": [["a.mov", 0, 0.5]], "frames": 9}]}
+            with tempfile.TemporaryDirectory() as work:
+                result = sanitation.scan(
+                    [frame, scene, black] + [frame] * 6, plan, work
+                )
+            self.assertEqual(result["priority"], 1)
+            bars = next(f for f in result["findings"] if f["reason"] == "black borders")
+            self.assertEqual((bars["first"], bars["last"]), (3, 8))
+
     def test_obstruction_between_keyframes(self):
         scene = np.random.default_rng(1).integers(50, 180, (90, 160, 3), dtype=np.uint8)
         hand = scene.copy()

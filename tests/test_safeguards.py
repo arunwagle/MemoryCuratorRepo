@@ -10,6 +10,32 @@ from memory_curator_engine.discovery.index import fingerprint, knowledge, read, 
 
 
 class Safeguards(TestCase):
+    def test_widescreen_planning_keeps_originals_in_archive(self):
+        from memory_curator_engine.discovery import pilot
+
+        dims = {"wide": (1920, 1080), "phone": (1080, 1920), "square": (1080, 1080)}
+        sources = {k: {"width": w, "height": h} for k, (w, h) in dims.items()}
+        data = {
+            "sources": {k: {"duration": 5, "key": k} for k in dims},
+            "moments": {k: {"file": k, "start": 0, "end": 3} for k in dims},
+        }
+        wide = selection.widescreen_data(data, sources)
+        self.assertEqual(list(wide["moments"]), ["wide"])
+        self.assertEqual(set(wide["sources"]), set(dims))
+        self.assertEqual(set(data["moments"]), set(dims))
+        edit = {
+            "landscape": True,
+            "shots": {},
+            "timeline": [
+                dict(
+                    data["moments"]["phone"], id="custom", key="phone", direction="Ice"
+                )
+            ],
+        }
+        subset, story = pilot.sequence(wide, {}, edit)
+        with self.assertRaisesRegex(ValueError, "16:9"):
+            pilot.plan(subset, story, edit)
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

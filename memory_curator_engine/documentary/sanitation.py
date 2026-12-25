@@ -75,6 +75,20 @@ def reasons(row):
     return issues
 
 
+def has_black_borders(frame):
+    """Detect paired, flat black bands around visible content, excluding fades."""
+    y = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    h, w = y.shape
+    x, z = max(1, w // 40), max(1, h // 40)
+    if y[h // 4 : 3 * h // 4, w // 4 : 3 * w // 4].mean() < 30:
+        return False
+
+    def black(band):
+        return band.mean() < 12 and band.std() < 4
+
+    return (black(y[:, :x]) and black(y[:, -x:])) or (black(y[:z]) and black(y[-z:]))
+
+
 def scan(frames, plan, dest):
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
@@ -85,11 +99,20 @@ def scan(frames, plan, dest):
         worst = {}
         ranges = {}
         start = count
+        run = 0
         for _ in range(shot["frames"]):
             frame = next(frames, None)
             if frame is None:
                 raise ValueError("Film ends before the planned shot list")
             row = features(frame)
+            run = run + 1 if has_black_borders(frame) else 0
+            if run >= 6:
+                issue = "black borders"
+                ranges.setdefault(issue, [count - start - run + 1, 0])[1] = (
+                    count - start
+                )
+                if issue not in worst or run > worst[issue][0]:
+                    worst[issue] = (run, count, frame.copy())
             for issue in reasons(row):
                 score = {
                     "possible lens obstruction": row[0] + row[1],
@@ -135,7 +158,8 @@ def scan(frames, plan, dest):
     priority = sum(
         1
         for item in findings
-        if item["reason"] == "possible lens obstruction" and item["score"] > 0.55
+        if item["reason"] == "black borders"
+        or (item["reason"] == "possible lens obstruction" and item["score"] > 0.55)
     )
     report = {
         "priority": priority,

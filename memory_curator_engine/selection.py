@@ -182,6 +182,21 @@ def selected_timeline(data):
     return rows
 
 
+def widescreen_data(data, inventory):
+    """Keep the full source index for the archive but plan with native 16:9 shots."""
+    sources = {}
+    for name, src in data["sources"].items():
+        row = inventory[name]
+        width, height = row.get("width"), row.get("height")
+        # Older analysis records may lack dimensions. The export scan still applies.
+        wide = not (width and height) or width * 9 == height * 16
+        sources[name] = dict(src, widescreen=wide)
+    moments = {
+        mid: m for mid, m in data["moments"].items() if sources[m["file"]]["widescreen"]
+    }
+    return {**data, "sources": sources, "moments": moments}
+
+
 def validate_plans(folder, root, report, albums, reels, film):
     """Resolve edits against the inspected sources before starting any encoder."""
     from .discovery import pilot
@@ -220,6 +235,7 @@ def validate_plans(folder, root, report, albums, reels, film):
             or not 0 <= m["start"] < m["end"] <= src["duration"] + 0.02
         ):
             raise ValueError(f"Invalid source, day or time range for {mid}")
+    data = widescreen_data(data, sources)
     ordered = list(dict.fromkeys(m["day"] for m in data["moments"].values()))
     days = set(ordered)
     ranked = read(folder / "stories.json")["ranked"]

@@ -93,6 +93,12 @@ The review stage binds private renders to their plans, scans and soundtrack file
 
 ## Reviewing the timeline and Time Capsule
 
+MemoryCurator selects native 16:9 video for automatic widescreen edits. The private
+`widescreen-exclusions.json` lists recordings left out because of their shape.
+The Time Capsule still indexes those originals. Check that each cut fits the
+surrounding scene. Persistent black bars in a rendered shot trigger a high-priority
+review. Replace the shot with a matching wide view or cut it.
+
 The timeline uses wide shots in capture order. Check `timeline/edit.json` against the shared clock, keeping every usable day. The initial draft favors good footage and speech in each minute of a recording. Inspect the actual film and `timeline/sanitation/review.html` after edits. Dates based on fallback clocks still need review.
 
 The agent can enrich `memories.json` in the private workspace. Each key is a relative source path from `selection.json`. For example, a confirmed place and an observed detail can be recorded together.

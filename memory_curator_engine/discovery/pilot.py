@@ -60,6 +60,10 @@ def plan(data, story, edit):
             raise ValueError(f"At most three panels per shot at {mid}")
         for name, start, center in layers:
             src = data["sources"][name]
+            if edit.get("landscape") and src.get("widescreen") is False:
+                raise ValueError(
+                    f"Choose a full-width 16:9 recording instead of {name}"
+                )
             interval = {"key": src["key"], "start": start, "end": start + frames / FPS}
             if (
                 not 0 <= center <= 1

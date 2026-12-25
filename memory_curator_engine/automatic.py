@@ -524,7 +524,17 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
             )
         except books.NoUsablePhotos as exc:
             warnings.append(str(exc))
-    if videos:
+    if videos and (timeline_requested or film or reels_requested):
+        data = selection.widescreen_data(data, sources)
+        excluded = [
+            name for name, source in data["sources"].items() if not source["widescreen"]
+        ]
+        if excluded:
+            save(folder / "widescreen-exclusions.json", excluded)
+            warnings.append(
+                f"Excluded {len(excluded)} non-16:9 videos from widescreen edits. "
+                "See widescreen-exclusions.json."
+            )
         if data["moments"]:
             if timeline_requested and not (folder / "timeline/edit.json").exists():
                 save(folder / "timeline/edit.json", trip.propose(data))
