@@ -2,9 +2,17 @@
 
 MemoryCurator is a Python media curation engine for trips, reunions, weddings, events, and activity-based memories. It turns raw photos and videos into structured inventories, duplicate-safe manifests, quality-ranked media, story moments, PDF photo albums, selected activity timelines, Instagram reels, and documentary plans.
 
-The project is config-driven: change the trip YAML and activity folders, and the same engine can run on a Bali trip, a birthday, a road trip, or any future media collection.
+## Make a trip collection
+
+In Codex, invoke [$memory-curator](.agents/skills/memory-curator/SKILL.md) with the trip folder in context. The repository skill handles the editorial pass, rendering and quality review. No YAML, day announcements or shot list are required.
+
+For a local automatic first cut, install the project with `python -m pip install -e '.[discovery]'` and run `memory-curator create "/path/to/trip"`. Running `memory-curator create` inside the media folder works too. Find the results in a new numbered edition inside **MemoryCurator Output**. The existing YAML workflow remains available for individual phases.
 
 > Project status: **alpha**. The core pipeline is usable, but scoring, selection, and video-editing taste will keep evolving.
+
+[Build short and complete photo albums, reels and a trip documentary](docs/trip-editions.md) in a shared trip workspace.
+
+For hiking footage, [discover and review stories](docs/hike-stories.md) before cutting Reels or [building one chaptered documentary across the trip](docs/hike-stories.md#make-one-documentary-across-the-whole-hike). The standalone `discover-stories` command keeps evidence and clip reservations separate for each trip.
 
 ## Why This Exists
 

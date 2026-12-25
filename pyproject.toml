@@ -39,6 +39,7 @@ dependencies = [
   "pillow-heif>=0.15",
   "ImageHash>=4.3",
   "opencv-python>=4.9",
+  "av>=12",
   "imageio-ffmpeg>=0.6",
   "moviepy>=2.2",
   "librosa>=0.11",
@@ -48,6 +49,9 @@ dependencies = [
   "torch>=2.3",
   "open-clip-torch>=2.24",
 ]
+
+[project.optional-dependencies]
+discovery = ["faster-whisper>=1.1", "onnxruntime>=1.18", "huggingface-hub>=0.25", "tokenizers>=0.20"]
 
 [project.urls]
 Homepage = "https://github.com/arunwagle/MemoryCuratorRepo"

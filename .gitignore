@@ -61,3 +61,9 @@ MemoryCurator/**/.cache/
 MemoryCurator/**/*_cache.json
 MemoryCurator/**/semantic_embedding_cache.json
 MemoryCurator/**/segment_audit_cache.json
+
+# Private hike observations, review history and analysis cache
+.hikes/
+
+*.egg-info/
+MemoryCurator Output/

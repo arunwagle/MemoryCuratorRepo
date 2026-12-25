@@ -13,3 +13,5 @@ PyYAML>=6.0
 # Requires model weights to be available locally or downloadable at first use.
 torch>=2.3
 open-clip-torch>=2.24
+
+av>=12

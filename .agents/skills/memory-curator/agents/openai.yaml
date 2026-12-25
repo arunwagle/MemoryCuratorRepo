@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemoryCurator"
+  short_description: "Create albums, daily reels and one trip documentary"
+  default_prompt: "Use $memory-curator to turn this trip into photo albums, daily reels and a documentary."

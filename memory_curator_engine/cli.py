@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 from pathlib import Path
 
+from memory_curator_engine.discovery import command as discovery
 from memory_curator_engine.common.config import load_config
 from memory_curator_engine.common.phase_runner import run_placeholder_phase
 from memory_curator_engine.common.phases import PHASES, PHASES_BY_COMMAND
 from memory_curator_engine.common.reset import run_reset
 from memory_curator_engine.albums.report import run_album_builder
 from memory_curator_engine.dedupe.report import run_duplicate_detection, run_keeper_manifest
+from memory_curator_engine.documentary import hike
 from memory_curator_engine.documentary.report import run_documentary_builder
 from memory_curator_engine.inventory.report import inventory_from_config, run_inventory_jobs
 from memory_curator_engine.reels.report import REEL_VARIANTS, run_ranked_reels_by_activity, run_reel_builder, run_selected_timeline_fun_reel
@@ -107,6 +110,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     subparsers = parser.add_subparsers(dest="command")
+    discovery.configure(subparsers)
+    create = subparsers.add_parser("create", help="Build trip albums, daily reels and a documentary without configuration")
+    create.add_argument("folder", nargs="?", type=Path, default=Path.cwd())
+    create.add_argument("--plan-only", action="store_true", help="Prepare the editable trip before rendering")
+
     prompt_parser = subparsers.add_parser("prompt-guide", help="List phase prompts for prompt-only usage.")
     prompt_parser.add_argument("--phase", help="Show one phase prompt path by command name, for example reel-builder.")
 
@@ -166,6 +174,8 @@ def build_parser() -> argparse.ArgumentParser:
             phase_parser.add_argument("--ai", action="store_true", help="Use optional OpenAI classification after Python moment grouping.")
             phase_parser.add_argument("--no-ai", action="store_true", help="Force Python-only moment classification.")
         if phase.command == "album-builder":
+            phase_parser.add_argument("--trip", help="Private workspace name under .hikes")
+            phase_parser.add_argument("--photos", type=Path, help="Create a new two-edition trip plan from a photo folder")
             phase_parser.add_argument("--execute", action="store_true", help="Generate configured album PDFs. Dry run writes reports only.")
         if phase.command == "video-processing":
             phase_parser.add_argument("--execute", action="store_true", help="Generate configured video artifacts. Dry run writes metadata only.")
@@ -193,6 +203,8 @@ def build_parser() -> argparse.ArgumentParser:
                 help="Run one named activity from config. Can be passed more than once.",
             )
         if phase.command == "reel-builder":
+            phase_parser.add_argument("--trip", help="Private workspace name under .hikes")
+            phase_parser.add_argument("--recipe", type=Path, help="Reviewed trip edit JSON, including cinematic masters")
             phase_parser.add_argument("--execute", action="store_true", help="Render configured reels when rendering is enabled. Dry run writes plans only.")
             phase_parser.add_argument(
                 "--set",
@@ -208,6 +220,10 @@ def build_parser() -> argparse.ArgumentParser:
                 help=f"Render one variant or all. Choices: all, {', '.join(REEL_VARIANTS)}.",
             )
         if phase.command == "documentary-builder":
+            phase_parser.add_argument("--trip", help="Plan a documentary from a discovered hike")
+            phase_parser.add_argument("--story", help="Select a documentary treatment by exact title")
+            phase_parser.add_argument("--check-film", type=Path, help="Scan an existing hike film against the selected plan without rendering")
+            phase_parser.add_argument("--writer", type=Path, help="Trusted documentary writer for a new hike plan")
             phase_parser.add_argument("--execute", action="store_true", help="Finalize documentary story plans and render the documentary when rendering is enabled.")
 
     return parser
@@ -544,6 +560,60 @@ def main() -> int:
 
     command = args.command or "inventory"
     project_root = Path.cwd().resolve()
+
+    if command == "create":
+        from memory_curator_engine.automatic import create
+        try:
+            return create(args.folder, project_root, args.plan_only)
+        except (ValueError, OSError, ImportError, subprocess.SubprocessError) as exc:
+            parser.error(str(exc))
+
+    if command in ("album-builder", "reel-builder") and (
+        args.trip or getattr(args, "photos", None) or getattr(args, "recipe", None)
+    ):
+        if not args.trip or not re.fullmatch(r"[\w][\w .-]*", args.trip):
+            parser.error("Use --trip with a simple workspace name")
+        folder = project_root / ".hikes" / args.trip
+        try:
+            if command == "album-builder":
+                from memory_curator_engine.albums import books
+                return books.run(folder, args)
+            if not args.recipe:
+                parser.error("Trip reels require --recipe")
+            from memory_curator_engine.discovery import cinema, pilot
+            from memory_curator_engine.discovery.index import read
+            edit = read(args.recipe)
+            stories = read(folder / "stories.json")["ranked"]
+            story = next((s for s in stories if s["title"] == edit["title"]), None)
+            if story is None:
+                raise ValueError("Recipe title missing from reviewed stories")
+            if args.execute:
+                renderer = cinema if "master" in edit else pilot
+                renderer.run(folder, args.recipe)
+            else:
+                data = read(folder / "knowledge.json")
+                if "master" in edit:
+                    shots = cinema.prepare(data, story, edit)
+                else:
+                    shots = pilot.plan(*pilot.sequence(data, story, edit), edit)
+                print(edit["title"], len(shots), "shots, dry run")
+            return 0
+        except (ValueError, KeyError, TypeError, OSError, ImportError, subprocess.SubprocessError) as exc:
+            parser.error(str(exc))
+
+    if command == "documentary-builder" and (args.trip or args.story or args.writer or args.check_film):
+        if not args.trip:
+            parser.error("Hike documentary options require --trip")
+        try:
+            return hike.run(args, project_root)
+        except (ValueError, KeyError, TypeError, OSError, ImportError, subprocess.SubprocessError) as exc:
+            parser.error(str(exc))
+
+    if command == "discover-stories":
+        try:
+            return discovery.run(args, project_root)
+        except (ValueError, TypeError, OSError, ImportError, subprocess.TimeoutExpired) as exc:
+            parser.error(str(exc))
 
     if command == "prompt-guide":
         return run_prompt_guide(args=args, project_root=project_root, parser=parser)
