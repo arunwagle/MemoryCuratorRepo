@@ -45,7 +45,20 @@ The agent builds the editions your footage supports. Find them in **`MemoryCurat
 
 ## How it works
 
-![The Codex agent runs the MemoryCurator skill, organizes the media, plans the stories, renders and reviews drafts, repeats edits when needed, and delivers a verified edition.](docs/MemoryCurator_Flow_Diagram.png)
+Before making the editions above, the agent works through six steps.
+
+| Step | What it does |
+| --- | --- |
+| Inventory | Lists photos and clips from each camera and puts them in capture order. |
+| Duplicate detection | Skips exact copies and flags similar shots for review. A second recording may have better sound or a different expression. |
+| Quality scoring | Checks sharpness, exposure and stability, then ranks each file for different uses. |
+| Media intelligence | Looks for people, scenery and signs, and transcribes speech when local models are available. |
+| Video processing | Finds usable excerpts and flags problems such as a hand covering the lens. |
+| Story builder | Chooses moments for distinct daily stories and connects the days into one documentary. |
+
+The agent then **reviews private drafts** for missing days, repeated footage, awkward crops and audio issues. It fixes problems and checks the revised drafts again. Before delivery, MemoryCurator verifies that the sources and reviewed files still match.
+
+![The Codex agent runs the skill, plans stories from the media, builds five types of output, repeats review after fixes and delivers a verified edition.](docs/MemoryCurator_Flow_Diagram.png)
 
 The agent keeps drafts, transcripts and working files in `.hikes/` in the repository. It leaves originals in place and never posts to social media. **Keep the Time Capsule private.** It can contain names, sign text and conversations. It includes previews and references, so keep your original media and backups.
 
