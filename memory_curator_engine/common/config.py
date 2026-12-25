@@ -9,8 +9,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-
 Config = dict[str, Any]
+
+
+class ConfigError(ValueError):
+    """An invalid setting in a user-provided configuration."""
 
 
 def load_config(path: Path) -> Config:
@@ -23,9 +26,12 @@ def load_config(path: Path) -> Config:
     except ImportError:
         return parse_simple_yaml(text)
 
-    loaded = yaml.safe_load(text)
+    try:
+        loaded = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        raise ConfigError(f"Invalid YAML in {path}: {exc}") from exc
     if not isinstance(loaded, dict):
-        raise ValueError(f"Configuration root must be a mapping: {path}")
+        raise ConfigError(f"Configuration root must be a mapping: {path}")
     return loaded
 
 

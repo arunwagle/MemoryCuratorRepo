@@ -53,3 +53,8 @@ MemoryCurator/**/segment_audit_cache.json
 
 *.egg-info/
 MemoryCurator Output/
+
+# Local package builds and release checks
+build/
+dist/
+.coverage

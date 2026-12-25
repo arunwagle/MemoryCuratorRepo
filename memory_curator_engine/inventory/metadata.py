@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-import os
 import shutil
 import struct
 import subprocess
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import BinaryIO, Iterable
+from typing import BinaryIO
 
-from memory_curator_engine.common.media import MediaMetadata, VIDEO_EXTENSIONS
+from memory_curator_engine.common.media import VIDEO_EXTENSIONS, MediaMetadata
 
 
 @dataclass
@@ -133,7 +133,7 @@ def read_ifd_tag_value(tiff: bytes, ifd_offset: int, tag_id: int, endian: str) -
         entry = tiff[cursor : cursor + 12]
         if len(entry) != 12:
             return None
-        tag, field_type, count, value_or_offset = struct.unpack(f"{endian}HHII", entry)
+        tag, _field_type, _count, value_or_offset = struct.unpack(f"{endian}HHII", entry)
         if tag == tag_id:
             return value_or_offset
         cursor += 12
@@ -362,7 +362,7 @@ def pillow_capture_date(path: Path) -> tuple[str, str]:
     if not optional_module_available("PIL"):
         return "", ""
     try:
-        from PIL import Image, ExifTags  # type: ignore[import-not-found]
+        from PIL import ExifTags, Image  # type: ignore[import-not-found]
 
         if path.suffix.lower() in {".heic", ".heif"} and optional_module_available("pillow_heif"):
             from pillow_heif import register_heif_opener  # type: ignore[import-not-found]

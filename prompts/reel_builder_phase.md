@@ -338,7 +338,7 @@ The interface should remain backend-neutral so the engine can be open-sourced wi
 
 Recommended library roles:
 
-- `opencv-python`: active default backend for frame sampling, color/edge heuristics, activity-fit validation, and wrong-activity rejection.
+- `opencv-python-headless`: active default backend for frame sampling, color/edge heuristics, activity-fit validation, and wrong-activity rejection.
 - `imageio-ffmpeg`: reliable FFmpeg discovery/helper library for video tooling.
 - `moviepy`: future high-level composition layer for overlays, previews, timeline manipulation, and complex edits when raw FFmpeg commands become too low-level.
 - `librosa` and `soundfile`: audio analysis for silence, energy, cheering/laughter candidates, and future beat-aware edits.

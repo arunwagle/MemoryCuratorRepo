@@ -5,23 +5,31 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import logging
 import re
 import subprocess
 import tempfile
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from statistics import mean
-from typing import Any, Callable, Iterable
+from typing import Any
 
-from memory_curator_engine.common.config import Config, config_value
 from memory_curator_engine.common.activity import ActivityProfile, load_activity_profile
+from memory_curator_engine.common.config import Config, config_value
 from memory_curator_engine.common.execution import ordered_map
-from memory_curator_engine.common.media_sets import configured_media_sets, media_set_activity_map
+from memory_curator_engine.common.media_sets import (
+    configured_media_sets,
+    media_set_activity_map,
+)
+from memory_curator_engine.common.paths import face_model_path as resolve_face_model
 from memory_curator_engine.common.paths import resolve_project_path
-from memory_curator_engine.inventory.report import inventory_jobs_from_config, parse_enabled
+from memory_curator_engine.inventory.report import (
+    inventory_jobs_from_config,
+    parse_enabled,
+)
 from memory_curator_engine.video.report import ffmpeg_executable
-
 
 REEL_CANDIDATE_COLUMNS = [
     "reel_id",
@@ -1042,6 +1050,8 @@ def inspect_segment_for_reel(
         audit = baseline_segment_audit(config, motion_score, audio_score, timeline, clip, moment, role)
         SEGMENT_AUDIT_CACHE[key] = audit
         return audit
+    import cv2
+
     try:
         audit = opencv_segment_audit(
             config,
@@ -1055,7 +1065,7 @@ def inspect_segment_for_reel(
             moment,
             role,
         )
-    except Exception as error:  # pragma: no cover - defensive fallback for codec/platform oddities.
+    except (cv2.error, OSError, ValueError, RuntimeError) as error:
         audit = baseline_segment_audit(config, motion_score, audio_score, timeline, clip, moment, role, f"opencv_fallback={type(error).__name__}")
     SEGMENT_AUDIT_CACHE[key] = audit
     return audit
@@ -1098,20 +1108,17 @@ def opencv_segment_audit(
     import cv2  # type: ignore[import-not-found]
     import numpy as np  # type: ignore[import-not-found]
 
-    if hasattr(cv2, "setLogLevel"):
-        try:
-            cv2.setLogLevel(0)
-        except Exception:
-            pass
     frames = sample_video_frames(cv2, source, start_seconds, end_seconds, max(3, config.intelligence_sample_frames))
     if not frames:
         return baseline_segment_audit(config, motion_score, audio_score, timeline, clip, moment, role, "no_frames")
 
     metrics = [frame_metrics(cv2, np, frame) for frame in frames]
     avg = average_metrics(metrics)
-    face_model_path = Path(str(config_value(config, "selected_timeline.face_filter.model_path", config_value(config, "album_builder.face_filter.model_path", "models/face_detection_yunet_2023mar.onnx"))))
-    if not face_model_path.is_absolute():
-        face_model_path = Path.cwd() / face_model_path
+    face_model_path = resolve_face_model(
+        Path.cwd(),
+        config_value(config, "selected_timeline.face_filter.model_path",
+                     config_value(config, "album_builder.face_filter.model_path", None)),
+    )
     face_threshold = float(config_value(config, "selected_timeline.face_filter.face_score_threshold", config_value(config, "album_builder.face_filter.score_threshold", 0.45)))
     face = face_presence_metrics(cv2, frames, face_model_path, face_threshold)
     text = candidate_context_text("", moment.get("moment_type", ""), role, timeline, clip, moment)
@@ -1136,11 +1143,8 @@ def opencv_segment_audit(
     muddy_water_run = is_atv_profile and avg["mud_ratio"] >= 0.24 and avg["vehicle_score"] >= 0.18 and avg["edge_density"] >= 0.14
     if muddy_water_run:
         tags.append("mud_water_run")
-    if is_atv_profile and avg["water_ratio"] >= 0.16 and avg["vehicle_score"] >= 0.12:
-        tags.append("water_crossing")
-    elif muddy_water_run:
-        tags.append("water_crossing")
-    elif is_rafting_profile and avg["water_ratio"] >= 0.16:
+    water_visible = avg["water_ratio"] >= 0.16
+    if muddy_water_run or (water_visible and (is_rafting_profile or (is_atv_profile and avg["vehicle_score"] >= 0.12))):
         tags.append("water_crossing")
     elif avg["water_ratio"] >= 0.22:
         tags.append("water")
@@ -1382,8 +1386,8 @@ def face_presence_metrics(cv2: Any, frames: list[Any], yunet_model_path: Path | 
     if yunet_model_path and yunet_model_path.exists() and hasattr(cv2, "FaceDetectorYN_create"):
         try:
             return face_presence_metrics_yunet(cv2, frames, yunet_model_path, score_threshold)
-        except Exception:
-            pass
+        except (cv2.error, OSError, ValueError, RuntimeError) as error:
+            logging.getLogger(__name__).debug("YuNet unavailable, trying cascade: %s", error)
     cv2_data = getattr(cv2, "data", None)
     haarcascades = getattr(cv2_data, "haarcascades", "") if cv2_data is not None else ""
     if not haarcascades or not hasattr(cv2, "CascadeClassifier"):
@@ -1437,7 +1441,7 @@ def face_presence_metrics_yunet(cv2: Any, frames: list[Any], model_path: Path, s
         detected: list[tuple[int, int, int, int]] = []
         if faces is not None:
             for face in faces:
-                x, y, w, h = [int(round(value)) for value in face[:4]]
+                x, y, w, h = [round(value) for value in face[:4]]
                 score = float(face[-1])
                 if score < score_threshold or w <= 0 or h <= 0:
                     continue
@@ -1538,9 +1542,8 @@ def speed_factor_for(config: ReelConfig, motion_score: float, audio_score: float
     if any(tag in tags for tag in ("lit_tunnel", "tunnel_or_shade", "mud_action", "mud_water_run", "water_crossing", "water_speed_run", "speed_action", "rough_motion")):
         if deterministic_percent(identity) >= clamp_fraction(config.speed_ramp_fraction) * 100.0:
             return 1.0
-        if config.variant == "action_audio" and any(tag in tags for tag in ("water_speed_run", "mud_water_run", "water_crossing", "lit_tunnel", "tunnel_or_shade", "speed_action", "rough_motion")):
-            if max(motion_score, audio_score) >= 70:
-                return min(config.max_speed_factor, 3.0)
+        if config.variant == "action_audio" and max(motion_score, audio_score) >= 70:
+            return min(config.max_speed_factor, 3.0)
         if max(motion_score, audio_score) >= 82:
             return 1.45
         if max(motion_score, audio_score) >= 58:
@@ -1948,9 +1951,7 @@ def choose_segment_window(config: ReelConfig, clip: dict[str, str], timeline: di
     target = config.max_segment_seconds
     if role == "hook":
         target = min(target, 4.0 if immersive else 2.8)
-    elif role == "reaction":
-        target = min(target, 6.0 if immersive else 4.0)
-    elif role == "closing":
+    elif role == "reaction" or role == "closing":
         target = min(target, 6.0 if immersive else 4.0)
     elif role == "action":
         if config.activity_profile.optimization_goal == "adventure":
@@ -2227,9 +2228,7 @@ def reel_speed_candidate(config: ReelConfig, candidate: ReelCandidate) -> bool:
         return True
     if config.activity_profile.optimization_goal == "adventure" and max(candidate.action_score, candidate.audio_energy_score, candidate.adventure_score) >= 70:
         return True
-    if config.activity_profile.optimization_goal == "cinematic" and max(candidate.cinematic_score, candidate.activity_score) >= 75:
-        return True
-    return False
+    return bool(config.activity_profile.optimization_goal == "cinematic" and max(candidate.cinematic_score, candidate.activity_score) >= 75)
 
 
 def opening_priority(candidate: ReelCandidate) -> int:
@@ -2561,14 +2560,13 @@ def remove_waterfall_story_regressions(config: ReelConfig, candidates: list[Reel
     min_keep = max(10, int(len(candidates) * 0.48))
     for candidate in candidates:
         stage = waterfall_story_stage(candidate)
+        can_skip = len(candidates) - len(kept) > min_keep
         if not main_water_started and stage <= 1:
             setup_count += 1
-            if setup_count > 4 and not waterfall_high_memory_transition(candidate):
-                if len(candidates) - len(kept) > min_keep:
-                    continue
-        if main_water_started and stage <= 1 and not waterfall_valid_closing(candidate):
-            if len(candidates) - len(kept) > min_keep:
+            if can_skip and setup_count > 4 and not waterfall_high_memory_transition(candidate):
                 continue
+        if can_skip and main_water_started and stage <= 1 and not waterfall_valid_closing(candidate):
+            continue
         kept.append(candidate)
         if stage >= 3:
             main_water_started = True
@@ -2792,18 +2790,7 @@ def selected_timeline_layout_limit(config: ReelConfig, layout_key: str) -> int:
 
 
 def selected_timeline_candidate_text(candidate: ReelCandidate) -> str:
-    return " ".join(
-        [
-            candidate.source_media_path,
-            candidate.moment_type,
-            candidate.moment_title,
-            candidate.timeline_label,
-            candidate.candidate_role,
-            candidate.activity_reason,
-            candidate.audit_reason,
-            candidate.visual_tags,
-        ]
-    ).lower()
+    return f"{candidate.source_media_path} {candidate.moment_type} {candidate.moment_title} {candidate.timeline_label} {candidate.candidate_role} {candidate.activity_reason} {candidate.audit_reason} {candidate.visual_tags}".lower()
 
 
 def source_event_coverage_limit(tag: str) -> int:
@@ -2914,7 +2901,7 @@ def aspect_ratio_for(config: ReelConfig) -> str:
 def output_file_for(config: ReelConfig) -> Path:
     safe_id = slugify(config.reel_id)
     safe_style = slugify(config.variant or config.style)
-    duration = int(round(config.target_duration_seconds))
+    duration = round(config.target_duration_seconds)
     orientation = "vertical" if config.render.height > config.render.width else "landscape"
     return config.exports_dir / f"{safe_id}_{safe_style}_{duration}s_{orientation}.mp4"
 
@@ -3228,7 +3215,7 @@ def render_segment(ffmpeg: str, config: ReelConfig, project_root: Path, selectio
         )
     command.extend(["-t", f"{output_duration:.3f}", "-movflags", "+faststart", str(destination)])
     try:
-        subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        subprocess.run(command, check=True, capture_output=True)
     except subprocess.CalledProcessError:
         if destination.exists():
             destination.unlink()
@@ -3284,7 +3271,7 @@ def render_silent_audio_segment(
         "+faststart",
         str(destination),
     ]
-    subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    subprocess.run(command, check=True, capture_output=True)
 
 
 def command_without_audio(command: list[str]) -> list[str]:
@@ -3435,7 +3422,7 @@ def add_music_track(ffmpeg: str, config: ReelConfig, project_root: Path, video_f
         f"volume={config.render.music_volume:.3f}",
         str(destination),
     ]
-    subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    subprocess.run(command, check=True, capture_output=True)
 
 
 def video_filter_for(transform: str, config: ReelConfig, duration: float | None = None, speed_factor: float = 1.0) -> str:
@@ -4007,7 +3994,6 @@ def select_instagram_timeline_candidates(config: Config, candidates: list[ReelCa
     min_clips = int(config_value(config, "reel_builder.instagram.min_clips", 18))
     target_seconds = float(config_value(config, "reel_builder.instagram.duration_seconds", 90))
     max_speed = instagram_max_playback_speed(config)
-    budget_seconds = target_seconds * float(config_value(config, "reel_builder.instagram.budget_tolerance", 1.02))
     max_segments_per_source = int(config_value(config, "reel_builder.instagram.max_segments_per_source_video", 4))
     important_tags = [
         "lit_tunnel",

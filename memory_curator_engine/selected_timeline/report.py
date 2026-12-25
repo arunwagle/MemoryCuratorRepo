@@ -17,7 +17,10 @@ from typing import Any
 from memory_curator_engine.common.activity import load_activity_profile
 from memory_curator_engine.common.config import Config, config_value
 from memory_curator_engine.common.execution import ordered_map
-from memory_curator_engine.common.media_sets import configured_media_sets, media_set_activity_map
+from memory_curator_engine.common.media_sets import (
+    configured_media_sets,
+    media_set_activity_map,
+)
 from memory_curator_engine.common.paths import resolve_project_path
 from memory_curator_engine.inventory.report import parse_enabled
 from memory_curator_engine.reels.report import (
@@ -36,16 +39,15 @@ from memory_curator_engine.reels.report import (
     load_reel_config,
     load_segment_audit_cache,
     load_source_chronology_index,
-    path_text,
     parse_media_sets,
+    path_text,
     render_reel,
-    save_segment_audit_cache,
     sample_video_frames,
+    save_segment_audit_cache,
     select_master_highlight,
     selected_timeline_candidate_text,
     write_csv,
 )
-
 
 OPENCLIP_STATE: dict[str, Any] = {}
 
@@ -243,7 +245,7 @@ def selected_timeline_overlap(left: set[str], right: set[str]) -> float:
 
 
 def selected_timeline_preserve_selection(config: Config, selection: ReelSelection) -> bool:
-    preserve_tags = set(
+    preserve_tags = {
         str(item)
         for item in config_value(
             config,
@@ -264,20 +266,13 @@ def selected_timeline_preserve_selection(config: Config, selection: ReelSelectio
                 "sunset",
             ],
         )
-    )
+    }
     tags = selected_timeline_tag_set(selection)
     if tags.intersection(preserve_tags):
         return True
     memory_profiles = {"stay", "beach", "restaurants", "savaya", "clubbing"}
     candidate_profile = (selection.candidate.media_set or selection.candidate.activity or "").lower()
-    if (
-        candidate_profile in memory_profiles
-        and selection.candidate.final_reel_score >= 82
-        and selection.candidate.activity_confidence >= 80
-        and tags.intersection({"pool", "water", "scenic", "landscape", "group_reaction", "face_visible", "people_visible"})
-    ):
-        return True
-    return False
+    return bool(candidate_profile in memory_profiles and selection.candidate.final_reel_score >= 82 and selection.candidate.activity_confidence >= 80 and tags.intersection({"pool", "water", "scenic", "landscape", "group_reaction", "face_visible", "people_visible"}))
 
 
 def selected_timeline_has_face(selection: ReelSelection) -> bool:
@@ -390,9 +385,9 @@ def selected_timeline_repetition_reason(
         existing_layout = selected_timeline_layout_signature(existing)
         visual_overlap = selected_timeline_overlap(visual, existing_visual)
         background_overlap = selected_timeline_overlap(background, existing_background)
-        if layout and existing_layout and layout == existing_layout and max(visual_overlap, background_overlap) >= overlap_threshold:
-            similar_count += 1
-        elif background and background_overlap >= overlap_threshold and selected_timeline_tag_set(selection).intersection({"face_visible", "people_visible"}):
+        same_layout = layout and layout == existing_layout and max(visual_overlap, background_overlap) >= overlap_threshold
+        same_background = background and background_overlap >= overlap_threshold
+        if same_layout or (same_background and selected_timeline_tag_set(selection).intersection({"face_visible", "people_visible"})):
             similar_count += 1
     if similar_count >= max_similar:
         return f"similar visual/background signature repeated {similar_count + 1} times"
@@ -464,8 +459,8 @@ def compute_openclip_embedding(config: Config, source_path: Path, start_seconds:
         return []
     try:
         import cv2  # type: ignore[import-not-found]
-        from PIL import Image  # type: ignore[import-not-found]
         import torch  # type: ignore[import-not-found]
+        from PIL import Image  # type: ignore[import-not-found]
     except ImportError:
         return []
     frames = sample_video_frames(cv2, source_path, start_seconds, end_seconds, int(config_value(config, "selected_timeline.semantic_similarity.sample_frames", 3)))
@@ -527,7 +522,7 @@ def openclip_state(config: Config) -> dict[str, Any]:
         model, _, preprocess = open_clip.create_model_and_transforms(key[0], pretrained=pretrained, device=device)
         tokenizer = open_clip.get_tokenizer(key[0])
         model.eval()
-    except Exception:
+    except (OSError, RuntimeError, ValueError, KeyError, ImportError):
         OPENCLIP_STATE["disabled"] = True
         return {}
     OPENCLIP_STATE.clear()

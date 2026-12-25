@@ -1,6 +1,7 @@
 """Offline zero-shot scene suggestions for review, not verified descriptions."""
 
 import math
+import sys
 
 from memory_curator_engine.reels.report import frame_metrics
 
@@ -47,6 +48,15 @@ def model_file(name, download=False):
 
 
 def prepare(model):
+    if sys.platform == "darwin":
+        from .av_worker import session
+
+        with session() as request:
+            return request("prepare", model)
+    return prepare_local(model)
+
+
+def prepare_local(model):
     from faster_whisper.utils import download_model
 
     download_model(model)

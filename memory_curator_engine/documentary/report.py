@@ -15,7 +15,6 @@ from memory_curator_engine.common.paths import resolve_project_path
 from memory_curator_engine.inventory.report import parse_enabled
 from memory_curator_engine.video.report import ffmpeg_executable
 
-
 DOCUMENTARY_CHAPTER_COLUMNS = [
     "chapter_id",
     "chapter_order",
@@ -1140,11 +1139,11 @@ def render_documentary_segment(ffmpeg: str, config: DocumentaryConfig, project_r
         str(destination),
     ]
     try:
-        subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        subprocess.run(command, check=True, capture_output=True)
     except subprocess.CalledProcessError:
         if destination.exists():
             destination.unlink()
-        subprocess.run(documentary_command_without_audio(command), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        subprocess.run(documentary_command_without_audio(command), check=True, capture_output=True)
 
 
 def documentary_video_filter(config: DocumentaryConfig) -> str:

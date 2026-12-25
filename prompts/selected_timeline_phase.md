@@ -176,7 +176,7 @@ selected_timeline:
   face_filter:
     reject_person_without_face: yes
     backend: opencv_yunet
-    model_path: models/face_detection_yunet_2023mar.onnx
+    # Omit model_path to use the packaged YuNet detector.
     face_score_threshold: 0.45
     preserve_activity_events: yes
     person_focus_min_score: 0.27

@@ -12,9 +12,9 @@ from pathlib import Path
 
 from memory_curator_engine.common.config import Config, config_value
 from memory_curator_engine.common.media import PHOTO_EXTENSIONS
+from memory_curator_engine.common.paths import face_model_path as resolve_face_model
 from memory_curator_engine.common.paths import resolve_project_path
 from memory_curator_engine.inventory.report import parse_enabled
-
 
 ALBUM_CANDIDATE_COLUMNS = [
     "media_set",
@@ -257,9 +257,9 @@ def load_album_config(config: Config, project_root: Path) -> AlbumConfig:
         require_faces=parse_enabled(config_value(config, "album_builder.face_filter.require_faces", True), "album_builder.face_filter.require_faces"),
         min_faces=int(config_value(config, "album_builder.face_filter.min_faces", 1)),
         face_detection_backend=str(config_value(config, "album_builder.face_filter.backend", "opencv_yunet")),
-        face_detection_model=resolve_project_path(
+        face_detection_model=resolve_face_model(
             project_root,
-            config_value(config, "album_builder.face_filter.model_path", "models/face_detection_yunet_2023mar.onnx"),
+            config_value(config, "album_builder.face_filter.model_path", None),
         ),
         face_score_threshold=float(config_value(config, "album_builder.face_filter.score_threshold", 0.45)),
         exclude_cutoff_faces=parse_enabled(config_value(config, "album_builder.face_filter.exclude_cutoff_faces", True), "album_builder.face_filter.exclude_cutoff_faces"),
@@ -480,7 +480,7 @@ def analyze_faces_yunet(source_path: Path, model_path: Path, score_threshold: fl
     try:
         import cv2  # type: ignore[import-not-found]
         import numpy as np  # type: ignore[import-not-found]
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise RuntimeError("Album Builder face filtering requires opencv-python and numpy. Install requirements and rerun album-builder.") from exc
     if hasattr(cv2, "setLogLevel"):
         cv2.setLogLevel(0)
@@ -505,7 +505,7 @@ def analyze_faces_haar(source_path: Path, edge_margin_ratio: float) -> FaceAnaly
     try:
         import cv2  # type: ignore[import-not-found]
         import numpy as np  # type: ignore[import-not-found]
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise RuntimeError("Album Builder face filtering requires opencv-python and numpy. Install requirements and rerun album-builder.") from exc
     if hasattr(cv2, "setLogLevel"):
         cv2.setLogLevel(0)
@@ -589,7 +589,7 @@ def image_dhash(source_path: Path, hash_size: int) -> str:
     except Exception:  # noqa: BLE001 - Pillow compatibility fallback.
         resampling = 1
     grayscale = image.convert("L").resize((hash_size + 1, hash_size), resampling)
-    pixels = list(grayscale.getdata())
+    pixels = grayscale.tobytes()
     bits: list[str] = []
     for row in range(hash_size):
         offset = row * (hash_size + 1)
@@ -655,7 +655,6 @@ def is_visually_similar_to_selected(config: AlbumConfig, candidate: PhotoCandida
             return True
         existing_time = captured_timestamp(existing.captured_at)
         close_in_time = candidate_time is not None and existing_time is not None and abs(candidate_time - existing_time) <= config.similarity_burst_window_seconds
-        same_moment = candidate.moment_id and candidate.moment_id == existing.moment_id
         if distance <= config.similarity_burst_distance and close_in_time:
             return True
         if config.similarity_imagehash_enabled and close_in_time:
@@ -1090,8 +1089,9 @@ def decode_album_image(path: Path):
             from pillow_heif import register_heif_opener  # type: ignore[import-not-found]
 
             register_heif_opener()
-        except Exception:  # noqa: BLE001 - HEIC support is optional.
-            pass
+        except (ImportError, OSError):
+            if path.suffix.lower() in {".heic", ".heif"}:
+                return None
 
         with Image.open(path) as image:
             return ImageOps.exif_transpose(image).convert("RGB")
@@ -1390,7 +1390,7 @@ def write_album_pdf(config: AlbumConfig, project_root: Path, album_size: str, se
     try:
         from reportlab.lib.pagesizes import A4, landscape
         from reportlab.pdfgen import canvas
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise RuntimeError("ReportLab is required for PDF album export. Install reportlab and rerun album-builder.") from exc
 
     output_path = pdf_album_path(config, album_size)
@@ -1504,7 +1504,6 @@ def run_album_builder(config: Config, project_root: Path, include_disabled: bool
         for source_variant in size.exclude_from:
             excluded_paths.update(item.candidate.media_path for item in selections_by_size.get(source_variant, []))
         selections_by_size[size.name] = select_album_size(album_config, project_root, candidates, size, excluded_paths)
-    all_selected = [item for selections in selections_by_size.values() for item in selections]
     copied_count = 0
     generated_pdf_count = 0
     if not album_config.dry_run:

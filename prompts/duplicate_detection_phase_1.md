@@ -90,7 +90,7 @@ Photo near-duplicate detection:
 Video near-duplicate detection:
 
 - Use content-based analysis.
-- Prefer OpenCV sampled frames when `opencv-python` is installed.
+- Prefer OpenCV sampled frames when `opencv-python-headless` is installed.
 - Sample frames at configurable positions such as 10%, 50%, and 90%.
 - Combine sampled frame visual hashes into a representative video hash.
 - Fall back to macOS `qlmanage` thumbnail hashing when OpenCV is unavailable.
@@ -218,22 +218,7 @@ duplicate_detection:
 
 ## Dependencies
 
-Use `requirements.txt` for optional stronger media analysis dependencies.
-
-The requirements file should use the Databricks PyPI proxy:
-
-```text
---index-url https://pypi-proxy.cloud.databricks.com/simple
-
-Pillow>=10.0
-pillow-heif>=0.15
-ImageHash>=4.3
-opencv-python>=4.9
-imageio-ffmpeg>=0.6
-moviepy>=2.2
-librosa>=0.11
-soundfile>=0.14
-```
+Use `pyproject.toml` for package dependencies. Install the base package from the checkout using `requirements.txt`. Only use `requirements-databricks.txt` in environments that require the Databricks proxy.
 
 Recommended setup:
 

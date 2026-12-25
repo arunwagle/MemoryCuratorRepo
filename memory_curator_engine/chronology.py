@@ -2,6 +2,7 @@
 
 import itertools
 import re
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 
@@ -77,6 +78,19 @@ def capture(path):
         "file modification time",
         None if path.suffix.lower() in PHOTO_EXTENSIONS else audio,
     )
+
+
+def trip_timeline(root, paths):
+    if sys.platform == "darwin" and any(
+        p.suffix.lower() not in PHOTO_EXTENSIONS for p in paths
+    ):
+        from .discovery.av_worker import session
+
+        with session() as request:
+            return request(
+                "timeline", str(root), [str(p.relative_to(root)) for p in paths]
+            )
+    return timeline(root, paths)
 
 
 def timeline(root, paths):

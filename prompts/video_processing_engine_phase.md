@@ -778,18 +778,7 @@ Use standard-library fallbacks where possible:
 - Metadata-only scoring.
 - Planned output paths without media extraction.
 
-The requirements file should include:
-
-```text
-Pillow>=10.0
-pillow-heif>=0.15
-ImageHash>=4.3
-opencv-python>=4.9
-imageio-ffmpeg>=0.6
-moviepy>=2.2
-librosa>=0.11
-soundfile>=0.14
-```
+Use the base dependencies in `pyproject.toml`. Install the `audio` extra for signal analysis or `discovery` for local transcription and scene models in the folder workflow.
 
 ## Acceptance Criteria
 

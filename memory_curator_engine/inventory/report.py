@@ -7,7 +7,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from memory_curator_engine.common.config import Config, config_value
+from memory_curator_engine.common.config import Config, ConfigError, config_value
 from memory_curator_engine.common.media import (
     INVENTORY_CSV_COLUMNS,
     MediaRecord,
@@ -124,7 +124,7 @@ def inventory_jobs_from_config(
     if isinstance(configured_sets, dict):
         for name, media_set in configured_sets.items():
             if not isinstance(media_set, dict):
-                raise ValueError(f"inventory.media_sets.{name} must be a mapping")
+                raise ConfigError(f"inventory.media_sets.{name} must be a mapping")
             if only_names is not None and name not in only_names:
                 continue
 

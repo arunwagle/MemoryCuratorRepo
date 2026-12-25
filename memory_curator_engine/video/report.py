@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import itertools
 import json
 import math
-import os
 import mimetypes
+import os
 import shutil
 import subprocess
 import tempfile
@@ -18,12 +19,17 @@ from pathlib import Path
 from statistics import mean
 from typing import Any
 
+from memory_curator_engine.common.activity import (
+    ActivityProfile,
+    activity_bucket,
+    activity_fit_score,
+    load_activity_profile,
+    purpose_scores,
+)
 from memory_curator_engine.common.config import Config, config_value
-from memory_curator_engine.common.activity import ActivityProfile, activity_fit_score, activity_bucket, load_activity_profile, purpose_scores
 from memory_curator_engine.common.media_sets import media_set_activity_map
 from memory_curator_engine.common.paths import resolve_project_path
 from memory_curator_engine.inventory.report import parse_enabled
-
 
 VIDEO_STAGES = [
     "scene-detection",
@@ -618,7 +624,7 @@ def boundaries_for_asset(config: VideoProcessingConfig, metrics: VideoMetrics, d
     while duration_seconds - previous > max_gap:
         previous += max_gap
         all_boundaries.append(round(previous, 3))
-    return sorted(set(value for value in all_boundaries if 0 < value < duration_seconds))
+    return sorted({value for value in all_boundaries if 0 < value < duration_seconds})
 
 
 def write_csv(path: Path, columns: list[str], rows: list[dict[str, object]]) -> None:
@@ -706,7 +712,7 @@ def run_scene_detection(
         boundaries = boundaries_for_asset(config, metrics, asset.duration_seconds)
         points = [0.0, *boundaries, round(asset.duration_seconds, 3)]
         scene_count = len(points) - 1
-        for index, (start, end) in enumerate(zip(points, points[1:]), start=1):
+        for index, (start, end) in enumerate(itertools.pairwise(points), start=1):
             start = round(start, 3)
             end = round(end, 3)
             if end - start <= 0:
@@ -954,12 +960,12 @@ def run_frame_analysis(
         end = safe_float(str(scene["end_seconds"]))
         step = max(config.frame_sample_every_seconds, 1)
         metric_timestamps = [sample.timestamp for sample in segment_samples(metrics, start, end)]
-        timestamps = sorted(set([start, min(end, start + (end - start) / 2), max(start, end - 0.1), *metric_timestamps[:8]]))
+        timestamps = sorted({start, min(end, start + (end - start) / 2), max(start, end - 0.1), *metric_timestamps[:8]})
         current = start
         while current < end and len(timestamps) < 8:
             timestamps.append(round(current, 3))
             current += step
-        for index, timestamp in enumerate(sorted(set(round(value, 3) for value in timestamps if start <= value <= end)), start=1):
+        for index, timestamp in enumerate(sorted({round(value, 3) for value in timestamps if start <= value <= end}), start=1):
             frame_id = f"{scene['scene_id']}_frame_{index:03d}"
             frame_path = frames_dir / asset.media_set / f"{frame_id}.jpg"
             if not config.dry_run and config.extract_frames_on_execute and ffmpeg_available():
@@ -1221,9 +1227,9 @@ def classify_audio_event(asset: VideoAsset, rms: float, rms_mean: float, rms_std
         if zcr > 0.08 or centroid > 2600:
             return "cheering_or_laughing_candidate", 0.62
         return "loud_reaction_candidate", 0.58
-    if asset.moment_type in {"rapids", "splash", "launch"} or "gopr" in asset.video_path.lower() or "gx" in asset.video_path.lower():
-        if rms > rms_mean * 0.7 and centroid > 900:
-            return "river_or_action_noise", 0.64
+    action = asset.moment_type in {"rapids", "splash", "launch"} or "gopr" in asset.video_path.lower() or "gx" in asset.video_path.lower()
+    if action and rms > rms_mean * 0.7 and centroid > 900:
+        return "river_or_action_noise", 0.64
     if 0.015 <= rms <= max(rms_mean + rms_std, 0.12) and 0.03 <= zcr <= 0.13:
         return "conversation_candidate", 0.5
     if centroid > 2500:
@@ -1234,7 +1240,7 @@ def classify_audio_event(asset: VideoAsset, rms: float, rms_mean: float, rms_std
 def run_transcript(config: VideoProcessingConfig, project_root: Path, assets: list[VideoAsset]) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     backend = config.transcript_backend.strip().lower()
-    summary = [f"# Transcript Summary\n", f"Backend: {backend}", ""]
+    summary = ["# Transcript Summary\n", f"Backend: {backend}", ""]
     if not config.transcript_enabled or backend == "none":
         summary.append("Transcript extraction skipped by config.")
     elif backend == "local_whisper":
@@ -1341,7 +1347,7 @@ def run_openai_transcript(config: VideoProcessingConfig, project_root: Path, ass
         source = resolve_project_path(project_root, asset.video_path)
         try:
             response = openai_transcribe_file(source, config.transcript_model, api_key)
-        except (urllib.error.URLError, ValueError, TimeoutError) as exc:
+        except (urllib.error.URLError, TypeError, ValueError, TimeoutError) as exc:
             message = f"OpenAI transcription failed for {asset.video_path}: {exc}"
             if config.transcript_required:
                 raise ValueError(message) from exc
@@ -1395,7 +1401,7 @@ def openai_transcribe_file(source: Path, model: str, api_key: str) -> dict[str, 
         payload = response.read().decode("utf-8")
     loaded = json.loads(payload)
     if not isinstance(loaded, dict):
-        raise ValueError("OpenAI transcription response was not a JSON object")
+        raise TypeError("OpenAI transcription response was not a JSON object")
     return loaded
 
 
@@ -1408,8 +1414,8 @@ def multipart_body(
     for name, value in fields.items():
         chunks.extend(
             [
-                f"--{boundary}\r\n".encode("utf-8"),
-                f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode("utf-8"),
+                f"--{boundary}\r\n".encode(),
+                f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode(),
                 str(value).encode("utf-8"),
                 b"\r\n",
             ]
@@ -1417,14 +1423,14 @@ def multipart_body(
     for name, (filename, mime_type, data) in files.items():
         chunks.extend(
             [
-                f"--{boundary}\r\n".encode("utf-8"),
-                f'Content-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'.encode("utf-8"),
-                f"Content-Type: {mime_type}\r\n\r\n".encode("utf-8"),
+                f"--{boundary}\r\n".encode(),
+                f'Content-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'.encode(),
+                f"Content-Type: {mime_type}\r\n\r\n".encode(),
                 data,
                 b"\r\n",
             ]
         )
-    chunks.append(f"--{boundary}--\r\n".encode("utf-8"))
+    chunks.append(f"--{boundary}--\r\n".encode())
     return b"".join(chunks)
 
 
@@ -1535,7 +1541,7 @@ def refine_timeline_with_ai(config: VideoProcessingConfig, rows: list[dict[str, 
         batch = rows[batch_start : batch_start + 25]
         try:
             refined.extend(refine_timeline_batch(config, api_key, batch))
-        except (urllib.error.URLError, ValueError, TimeoutError) as exc:
+        except (urllib.error.URLError, TypeError, ValueError, TimeoutError) as exc:
             message = f"Timeline AI labeling failed: {exc}"
             if config.timeline_ai_required:
                 raise ValueError(message) from exc
@@ -1637,7 +1643,7 @@ def post_openai_json(endpoint: str, api_key: str, payload: dict[str, Any]) -> di
     with urllib.request.urlopen(request, timeout=120) as response:
         loaded = json.loads(response.read().decode("utf-8"))
     if not isinstance(loaded, dict):
-        raise ValueError("OpenAI response was not a JSON object")
+        raise TypeError("OpenAI response was not a JSON object")
     return loaded
 
 
@@ -1779,13 +1785,11 @@ def run_video_processing(
         if video_config.frame_analysis.enabled:
             frames, count = run_frame_analysis(video_config, project_root, assets_by_path, scenes, clips, metrics_by_path)
             generated += count
-    if "audio-analysis" in stages_to_run or "timeline-builder" in stages_to_run:
-        if video_config.audio_analysis.enabled:
-            audio_events, count = run_audio_analysis(video_config, project_root, assets)
-            generated += count
-    if "transcript" in stages_to_run or "timeline-builder" in stages_to_run:
-        if video_config.transcript.enabled:
-            transcripts = run_transcript(video_config, project_root, assets)
+    if video_config.audio_analysis.enabled and ("audio-analysis" in stages_to_run or "timeline-builder" in stages_to_run):
+        audio_events, count = run_audio_analysis(video_config, project_root, assets)
+        generated += count
+    if video_config.transcript.enabled and ("transcript" in stages_to_run or "timeline-builder" in stages_to_run):
+        transcripts = run_transcript(video_config, project_root, assets)
     if "timeline-builder" in stages_to_run and video_config.timeline_builder.enabled:
         if not scenes:
             scenes, count = run_scene_detection(video_config, project_root, assets, metrics_by_path)

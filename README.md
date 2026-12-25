@@ -60,6 +60,8 @@ The agent then **reviews private drafts** for missing days, repeated footage, aw
 
 ![The Codex agent runs the skill, plans stories from the media, builds five types of output, repeats review after fixes and delivers a verified edition.](docs/MemoryCurator_Flow_Diagram.png)
 
+[Edit the workflow diagram in draw.io](docs/MemoryCurator_Flow_Diagram.drawio)
+
 ## Privacy and originals
 
 The agent keeps drafts, transcripts and working files in `.hikes/` in the repository. It leaves originals in place and never posts to social media.
@@ -68,6 +70,6 @@ The agent keeps drafts, transcripts and working files in `.hikes/` in the reposi
 
 ## Explore further
 
-[Workflow and CLI](docs/trip-editions.md) · [Editing stories](docs/hike-stories.md) · [Technical design](docs/TECHNICAL_DESIGN.md) · [Editable diagram](docs/MemoryCurator_Flow_Diagram.drawio) · [Project story](docs/MEMORYCURATOR_PROJECT_STORY.md)
+[Workflow and CLI](docs/trip-editions.md) · [Technical design](docs/TECHNICAL_DESIGN.md) · [Project story](docs/MEMORYCURATOR_PROJECT_STORY.md)
 
-[Prompt library](docs/PROMPT_ONLY_WORKFLOW.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+[Prompt library](docs/PROMPT_ONLY_WORKFLOW.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md)

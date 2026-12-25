@@ -3,6 +3,7 @@
 import hashlib
 import json
 import subprocess
+import sys
 
 from memory_curator_engine.common.media import VIDEO_EXTENSIONS
 
@@ -61,7 +62,17 @@ def analyze(root, out, files, stage, factory):
         save(dest, worker(root / name, dest))
 
 
-def speech(model_name):
+def speech(model_name, resources):
+    if sys.platform != "darwin":
+        return local_speech(model_name)
+    from .av_worker import session
+
+    request = resources.enter_context(session())
+    request("speech", model_name)
+    return lambda path, dest: request("transcribe", str(path.resolve()))
+
+
+def local_speech(model_name):
     import imageio_ffmpeg
     import numpy as np
     from faster_whisper import WhisperModel

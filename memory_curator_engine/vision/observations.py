@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ..albums.books import photo
 from ..common.media import PHOTO_EXTENSIONS
+from ..common.paths import BUNDLED_YUNET
 from ..discovery.index import read, save
 
 
@@ -75,12 +76,8 @@ def observe(root, folder, report, data):
                 entry = {"faces": None, "people": None, "text": [], "tags": []}
                 try:
                     if detector is None:
-                        model = (
-                            Path(__file__).resolve().parents[2]
-                            / "models/face_detection_yunet_2023mar.onnx"
-                        )
                         detector = cv2.FaceDetectorYN_create(
-                            str(model), "", (320, 320), 0.85
+                            str(BUNDLED_YUNET), "", (320, 320), 0.85
                         )
                     with photo(
                         root if not frame else folder.resolve(), path.resolve()

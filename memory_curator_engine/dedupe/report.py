@@ -12,10 +12,18 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from memory_curator_engine.common.config import Config, config_value
-from memory_curator_engine.common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, MediaRecord
+from memory_curator_engine.common.media import (
+    PHOTO_EXTENSIONS,
+    VIDEO_EXTENSIONS,
+    MediaRecord,
+)
 from memory_curator_engine.common.paths import resolve_project_path
-from memory_curator_engine.inventory.report import build_media_record, inventory_jobs_from_config, iter_media_files, parse_enabled
-
+from memory_curator_engine.inventory.report import (
+    build_media_record,
+    inventory_jobs_from_config,
+    iter_media_files,
+    parse_enabled,
+)
 
 DUPLICATE_GROUP_COLUMNS = [
     "media_set",
@@ -200,7 +208,7 @@ def pillow_hash_from_array(frame: object) -> tuple[int | None, str]:
 
 def difference_hash_from_pillow(image: object) -> int:
     resized = image.resize((9, 8)).convert("L")
-    pixels = list(resized.getdata())
+    pixels = resized.tobytes()
     if len(set(pixels)) < 4:
         raise ValueError("thumbnail has too little visual variation")
 
@@ -676,7 +684,7 @@ def build_duplicate_groups(records: list[HashedRecord], config: DuplicateConfig)
             )
         )
 
-    duplicate_groups.sort(key=lambda group: sorted(item.record.relative_path for item in group.items)[0])
+    duplicate_groups.sort(key=lambda group: min(item.record.relative_path for item in group.items))
     return duplicate_groups
 
 
@@ -697,9 +705,10 @@ def best_group_reason(indexes: list[int], reasons: dict[tuple[int, int], tuple[s
 def videos_are_comparable(left: MediaRecord, right: MediaRecord) -> bool:
     left_meta = left.metadata
     right_meta = right.metadata
-    if left_meta.width and right_meta.width and left_meta.height and right_meta.height:
-        if (left_meta.width, left_meta.height) != (right_meta.width, right_meta.height):
-            return False
+    left_size = (left_meta.width, left_meta.height)
+    right_size = (right_meta.width, right_meta.height)
+    if all(left_size) and all(right_size) and left_size != right_size:
+        return False
     if left_meta.duration_seconds is not None and right_meta.duration_seconds is not None:
         return abs(left_meta.duration_seconds - right_meta.duration_seconds) <= 2.0
     return True

@@ -5,13 +5,14 @@ import re
 import shutil
 import tempfile
 from collections import defaultdict
+from contextlib import ExitStack
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
 from . import editorial, selection
 from .albums import books
-from .chronology import timeline
+from .chronology import trip_timeline as timeline
 from .common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, inputs
 from .discovery import index, pilot
 from .discovery.index import read, save
@@ -99,6 +100,11 @@ def basic(path, dest):
 
 
 def analyze(root, folder, paths, clock, sources):
+    with ExitStack() as resources:
+        return _analyze(root, folder, paths, clock, sources, resources)
+
+
+def _analyze(root, folder, paths, clock, sources, resources):
     import cv2
 
     from .discovery.vision import vision
@@ -122,12 +128,12 @@ def analyze(root, folder, paths, clock, sources):
             audio = clock[name]["audio"]
             for stage, factory in [
                 ("vision-v1", vision),
-                ("speech-tiny", lambda: index.speech("tiny")),
+                ("speech-tiny", lambda: index.speech("tiny", resources)),
             ]:
                 target = folder / "cache" / stage / (record["key"] + ".json")
                 if not target.exists():
                     target.parent.mkdir(exist_ok=True, parents=True)
-                    if stage not in workers:
+                    if stage not in workers and (stage != "speech-tiny" or audio):
                         try:
                             workers[stage] = factory()
                         except (OSError, RuntimeError, ImportError, ValueError) as e:
@@ -135,7 +141,7 @@ def analyze(root, folder, paths, clock, sources):
                             warnings.append(
                                 f"{stage} unavailable, using local fallback ({type(e).__name__})"
                             )
-                    worker = workers[stage]
+                    worker = workers.get(stage)
                     if stage == "vision-v1":
                         try:
                             result = (worker or basic)(path, target)

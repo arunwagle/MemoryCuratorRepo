@@ -7,22 +7,32 @@ import re
 import subprocess
 from pathlib import Path
 
-from memory_curator_engine.discovery import command as discovery
-from memory_curator_engine.common.config import load_config
+from memory_curator_engine.albums.report import run_album_builder
+from memory_curator_engine.common.config import ConfigError, load_config
 from memory_curator_engine.common.phase_runner import run_memory_phase
 from memory_curator_engine.common.phases import PHASES, PHASES_BY_COMMAND
 from memory_curator_engine.common.reset import run_reset
-from memory_curator_engine.albums.report import run_album_builder
-from memory_curator_engine.dedupe.report import run_duplicate_detection, run_keeper_manifest
+from memory_curator_engine.dedupe.report import (
+    run_duplicate_detection,
+    run_keeper_manifest,
+)
+from memory_curator_engine.discovery import command as discovery
 from memory_curator_engine.documentary import hike
 from memory_curator_engine.documentary.report import run_documentary_builder
-from memory_curator_engine.inventory.report import inventory_from_config, run_inventory_jobs
-from memory_curator_engine.reels.report import REEL_VARIANTS, run_ranked_reels_by_activity, run_reel_builder, run_selected_timeline_fun_reel
+from memory_curator_engine.inventory.report import (
+    inventory_from_config,
+    run_inventory_jobs,
+)
+from memory_curator_engine.reels.report import (
+    REEL_VARIANTS,
+    run_ranked_reels_by_activity,
+    run_reel_builder,
+    run_selected_timeline_fun_reel,
+)
 from memory_curator_engine.scoring.report import run_quality_scoring
 from memory_curator_engine.selected_timeline.report import run_selected_timeline
 from memory_curator_engine.story.report import run_story_builder
 from memory_curator_engine.video.report import run_video_processing
-
 
 SKIP_HELP = "Skip a phase during run-all. Accepts command, config key, phase number, or comma-separated values."
 
@@ -54,7 +64,7 @@ def apply_reel_set_filter(config: dict, sets: list[str] | None) -> dict:
         return config
     reel_builder = config.setdefault("reel_builder", {})
     if not isinstance(reel_builder, dict):
-        raise ValueError("reel_builder config must be a mapping to use --set.")
+        raise ConfigError("reel_builder config must be a mapping to use --set.")
     reel_builder["media_sets"] = filtered
     return config
 
@@ -67,7 +77,7 @@ def apply_selected_timeline_set_filter(config: dict, sets: list[str] | None) -> 
         return config
     selected_timeline = config.setdefault("selected_timeline", {})
     if not isinstance(selected_timeline, dict):
-        raise ValueError("selected_timeline config must be a mapping to use --set.")
+        raise ConfigError("selected_timeline config must be a mapping to use --set.")
     selected_timeline["media_sets"] = filtered
     reel_builder = config.setdefault("reel_builder", {})
     if isinstance(reel_builder, dict):
@@ -81,9 +91,12 @@ def apply_run_all_set_filter(config: dict, sets: list[str] | None) -> dict:
     filtered = [item.strip() for item in sets if item.strip()]
     if not filtered:
         return config
-    media_sets = config.setdefault("inventory", {}).setdefault("media_sets", {})
+    inventory = config.setdefault("inventory", {})
+    if not isinstance(inventory, dict):
+        raise ConfigError("inventory must be a mapping to use run-all --set.")
+    media_sets = inventory.setdefault("media_sets", {})
     if not isinstance(media_sets, dict):
-        raise ValueError("inventory.media_sets must be a mapping to use run-all --set.")
+        raise ConfigError("inventory.media_sets must be a mapping to use run-all --set.")
     unknown = sorted(set(filtered) - set(media_sets))
     if unknown:
         raise ValueError(f"Unknown media set(s) for run-all --set: {', '.join(unknown)}")
@@ -110,7 +123,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers = parser.add_subparsers(dest="command")
     discovery.configure(subparsers)
-    create = subparsers.add_parser("create", help="Build trip albums, daily reels and a documentary without configuration")
+    create = subparsers.add_parser("create", help="Build albums, reels, a timeline, a documentary and a private Time Capsule from a folder")
     create.add_argument("folder", nargs="?", type=Path, default=Path.cwd())
     stages = create.add_mutually_exclusive_group()
     stages.add_argument("--plan-only", action="store_true", help="Prepare editable plans without rendering")

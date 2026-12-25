@@ -9,12 +9,17 @@ Use Python 3.10 or newer. From the repository root on macOS or Linux, run the fo
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[discovery]'
+python -m pip install -e '.[dev,discovery]'
 memory-curator --help
+python -m pip check
+ruff check .
+git ls-files -z '*.md' | xargs -0 python -m mdformat --check --number
+python scripts/check_release.py
 python -m unittest discover -s tests
+python scripts/smoke_trip.py
 ```
 
-For a Databricks proxy, see the [installation notes](docs/TECHNICAL_DESIGN.md#installation).
+The smoke test uses disposable media and a local model fallback. See the [release checklist](docs/OPEN_SOURCE_CHECKLIST.md) for packaging. For a Databricks proxy, see the [installation notes](docs/TECHNICAL_DESIGN.md#installation).
 
 ## Contribution guidelines
 

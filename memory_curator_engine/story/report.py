@@ -14,14 +14,21 @@ from pathlib import Path
 from statistics import mean
 from typing import Any
 
+from memory_curator_engine.common.activity import (
+    ActivityProfile,
+    activity_fit_score,
+    load_activity_profile,
+)
 from memory_curator_engine.common.config import Config, config_value
-from memory_curator_engine.common.activity import ActivityProfile, activity_fit_score, load_activity_profile
 from memory_curator_engine.common.execution import ordered_map
-from memory_curator_engine.common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, format_timestamp
+from memory_curator_engine.common.media import (
+    PHOTO_EXTENSIONS,
+    VIDEO_EXTENSIONS,
+    format_timestamp,
+)
 from memory_curator_engine.common.media_sets import media_set_activity_map
 from memory_curator_engine.common.paths import resolve_project_path
 from memory_curator_engine.inventory.report import parse_enabled
-
 
 MOMENTS_COLUMNS = [
     "moment_id",
@@ -586,13 +593,11 @@ def classify_moment_with_python(
         moment_type = "villa"
     elif "scenic" in taxonomy and (photo_count >= video_count or avg_activity < 55):
         moment_type = "scenic"
-    elif "group" in filenames and "group_photo" in taxonomy:
+    elif "group_photo" in taxonomy and ("group" in filenames or (photo_count >= 5 and video_count <= 1)):
         moment_type = "group_photo"
-    elif photo_count >= 5 and video_count <= 1 and "group_photo" in taxonomy:
-        moment_type = "group_photo"
-    elif total_video_seconds >= 120 and avg_activity >= 60 and "rapids" in taxonomy:
-        moment_type = "rapids"
-    elif video_count >= photo_count and ("movie" in uses or "instagram" in uses) and avg_activity >= 60 and "rapids" in taxonomy:
+    elif "rapids" in taxonomy and avg_activity >= 60 and (
+        total_video_seconds >= 120 or (video_count >= photo_count and ("movie" in uses or "instagram" in uses))
+    ):
         moment_type = "rapids"
     elif index <= len(ordered_defaults) and ordered_defaults[index - 1] in taxonomy:
         moment_type = ordered_defaults[index - 1]
@@ -771,7 +776,7 @@ def post_openai(endpoint: str, api_key: str, payload: dict[str, Any]) -> dict[st
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 - user-configured HTTPS endpoint.
+        with urllib.request.urlopen(request, timeout=60) as response:
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")

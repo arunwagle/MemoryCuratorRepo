@@ -24,3 +24,17 @@ MemoryCurator uses the [MIT license](../LICENSE). Review these items before each
 - [ ] Check the [prompt guide](PROMPT_ONLY_WORKFLOW.md) and phase examples with generic paths.
 - [ ] Review the [issue templates](../.github/ISSUE_TEMPLATE) and [pull request template](../.github/pull_request_template.md).
 - [ ] Match the release version and maturity label to [project metadata](../pyproject.toml). Explain optional model downloads and known limitations.
+
+## Build and verify a release candidate
+
+Start with a clean checkout and the [development environment](../CONTRIBUTING.md#development-setup). Keep one build in `dist/` so the checks can identify the exact pair of artifacts.
+
+```sh
+python -m build
+python -m twine check --strict dist/*
+python scripts/check_release.py dist
+```
+
+The [CI workflow](../.github/workflows/ci.yml) installs the base package on Linux and macOS. A separate job builds the source distribution and wheel, tests the installed wheel outside the checkout, and checks two offline deliveries. A green workflow is a prerequisite for release. Publishing is a separate maintainer decision.
+
+The source archive includes the repository skill, guides and prompt library. The wheel provides the Python CLI, Swift helper, YuNet detector and notices. Use a checkout for Codex skill discovery and the prompt guide. Review the [third-party notices](../NOTICE.md) before redistribution.

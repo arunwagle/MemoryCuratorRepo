@@ -148,7 +148,7 @@ def clamp_score(value: float) -> float:
 
 def source_camera_score(path: str | Path) -> float:
     name = Path(path).name.lower()
-    if name.startswith("gx") or "gopro" in name or name.startswith("gopr"):
+    if name.startswith(("gx", "gopr")) or "gopro" in name:
         return 100.0
     if name.startswith("img_") and name.endswith(".mov"):
         return 72.0

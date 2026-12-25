@@ -48,7 +48,7 @@ Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](MemoryCurator_Flow_Dia
 │   ├── inventory/                  # Phase 01
 │   ├── dedupe/                     # Phase 02
 │   ├── scoring/                    # Phase 03
-│   ├── vision/                     # Phase 04 local visual observations
+│   ├── vision/                     # Phase 04 observations and bundled YuNet model
 │   ├── story/                      # Phase 05
 │   ├── albums/                     # Phase 06
 │   ├── video/                      # Phase 07
@@ -60,7 +60,6 @@ Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](MemoryCurator_Flow_Dia
 ├── .agents/skills/memory-curator/  # Codex editorial workflow
 ├── .hikes/                         # Local plans and private drafts
 ├── prompts/                        # Design prompts and phase specs
-├── models/                         # Optional local ML models
 └── requirements.txt
 ```
 
@@ -74,29 +73,17 @@ source .venv/bin/activate
 python -m pip install -e '.[discovery]'
 ```
 
-If you prefer installing dependencies directly without package metadata:
+The source of truth for dependencies is [pyproject.toml](../pyproject.toml). Run these commands in a fresh environment from the repository root. Choose one installation for your use case.
 
-```bash
-pip install -r requirements.txt
-```
+| Installation                                  | Purpose                                                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `python -m pip install .`                     | Base CLI with headless OpenCV, NumPy, PyAV, FFmpeg, Pillow, HEIF, ImageHash, ReportLab and YAML support |
+| `python -m pip install -e '.[discovery]'`     | Skill setup with local speech and vision model support                                                  |
+| `python -m pip install '.[audio]'`            | Configured audio analysis with librosa and SoundFile                                                    |
+| `python -m pip install '.[semantic]'`         | Optional OpenCLIP similarity with PyTorch                                                               |
+| `python -m pip install -e '.[dev,discovery]'` | Local development and release checks                                                                    |
 
-For Databricks-proxy environments:
-
-```bash
-pip install -r requirements-databricks.txt
-pip install -e . --no-deps
-```
-
-The base installation includes the following libraries. The `discovery` extra adds local speech and scene model dependencies.
-
-- `Pillow`, `pillow-heif` for image loading, HEIC support, orientation handling, and PDF rendering preparation.
-- `ImageHash` for stronger perceptual image similarity.
-- `opencv-python` for frame sampling, motion analysis, face detection, visual scoring, and video introspection.
-- `imageio-ffmpeg` for bundled FFmpeg access when system FFmpeg is unavailable.
-- `moviepy` for future higher-level video editing workflows.
-- `librosa` and `soundfile` for audio feature extraction.
-- `reportlab` for PDF album generation.
-- `torch` and `open-clip-torch` for optional OpenCLIP semantic embeddings in Selected Timeline.
+Extras can be combined. The base video analyzer uses metadata when signal analysis is unavailable. Keep only one OpenCV distribution in an environment. `requirements.txt` installs the local base package. `requirements-databricks.txt` selects the Databricks proxy for that installation.
 
 ## Local Models, OpenCLIP, and Caches
 
@@ -104,7 +91,7 @@ MemoryCurator keeps ML models optional and configuration-driven. The pipeline sh
 
 Current model assets:
 
-- `models/face_detection_yunet_2023mar.onnx`: local OpenCV YuNet face detector used by Album Builder and Selected Timeline face/person eligibility checks.
+- `memory_curator_engine/vision/models/face_detection_yunet_2023mar.onnx`: local OpenCV YuNet face detector used by Album Builder and Selected Timeline face/person eligibility checks.
 - OpenCLIP `ViT-B-32` with `pretrained: openai`: optional semantic visual embedding model used by Selected Timeline when `selected_timeline.semantic_similarity.enabled: yes`.
 
 Example semantic configuration:
@@ -126,12 +113,12 @@ selected_timeline:
   face_filter:
     reject_person_without_face: yes
     backend: opencv_yunet
-    model_path: models/face_detection_yunet_2023mar.onnx
+    # Omit model_path to use the packaged YuNet detector.
 ```
 
 How model loading works:
 
-- OpenCV YuNet is stored directly in the repo under `models/`, so no download is needed at runtime for face detection.
+- OpenCV YuNet ships in the package with its [license notice](../NOTICE.md). A configured local model path overrides the default.
 - OpenCLIP model weights are managed by the `open_clip`/PyTorch stack. With `model: ViT-B-32` and `pretrained: openai`, the first run may download the checkpoint through the model registry used by `open_clip`, commonly via Hugging Face Hub or OpenCLIP's configured download source depending on package version.
 - The code sets `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` when configured, so Hugging Face Hub access does not silently use a personal token.
 - If you need fully offline or reproducible model loading, download the checkpoint yourself and set `selected_timeline.semantic_similarity.checkpoint_path` to the local file.
@@ -1225,7 +1212,7 @@ Preview the configured reset before making changes.
 python3 -m memory_curator_engine --config /path/to/trip.yaml reset
 ```
 
-Review the generated roots and any proposed file restorations. Adding `--execute` can restore previously moved media and remove files under the configured workflow and curated roots. Back up anything you intend to keep, including private phase workspaces under those roots. Never configure an originals folder as a generated root.
+Review the generated roots and any proposed file restorations. The reset command rejects protected directories, overlaps with configured source folders and conflicting restore targets. Adding `--execute` can restore previously moved media and remove files under the configured workflow and curated roots. Back up anything you intend to keep, including private phase workspaces under those roots. Never configure an originals folder as a generated root.
 
 ## Parallel Execution
 

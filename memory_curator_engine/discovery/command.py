@@ -3,6 +3,7 @@
 import json
 import re
 import subprocess
+from contextlib import ExitStack
 from pathlib import Path
 
 from .editor import BRIEF, packet, shortlist, workshop
@@ -75,7 +76,8 @@ def run(args, project):
     if args.prepare:
         prepare(model)
     analyze(root, out, files, "vision-v1", vision)
-    analyze(root, out, files, "speech-" + model, lambda: speech(model))
+    with ExitStack() as resources:
+        analyze(root, out, files, "speech-" + model, lambda: speech(model, resources))
     data = knowledge(out, files, settings, read(out / "notes.json", {}))
     moments = data["moments"]
     evidence = packet(moments, history)

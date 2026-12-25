@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
-from typing import Callable, Iterable, TypeVar
+from typing import TypeVar
 
 from memory_curator_engine.common.config import Config, config_value
-
 
 T = TypeVar("T")
 R = TypeVar("R")
