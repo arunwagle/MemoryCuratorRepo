@@ -1,5 +1,7 @@
 # Selected Timeline Phase Prompt
 
+> This design prompt describes the configurable pipeline. For the current agent workflow, see [Trip editions](../docs/trip-editions.md).
+
 Design and implement the Selected Timeline phase for MemoryCurator.
 
 ## Goal
@@ -184,7 +186,7 @@ selected_timeline:
 ## Commands
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine selected-timeline
-.venv/bin/python -B -m memory_curator_engine selected-timeline --set atv
-.venv/bin/python -B -m memory_curator_engine selected-timeline --set atv --execute
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml selected-timeline
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml selected-timeline --set atv
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml selected-timeline --set atv --execute
 ```

@@ -1,5 +1,7 @@
 # Video Processing Engine Phase Prompt
 
+> This design prompt describes the configurable pipeline. For the current agent workflow, see [Trip editions](../docs/trip-editions.md).
+
 Design and implement the Video Processing Engine for the MemoryCurator project.
 
 This phase should not be treated as a single monolithic video module. It should be an internal semantic video pipeline used by downstream creative phases such as Reel Builder, Documentary Builder, Time Capsule, and Media Intelligence.
@@ -14,20 +16,12 @@ MemoryCurator/07 Video Processing/
 
 It should create structured understanding of videos. It should not behave like Adobe Premiere, and it should not focus on modifying footage.
 
-No stabilization module should be included.
-
-Reason:
-
-- GoPro footage is already stabilized.
-- Meta glasses footage is already stabilized.
-- iPhone footage is already stabilized.
-- This project is AI Media Curation, not manual post-production.
-- The engine should understand media so later phases can make better creative decisions.
+Keep stabilization outside this phase. Camera settings vary, so measure motion and stability even for devices with built-in stabilization.
 
 The relationship should be:
 
 ```text
-Album Builder
+Story Builder + Quality Scoring
         |
         v
 Video Processing Engine
@@ -41,10 +35,9 @@ Video Processing Engine
         +-- Timeline Builder
         |
         v
-Reel Builder
-        |
-        v
-Documentary Builder
+Selected Timeline
+        |-- Reel Builder
+        `-- Documentary Builder
 ```
 
 More precisely, Video Processing should consume Story Builder and Quality Scoring outputs, then produce reusable video intelligence for:
@@ -142,25 +135,25 @@ Only video assets should be processed by this engine.
 Run full dry run:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine video-processing
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml video-processing
 ```
 
 Run full execute:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine video-processing --execute
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml video-processing --execute
 ```
 
 Run a single internal stage:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine video-processing --stage scene-detection
-.venv/bin/python -B -m memory_curator_engine video-processing --stage clip-segmentation
-.venv/bin/python -B -m memory_curator_engine video-processing --stage clip-scoring
-.venv/bin/python -B -m memory_curator_engine video-processing --stage frame-analysis
-.venv/bin/python -B -m memory_curator_engine video-processing --stage audio-analysis
-.venv/bin/python -B -m memory_curator_engine video-processing --stage transcript
-.venv/bin/python -B -m memory_curator_engine video-processing --stage timeline-builder
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml video-processing --stage scene-detection
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml video-processing --stage clip-segmentation
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml video-processing --stage clip-scoring
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml video-processing --stage frame-analysis
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml video-processing --stage audio-analysis
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml video-processing --stage transcript
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml video-processing --stage timeline-builder
 ```
 
 Dry run should generate metadata and planned output paths without extracting clips or thumbnails unless configured to allow lightweight previews.

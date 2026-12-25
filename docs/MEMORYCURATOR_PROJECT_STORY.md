@@ -1,8 +1,6 @@
 # Designing an AI That Understands Memories, Not Just Media
 
-**Total build time:** About one week  
-**Estimated read time:** 10-12 minutes  
-**Project:** MemoryCurator, an AI-assisted media curation engine for trips, albums, reels, timelines, and documentaries
+I built the first version of MemoryCurator in about a week. This is how a folder of vacation photos became a reusable workflow for trips, albums, reels and documentaries.
 
 ## 1. Why I Built It
 
@@ -52,22 +50,9 @@ The third decision was to separate outputs by purpose. Album Builder optimizes f
 
 ## 4. Architecture
 
-The repository skill **$memory-curator** takes a trip from original media through planning, review and delivery. It reads capture times and optional spoken markers, inspects contact sheets and edits private drafts before delivering a numbered edition. The Python engine also retains its configurable phase commands for existing workflows.
+The repository skill `$memory-curator` takes a trip from original media through planning, review and delivery. It reads capture times and optional spoken markers, inspects contact sheets and edits private drafts before delivering a numbered edition. The Python engine also retains its configurable phase commands for existing workflows.
 
-The high-level flow is:
-
-```text
-Raw activity media
-  -> Inventory
-  -> Duplicate Detection
-  -> Quality Scoring
-  -> Story Builder
-  -> Album Builder
-  -> Video Processing
-  -> Selected Timeline
-  -> Reel Builder
-  -> Documentary Builder
-```
+![The MemoryCurator agent plans, reviews and delivers a trip](MemoryCurator_Flow_Diagram.png)
 
 The skill stores plans, transcripts, review sheets and rendered drafts in the private `.hikes/` workspace. The trip's `MemoryCurator Output/` directory contains finished editions. The optional phase commands keep their separate report layout.
 
@@ -87,23 +72,17 @@ For example, **Duplicate Detection is not just “find duplicates.”** It has t
 
 The deterministic layer uses Python standard libraries for file scanning and manifests, Pillow and pillow-heif for images and HEIC support, ImageHash for perceptual photo similarity, OpenCV for frame sampling and video introspection, FFmpeg through imageio-ffmpeg for rendering, librosa and soundfile for audio analysis, and ReportLab for PDF album generation.
 
-The AI/ML layer currently includes **OpenCV YuNet face detection, OpenCLIP with PyTorch for semantic frame embeddings, and configurable transcription backends.** The current OpenCLIP setup uses `ViT-B-32` with the `openai` pretrained checkpoint.
+The skill uses local CLIP and Whisper models when available. On supported Macs, Apple Vision can detect people and read text in images. The configurable pipeline also supports **OpenCV YuNet face detection, OpenCLIP with PyTorch for semantic frame embeddings, and configurable transcription backends.** The current OpenCLIP setup uses `ViT-B-32` with the `openai` pretrained checkpoint.
 
-**OpenCLIP helps with a specific problem:** deterministic signals can say a frame is sharp, bright, and has motion, but they may not know whether two clips are semantically the same kind of moment. Selected Timeline can sample representative frames, encode them with OpenCLIP, compare embeddings, and suppress repeated same-layout or same-person clips.
+**OpenCLIP helps with a specific problem:** deterministic signals can say a frame is sharp, bright, and has motion, but they may not know whether two clips are semantically the same kind of moment. Selected Timeline can sample representative frames, encode them with OpenCLIP, compare embeddings, and reduce repeated views with similar compositions. Visual similarity cannot establish identity.
 
 Model loading is configurable. YuNet is stored locally in the repo. OpenCLIP weights are managed by the `open_clip` and PyTorch stack, and the first run may download model weights through Hugging Face Hub or OpenCLIP’s configured source depending on the installed package version. For privacy and reproducibility, the config can disable implicit Hugging Face tokens and point to a local checkpoint path.
 
 **Caching is critical.** MemoryCurator caches segment frame audits, OpenCLIP semantic embeddings, audio analysis windows, and transcript outputs. This makes iteration practical because scoring rules can change without reprocessing every frame from scratch.
 
-## 6. Why Existing AI Editors Fail
-
-Most AI editors are optimized for **generic media quality.** They look for sharp clips, smiling faces, short durations, centered subjects, fast motion, and good-looking frames.
-
-**Those signals are useful, but they are not enough.**
+## 6. Why a quality score alone falls short
 
 The best media depends on the activity. A slightly shaky GoPro splash may be the best rafting moment. A clean group selfie may be perfect for an album but boring for a reel. A conversation clip may be useless for Instagram but valuable for a documentary. A dark restaurant photo may not score high technically, but it may capture the exact friendship moment you want to remember.
-
-**Generic AI editors optimize the media. They do not optimize the memory.**
 
 MemoryCurator asks different questions: What activity is this? What is the purpose of this output? What makes this activity memorable? Is this clip in the right chronological place? Is this scene visually distinct from the previous scene? Is there a usable face when the clip is person-focused? Is the audio part of the memory or noise to suppress?
 
@@ -111,27 +90,23 @@ Those questions make the system feel less like a generic editor and more like a 
 
 ## 7. Designing MemoryCurator
 
-**Phase 01, Inventory,** scans all enabled activity folders and writes one row per media asset. It captures file name, relative path, file type, size, created date, modified date, embedded capture date, dimensions, duration, and activity tag. **Embedded capture time** became especially important because filesystem modified time can be wrong after copying files across devices.
+The [technical design](TECHNICAL_DESIGN.md) describes all eleven phases. Here’s what each one contributes to the trip.
 
-**Phase 02, Duplicate Detection,** uses SHA-256 for exact duplicates, perceptual image hashing for near-duplicate photos, and OpenCV frame sampling for visually similar videos. The output is a keeper manifest and review reports. **Nothing is deleted.**
+| Phase                  | What I wanted to preserve                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 01 Inventory           | The order of events, even when copying files changed their modification dates.                                                     |
+| 02 Duplicate detection | One working copy of each exact match and a chance to review similar shots with different expressions or sound.                     |
+| 03 Quality scoring     | Different priorities for a photograph, a short reel and a long story.                                                              |
+| 04 Media intelligence  | Clues from scenes, people, signs and speech. I still check the original before naming a place or quoting someone.                  |
+| 05 Story builder       | A reason to connect the approach, the challenge and the payoff.                                                                    |
+| 06 Album builder       | A short book to share and a fuller collection with quieter moments.                                                                |
+| 07 Video processing    | Usable excerpts with enough context to catch an obstruction or a cut in the middle of a sentence.                                  |
+| 08 Selected timeline   | A way to replay the trip in order with the sounds we heard.                                                                        |
+| 09 Reel builder        | Distinct stories from the same day. The skill defaults to widescreen drafts. The configured pipeline also supports vertical reels. |
+| 10 Documentary builder | One film that connects all the days through chapters.                                                                              |
+| 11 Time Capsule        | A private, searchable record of previews, notes and conversations that might never make a final cut.                               |
 
-**Phase 03, Quality Scoring,** creates purpose-aware scores. It considers sharpness, exposure, face presence, people visibility, motion, action, activity fit, story value, album suitability, reel suitability, and documentary suitability. The key design shift was to avoid **one global “best media” score.**
-
-**Phase 05, Story Builder,** groups media into moments using chronology, activity context, media density, and available tags. Today this is mostly deterministic. In the future, an LLM or vision-language model can improve moment titles, classify nuanced events, and create richer summaries.
-
-**Phase 06, Album Builder,** creates PDF photo albums. It emphasizes people, friendship, chronology, activity sections, diversity, low duplication, cover and ending pages, and correct orientation. **People-oriented photos require usable faces, and obvious face cutoffs are rejected.**
-
-**Phase 07, Video Processing,** is an internal engine used by Selected Timeline, Reel Builder, and Documentary Builder. It includes scene detection, clip segmentation, clip scoring, frame analysis, audio analysis, transcript extraction, and timeline building. **The goal is not to modify media like an editing suite; the goal is to understand it.**
-
-**Phase 08, Selected Timeline,** became one of the most important modules. Before making reels or documentaries, the system builds the best activity timeline. It inspects candidate video windows, looks for activity-specific action, rejects weak clips, keeps chronology, avoids repeated scene layouts, and produces a master activity timeline.
-
-For Waterfall-style activities, I also added story-stage regression filtering. The system should not start with an approach, enter the waterfall/swimming sequence, and then jump back to random stairs or trail clips just because those later clips scored well technically.
-
-**Phase 09, Reel Builder,** consumes Selected Timeline. It keeps scenes chronological, renders 9:16 vertical output, avoids black bars, mixes normal speed and faster sections, preserves natural audio when configured, mutes unwanted phrases, and supports future music placeholders. It can create a **90-second Instagram reel** and a longer **180-second highlight** where appropriate.
-
-**Phase 10, Documentary Builder, should not decide which clips are good.** That work has already been done upstream. Documentary Builder answers a different question: **How do we tell the best story?**
-
-The target is more like a travel documentary than a chronological dump. Instead of Day 1, Day 2, Day 3, the structure should feel like introduction, adventure, emotion, celebration, reflection, and closing.
+For a waterfall outing, the order matters. I want to see the approach, the reveal and the group’s reaction. If the edit returns to the approach after the reveal, the story can feel like it has started over. That’s the kind of decision I check when reviewing a draft.
 
 ## 8. Lessons Learned
 
@@ -145,34 +120,12 @@ The third lesson is that **every AI workflow needs inspectability.** If the syst
 
 The fourth lesson is that **media curation is not one problem.** It is many product problems stacked together: duplicate detection, quality scoring, face detection, activity understanding, timeline selection, semantic similarity, audio filtering, reel pacing, album layout, and documentary storytelling.
 
-## 9. GitHub
+## 9. Try it on your own trip
 
-The goal is to make **MemoryCurator generic enough for other trips, reunions, weddings, birthdays, and events.** A user should be able to configure trip folders, activity folders, enabled phases, activity profiles, AI backends, model paths, audio rules, and output types.
+Open the [MemoryCurator repository](https://github.com/arunwagle/MemoryCuratorRepo) in Codex and follow the [quick start](../README.md#start-in-codex). A folder is enough to get started. The optional YAML workflow gives developers control over activity profiles, model paths and rendering rules.
 
-GitHub link:
+## 10. What I want to improve
 
-```text
-https://github.com/arunwagle/MemoryCuratorRepo
-```
+I’d like to improve local scene descriptions, make similar moments easier to find across large collections and give people a simpler way to review a cut before the final render.
 
-## 10. Future Roadmap
-
-The next version should make MemoryCurator more intelligent and easier to use. The roadmap includes stronger local visual classification with OpenCLIP prompt sets, FAISS for scalable similarity search, YOLO or grounding models for object detection, stronger face detection with InsightFace or MediaPipe, OpenAI vision models for richer captions, local VLM support, Whisper/OpenAI transcription, beat-aware music editing, documentary chapter planning, and a lightweight review UI.
-
-The bigger idea is simple: **most people do not need more media. They need help turning their media into memories they can actually revisit.**
-
-That is what MemoryCurator is trying to become.
-
-**Not just a media organizer. An AI memory curator.**
-
-## Final Summary
-
-MemoryCurator started with a simple vacation problem: **too many photos and videos, not enough time to turn them into something meaningful.**
-
-The product idea became bigger than media organization. The real goal was to design a system that understands **activities, moments, people, chronology, quality, emotion, and story.**
-
-The current version combines **deterministic Python, OpenCV, FFmpeg, audio analysis, face detection, OpenCLIP embeddings, configurable activity profiles, and AI-ready extension points.** Each phase produces transparent reports and manifests so every decision can be reviewed and improved.
-
-The biggest takeaway is that good AI products are not built by asking one big prompt. They are built by combining clear product thinking, strong data contracts, fast iteration, and selective AI where semantics matter.
-
-That is what MemoryCurator is trying to prove: **AI should not just process media. It should help preserve memories.**
+The original test still matters most to me. When I watch the rafting video, can I hear my friends laughing after the biggest rapid?

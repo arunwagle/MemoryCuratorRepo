@@ -1,115 +1,30 @@
-# Project Launch Post
+# Building MemoryCurator in a week
 
-I came back from a Bali vacation with my engineering friends and 1,004 photos and videos.
+I came back from Bali with my engineering friends and 1,004 photos and videos scattered across phones, a GoPro and files from tour companies.
 
-Not just from my phone, but from my GoPro, tour companies, and friends.
+I wanted a photo album, a few Instagram reels and a documentary. When I opened the folder, I knew I’d probably never get around to making them.
 
- 
+Could an AI coding tool help me build something that could tell the story of our trip in under a week?
 
-Like every trip, I wanted Instagram reels, a photo album, highlight videos, and a documentary.
+I spent a few hours a day on vacation building the first version of MemoryCurator with OpenAI Codex and a $100 subscription.
 
- 
+The hardest part was deciding which moments belonged in each edit.
 
-Instead, I had a folder full of media that I knew I'd probably never organize.
+- A rafting reel needs the biggest rapids, even if the camera shakes.
+- The ATV ride needs the tunnel, the mud, the water crossings and the laughs at the end.
+- A group photo might deserve a full album page.
+- A conversation by the river might carry a whole documentary chapter.
 
- 
+Those choices shaped the software. Python, OpenCV, FFmpeg and ImageHash help sort the footage, find duplicates, measure quality and render the edits. The agent reviews the scenes, plans different stories and checks the actual output. The reports let me trace a bad cut back to the original clip.
 
-That made me wonder:
+The biggest lesson for me was how much product thinking goes into a seemingly simple request like “make me a reel.” I had to decide where a rule would work, where judgment mattered and how I’d know if the system missed a moment.
 
- Could AI turn a messy vacation folder into something that actually tells a story? followed by another question 
+![How MemoryCurator goes from a trip folder to reviewed editions](MemoryCurator_Flow_Diagram.png)
 
- With today's AI coding tools, could I design and build a real product in under a week?
+Explore the [MemoryCurator repository](https://github.com/arunwagle/MemoryCuratorRepo) or read the [project story](MEMORYCURATOR_PROJECT_STORY.md).
 
- 
+What part of your own life would you build an AI tool to help with?
 
-So during my vacation, spending just a few hours each day, I built the first version of MemoryCurator using OpenAI Codex and nothing more than a $100 subscription.
-
- 
-
-The goal wasn't simply to organize files.
-
- It had to understand memories.
-
- 
-
-That meant:
-
-• Detecting duplicates and near-duplicates.
-
-• Scoring photos and videos differently.
-
-• Grouping media into meaningful moments.
-
-• Automatically creating albums, Instagram reels, and documentary-style videos.
-
- 
-
-The hardest part wasn't finding clips. It was understanding the story. 
-
- 
-
-• A rafting reel shouldn't miss the biggest rapids.
-
-• An ATV reel shouldn't miss the tunnel, mud, water crossings, or the final laughs.
-
-• Albums should prioritize emotion.
-
-• Reels should prioritize energy.
-
- • Documentaries should prioritize storytelling.
-
- 
-
-That became the real product challenge: 
-
-How do you teach software what a memory is actually for?
-
- 
-
-Under the hood I built it with Python, OpenCV, FFmpeg, ImageHash, YAML configuration, and an architecture designed to plug in AI services like OpenAI Vision and Whisper when deeper understanding is needed.
-
- 
-
-AI helped me build incredibly fast. But it didn't replace product thinking.
-
- 
-
-I still had to decide:
-
-• What should be deterministic?
-
-• What should AI decide?
-
-• What should be configurable?
-
-• How do you avoid creating a black box?
-
- 
-
-My biggest takeaway:
-
- 
-
-AI doesn't replace product thinking.
-
-It amplifies it.
-
- 
-
-I've included the architecture diagram below.
-
- 
-
-I'll also be publishing the complete architecture, implementation details, and GitHub repository soon for anyone interested in building something similar.
-
- 
-
-If you could build one AI product to automate something in your own life, what would it be?
-
- 
-
-P.S. In the spirit of this post, I also used an LLM to polish the writing. The ideas, architecture, and implementation are entirely my own.
-
- 
+*I used a language model to polish this post. The project and design decisions are my own.*
 
 #AI #OpenAICodex #SoftwareArchitecture #Python #ProductDesign #GenerativeAI

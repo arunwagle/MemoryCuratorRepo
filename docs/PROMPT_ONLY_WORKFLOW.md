@@ -1,75 +1,42 @@
-# Prompt-Only MemoryCurator Workflow
+# Using the MemoryCurator prompts
 
-This project can be used in two ways:
+Use these specifications to adapt a phase, port it to another language or design your own pipeline. You can read them without installing Python. For an actual trip, start with the [repository skill](../.agents/skills/memory-curator/SKILL.md).
 
-1. Run the Python engine locally.
-2. Use the phase prompts as a design/playbook with Codex, ChatGPT, or another coding agent.
+## Choose a prompt
 
-Prompt-only mode is useful when someone wants to reimplement the pipeline in another language, run only one phase, or ask an AI coding assistant to generate a custom version for their own folder layout.
+The eight prompts cover the configured pipeline. Inventory and duplicate detection share one prompt. Media Intelligence and Time Capsule are documented in the [technical design](TECHNICAL_DESIGN.md#workflow-phases).
 
-## How to Use the Prompts
+| Prompt                                                                         | Expected result                                         |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| [Inventory and Duplicate Detection](../prompts/duplicate_detection_phase_1.md) | Duplicate groups, review queue, keeper manifest         |
+| [Quality Scoring](../prompts/quality_scoring_phase.md)                         | Purpose-specific quality scores and manifest            |
+| [Story Builder](../prompts/story_builder_phase.md)                             | Moment database by activity                             |
+| [Album Builder](../prompts/album_builder_phase.md)                             | Album selections and PDF export design                  |
+| [Video Processing](../prompts/video_processing_engine_phase.md)                | Scene, clip, frame, audio, transcript, timeline reports |
+| [Selected Timeline](../prompts/selected_timeline_phase.md)                     | Master activity timeline selections                     |
+| [Reel Builder](../prompts/reel_builder_phase.md)                               | Instagram/highlight reel edit decisions                 |
+| [Documentary Builder](../prompts/documentary_builder_phase.md)                 | Long-form story plan and render decisions               |
 
-Start with these files in order:
+## Give the agent context
 
-```text
-prompts/duplicate_detection_phase_1.md
-prompts/quality_scoring_phase.md
-prompts/story_builder_phase.md
-prompts/album_builder_phase.md
-prompts/video_processing_engine_phase.md
-prompts/selected_timeline_phase.md
-prompts/reel_builder_phase.md
-prompts/documentary_builder_phase.md
-```
-
-For a new implementation, give the AI assistant:
-
-- The relevant prompt file.
-- Your desired input folder structure.
-- Your trip YAML or a simplified config.
-- A clear rule that originals must never be deleted, moved, or overwritten.
-- The expected reports for the phase.
-
-## Suggested Master Prompt
+Share the relevant prompt, a sample folder layout, expected reports and any configuration constraints. Use fictional paths and synthetic examples. Sections marked as future extensions describe design ideas.
 
 ```text
-You are implementing MemoryCurator, a config-driven media curation engine.
-
-Use the attached phase prompt as the source of truth.
-
-Project rules:
-- Never delete, move, or overwrite original media.
-- Treat each activity folder as the default activity tag.
-- Write CSV/Markdown manifests for downstream phases.
-- Keep generated editions in the trip’s MemoryCurator Output folder.
-- Runtime caches should stay local and must not be committed.
-- Make the implementation generic for future trips, not hardcoded to one vacation.
-
-Implement this phase with clean Python packages, config-driven behavior, dry-run support where relevant, and clear README updates.
+Implement the attached MemoryCurator phase for multiple trips.
+Preserve every original file. Use source-relative paths in reports.
+Explain the inputs and outputs, including any upstream manifests.
+Keep drafts, caches and personal information out of version control.
+Include a dry run where applicable and tests with synthetic inputs.
+Document the commands, defaults and any differences from the specification.
 ```
 
-## Prompt-Only Phase Map
+## Run the existing implementation
 
-| Phase | Prompt | Expected Result |
-| --- | --- | --- |
-| Duplicate Detection | `prompts/duplicate_detection_phase_1.md` | Duplicate groups, review queue, keeper manifest |
-| Quality Scoring | `prompts/quality_scoring_phase.md` | Purpose-specific quality scores and manifest |
-| Story Builder | `prompts/story_builder_phase.md` | Moment database by activity |
-| Album Builder | `prompts/album_builder_phase.md` | Album selections and PDF export design |
-| Video Processing | `prompts/video_processing_engine_phase.md` | Scene, clip, frame, audio, transcript, timeline reports |
-| Selected Timeline | `prompts/selected_timeline_phase.md` | Master activity timeline selections |
-| Reel Builder | `prompts/reel_builder_phase.md` | Instagram/highlight reel edit decisions |
-| Documentary Builder | `prompts/documentary_builder_phase.md` | Long-form story plan and render decisions |
+Follow the [setup instructions](../CONTRIBUTING.md#development-setup). From the checkout, list the prompts or prepare private plans for a trip.
 
-## When to Use the Python Engine Instead
-
-Use the local engine when you want reproducibility:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e .
+```sh
+memory-curator prompt-guide
 memory-curator create "/path/to/trip" --plan-only
 ```
 
-Prompt-only mode is best for adapting the architecture. The Python engine is best for repeatable runs on large media collections.
+See [Trip editions](trip-editions.md) for the automatic workflow and [configured commands](TECHNICAL_DESIGN.md#configured-phase-commands) for existing YAML projects.

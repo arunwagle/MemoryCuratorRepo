@@ -23,20 +23,20 @@ source .venv/bin/activate
 python -m pip install -e '.[discovery]'
 ```
 
-The first run may download local speech and vision models. If a model is unavailable, the agent reports which checks it couldn’t perform.
+The skill may download speech and vision models on the first run. If a model is unavailable, the agent reports which checks it couldn’t perform. See [Trip editions](docs/trip-editions.md) for standalone CLI commands.
 
 </details>
 
 ## What you get
 
-The agent builds the editions your footage supports. Find them in **`MemoryCurator Output/Edition 01/`** inside your trip folder. Each new delivery gets its own numbered folder.
+The agent builds the editions your footage supports. Find them in `MemoryCurator Output/Edition 01/` inside your trip folder. Each new delivery gets its own numbered folder.
 
-| Edition | What’s inside |
-| --- | --- |
-| Photo books | `Highlights.pdf` for a quick look and `Complete.pdf` for the full selection |
-| Daily reels | Different stories from each day when there’s enough distinct footage |
-| `Timeline.mp4` | Widescreen excerpts in capture order with the original sound |
-| `Documentary.mp4` | One film with chapters connecting the whole trip |
+| Edition            | What’s inside                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| Photo books        | `Highlights.pdf` for a quick look and `Complete.pdf` for the full selection            |
+| Daily reels        | Different stories from each day when there’s enough distinct footage                   |
+| `Timeline.mp4`     | Widescreen excerpts in capture order with the original sound                           |
+| `Documentary.mp4`  | One film with chapters connecting the whole trip                                       |
 | `Time Capsule.zip` | A private memory book, previews and searchable indexes. Unzip it and open `index.html` |
 
 **Want just one thing?** Try `$memory-curator Make only the photo books for this trip.`
@@ -45,22 +45,26 @@ The agent builds the editions your footage supports. Find them in **`MemoryCurat
 
 ## How it works
 
-Before making the editions above, the agent works through six steps.
+The agent plans each edition using the steps below. The diagram also shows how it reviews and delivers the results.
 
-| Step | What it does |
-| --- | --- |
-| Inventory | Lists photos and clips from each camera and puts them in capture order. |
+| Step                | What it does                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Inventory           | Lists photos and clips from each camera and puts them in capture order.                                                    |
 | Duplicate detection | Skips exact copies and flags similar shots for review. A second recording may have better sound or a different expression. |
-| Quality scoring | Checks sharpness, exposure and stability, then ranks each file for different uses. |
-| Media intelligence | Looks for people, scenery and signs, and transcribes speech when local models are available. |
-| Video processing | Finds usable excerpts and flags problems such as a hand covering the lens. |
-| Story builder | Chooses moments for distinct daily stories and connects the days into one documentary. |
+| Quality scoring     | Checks sharpness, exposure and stability, then ranks each file for different uses.                                         |
+| Media intelligence  | Looks for people, scenery and signs, and transcribes speech when local models are available.                               |
+| Video processing    | Finds usable excerpts and flags problems such as a hand covering the lens.                                                 |
+| Story builder       | Chooses moments for distinct daily stories and connects the days into one documentary.                                     |
 
 The agent then **reviews private drafts** for missing days, repeated footage, awkward crops and audio issues. It fixes problems and checks the revised drafts again. Before delivery, MemoryCurator verifies that the sources and reviewed files still match.
 
 ![The Codex agent runs the skill, plans stories from the media, builds five types of output, repeats review after fixes and delivers a verified edition.](docs/MemoryCurator_Flow_Diagram.png)
 
-The agent keeps drafts, transcripts and working files in `.hikes/` in the repository. It leaves originals in place and never posts to social media. **Keep the Time Capsule private.** It can contain names, sign text and conversations. It includes previews and references, so keep your original media and backups.
+## Privacy and originals
+
+The agent keeps drafts, transcripts and working files in `.hikes/` in the repository. It leaves originals in place and never posts to social media.
+
+**Keep the Time Capsule private.** It can contain names, sign text and conversations. It includes previews and references, so keep your original media and backups.
 
 ## Explore further
 

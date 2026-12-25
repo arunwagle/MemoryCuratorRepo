@@ -1,8 +1,10 @@
-# Phase 1 Inventory And Duplicate Detection Prompt
+# Inventory and Duplicate Detection Prompt (Phases 01 and 02)
 
-Implement the first working phase of the MemoryCurator project.
+> This design prompt describes the configurable pipeline. For the current agent workflow, see [Trip editions](../docs/trip-editions.md).
 
-Phase 1 includes:
+Implement Inventory and Duplicate Detection as separate commands with a shared inventory.
+
+Together these phases cover the following tasks.
 
 - Inventory generation
 - Exact duplicate detection
@@ -12,7 +14,7 @@ Phase 1 includes:
 - Execute mode for finalizing duplicate reports and keeper manifests
 - Project-level reset support
 
-Do not treat duplicate detection as a later phase for this project. The current goal is to make Phase 1 useful enough to prepare great photo albums, Instagram reels, and documentary-style trip videos.
+Run duplicate detection after inventory and before quality scoring. Keep the original files in place.
 
 ## Context
 
@@ -26,9 +28,9 @@ Do not treat duplicate detection as a later phase for this project. The current 
 - Duplicate detection must analyze media content, not filenames.
 - The implementation must work for both photos and videos.
 
-## Phase 1 Goals
+## Goals
 
-Create a config-driven Phase 1 pipeline that:
+Create a configurable pipeline that does the following.
 
 - Reads enabled media sets from the trip YAML config.
 - Scans photos and videos from each enabled input folder.
@@ -238,10 +240,10 @@ Recommended setup:
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -B -m memory_curator_engine inventory
-.venv/bin/python -B -m memory_curator_engine duplicate-detection
-.venv/bin/python -B -m memory_curator_engine duplicate-detection --execute
-.venv/bin/python -B -m memory_curator_engine duplicate-detection --manifest-only
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml inventory
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml duplicate-detection
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml duplicate-detection --execute
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml duplicate-detection --manifest-only
 ```
 
 ## Architecture
@@ -250,11 +252,11 @@ python3 -m venv .venv
 - Inventory implementation lives under `memory_curator_engine/inventory/`.
 - Duplicate detection implementation lives under `memory_curator_engine/dedupe/`.
 - Keep phase orchestration compatible with:
-  - `python3 -m memory_curator_engine inventory`
-  - `python3 -m memory_curator_engine duplicate-detection`
+  - `python3 -m memory_curator_engine --config /path/to/trip.yaml inventory`
+  - `python3 -m memory_curator_engine --config /path/to/trip.yaml duplicate-detection`
 - Reuse common media metadata helpers where possible.
 - Keep source media scanning consistent across inventory and duplicate detection.
-- Do not implement AI in Phase 1.
+- Keep both phases deterministic.
 - Keep the code modular and testable.
 
 ## Verification
@@ -262,8 +264,8 @@ python3 -m venv .venv
 Run:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine inventory
-.venv/bin/python -B -m memory_curator_engine duplicate-detection
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml inventory
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml duplicate-detection
 ```
 
 Verify:

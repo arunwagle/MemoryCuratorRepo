@@ -1,46 +1,39 @@
 # Contributing to MemoryCurator
 
-Thanks for considering a contribution.
+Start with the [skill workflow](docs/trip-editions.md). The default experience takes a folder of media and requires no configuration. The [technical design](docs/TECHNICAL_DESIGN.md) also covers the optional YAML pipeline.
 
-MemoryCurator is a config-driven media curation engine. The most valuable contributions improve correctness, portability, privacy, and the quality of generated albums, timelines, reels, and documentaries.
+## Development setup
 
-## Development Setup
+Use Python 3.10 or newer. From the repository root on macOS or Linux, run the following commands.
 
-```bash
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+python -m pip install -e '.[discovery]'
+memory-curator --help
+python -m unittest discover -s tests
 ```
 
-For Databricks-proxy environments:
+For a Databricks proxy, see the [installation notes](docs/TECHNICAL_DESIGN.md#installation).
 
-```bash
-pip install -r requirements-databricks.txt
-pip install -e . --no-deps
-```
+## Contribution guidelines
 
-## Contribution Guidelines
+- Preserve originals and prior deliveries. Test changes on an isolated collection.
+- Support new trips without hardcoding a specific person, camera, filename or itinerary.
+- Keep model use optional. Report fallbacks and skipped files.
+- Preserve contracts between stages, including JSON plans and configured CSV manifests.
+- Keep private media, transcripts, archives, configurations and caches out of Git. Only add cleared documentation assets under `docs/`.
 
-- Never add personal media files to the repo.
-- Do not commit generated MP4, MOV, HEIC, JPG, PNG, PDF, or cache files unless they are intentional documentation assets under `docs/`.
-- Keep behavior config-driven; avoid hardcoding a specific trip, person, camera, or filename.
-- Preserve originals. Normal phases must not delete, move, or overwrite source media.
-- Prefer CSV/Markdown manifests as phase handoffs.
-- Keep optional AI/ML features optional and gracefully degradable.
+## Good first issues
 
-## Good First Issues
+- Improve capture-time handling for mixed cameras.
+- Add synthetic test cases for duplicates or missing metadata.
+- Improve face and landmark framing in album layouts.
+- Test phase handoffs and configuration validation.
 
-- More sample configs for weddings, birthdays, sports, and road trips.
-- Better activity profiles.
-- Improved face cutoff detection.
-- More robust video capture-time extraction.
-- Public sample dataset and expected report snapshots.
-- Tests for phase handoffs and config validation.
+## Before opening a pull request
 
-## Pull Request Checklist
-
-- The change is generic and not hardcoded to one trip.
-- New config keys are documented.
-- Prompts are updated when phase behavior changes.
-- Runtime/generated files are not included.
-- The command line still works with `memory-curator --help`.
+- [ ] Add regression tests and run the suite.
+- [ ] Update the [skill](.agents/skills/memory-curator/SKILL.md), guides and phase prompts affected by the change.
+- [ ] Document any new configuration keys and defaults.
+- [ ] Check the diff for sensitive data and generated files. See the [security policy](SECURITY.md).

@@ -1,6 +1,6 @@
 # Discover hike stories
 
-Use this standalone phase before choosing what to edit. It never starts rendering, publishing or the normal `run-all` phases. Run from your project directory with Python 3.10 or later.
+For the automatic workflow, see [Trip editions](trip-editions.md). This guide covers manual story discovery in a named workspace. It never starts rendering, publishing or the normal `run-all` phases. Run from your project directory with Python 3.10 or later.
 
 ```sh
 python -m pip install -e '.[discovery]'
@@ -16,10 +16,10 @@ Open `.hikes/Ridge/review.html` locally. Each ranked story includes a hook, rati
 
 Each trip has an independent, Git-ignored folder outside the engine's normal reset directory. Back it up privately with your media. Use a new trip name for a new hike. Repeating a run reuses unchanged footage and indexes additions. Byte-identical files share an identity. Different exports of the same footage can still look alike.
 
-* `settings.json` stores the source directory and analysis options separately from the main YAML pipeline. Add an `account` and a `days` mapping to label the start file of each day. Files are processed in relative path order. Use zero-padded names or folders for chronology. Spoken day numbers appear as review suggestions. They never silently split a hike.
-* `knowledge.json` contains source hashes, durations, sampled frames, estimated scene labels, transcripts, suggested announcements and moment IDs. Scores beside scene labels are similarities, not probabilities.
-* `notes.json` optionally binds checked observations to source hashes and precise times. Choose a unique ID and copy the full key from the source in the knowledge file. Keep translations labeled. The engine rejects stale or out-of-range notes.
-* `stories.json` records shortlisted pitches, rejection reasons and remaining candidates. Run `python -m memory_curator_engine discover-stories --trip Ridge --reserve 2` to save the second story from the current board in `history.json` and refresh rankings. The next board has new numbers. Reservations block overlapping source intervals and duplicate titles. To undo a reservation, remove that entry from the history array and rerun. Previous renders are not automatically counted as published.
+- `settings.json` stores the source directory and analysis options separately from the main YAML pipeline. Add an `account` and a `days` mapping to label the start file of each day. Files are processed in relative path order. Use zero-padded names or folders for chronology. Spoken day numbers appear as review suggestions. They never silently split a hike.
+- `knowledge.json` contains source hashes, durations, sampled frames, estimated scene labels, transcripts, suggested announcements and moment IDs. Scores beside scene labels are similarities, not probabilities.
+- `notes.json` optionally binds checked observations to source hashes and precise times. Choose a unique ID and copy the full key from the source in the knowledge file. Keep translations labeled. The engine rejects stale or out-of-range notes.
+- `stories.json` records shortlisted pitches, rejection reasons and remaining candidates. Run `python -m memory_curator_engine discover-stories --trip Ridge --reserve 2` to save the second story from the current board in `history.json` and refresh rankings. The next board has new numbers. Reservations block overlapping source intervals and duplicate titles. To undo a reservation, remove that entry from the history array and rerun. Previous renders are not automatically counted as published.
 
 Example settings and a checked observation follow.
 
@@ -147,7 +147,7 @@ Each chapter uses one ranked pitch title or an ordered list of moment IDs with d
 
 Use `"complete": true` inside a story to require every included recording. List brief source filenames under `stills` for closing contact sheets. Optional `callbacks` fill free slots in the last sheet with stills from earlier beat IDs. Coverage means each file is represented, with exact intervals recorded in the plan.
 
-The default mix uses location sound. Optional chapter `cues` use existing authorized files relative to the trip folder. Each cue has `file`, chapter-relative `at`, source `start` and `seconds`. Cues must be ordered, non-overlapping and fit the chapter. Optional story `outro` uses `file` and `start` for the credits, six seconds per page. No media is posted.
+The default mix uses location sound. Optional chapter `cues` use existing authorized files relative to the private workspace (for example, `.hikes/Ridge/`). Each cue has `file`, chapter-relative `at`, source `start` and `seconds`. Cues must be ordered, non-overlapping and fit the chapter. Optional story `outro` uses `file` and `start` for the credits, six seconds per page. No media is posted.
 
 ### Check the finished film and clean obstructed shots
 
@@ -161,10 +161,16 @@ In `documentaries.json`, a shot's `keep_frames` specifies ranges to retain, rela
 
 ### Keep voices audible under the score
 
-Set the following story property alongside the chapter music cues. Values are in dB.
+Add the `mix` property to the story object alongside its chapters. Values are in dB.
 
 ```json
-"mix": {"music_db": -20.5, "speech_duck_db": -12, "ambience_duck_db": -4}
+{
+  "mix": {
+    "music_db": -20.5,
+    "speech_duck_db": -12,
+    "ambience_duck_db": -4
+  }
+}
 ```
 
 The first setting controls baseline music level. The second lowers the score on subtitled shots or those marked for foreground audio at −19 dB or higher. The third lowers it on intermediate shots down to −24 dB. The score recovers gradually for scenery. Mark speech with the appropriate shot level even when subtitles are omitted. Gaps between cues preserve the location sound.

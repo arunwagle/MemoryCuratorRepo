@@ -1,5 +1,7 @@
 # Album Builder Phase Prompt
 
+> This design prompt describes the configurable pipeline. For the current agent workflow, see [Trip editions](../docs/trip-editions.md).
+
 Design and implement the Album Builder phase for the MemoryCurator project.
 
 Album Builder creates curated trip photo albums across all enabled activities by selecting the strongest photos from Story Builder moments, removing redundant near-duplicates, ordering the photos as a story, and exporting final enhanced PDF books by default.
@@ -17,16 +19,18 @@ It consumes Story Builder outputs and creates photo-album-specific outputs. It s
 The relationship should be:
 
 ```text
-Quality Scoring -> Story Builder -> Album Builder
-                              -> Video Processing -> Reel Builder
-                                                  -> Documentary Builder
-                              -> Time Capsule
+Quality Scoring -> Story Builder
+                     |-- Album Builder
+                     |-- Video Processing -> Selected Timeline
+                     |                         |-- Reel Builder
+                     |                         `-- Documentary Builder
+                     `-- Time Capsule
 ```
 
 ## Context
 
 - This is a generic media curation engine.
-- Trip-specific config lives under folders such as `/path/to/trip/config/default.yaml`.
+- Pass the trip configuration file with `--config /path/to/trip.yaml`.
 - Source media lives under folders such as `/path/to/trip/data/<activity>`.
 - Metadata and reports go under the configured `MemoryCurator/` workflow root.
 - Generated album artifacts go under the trip curated root, such as `/path/to/trip/curated`.
@@ -431,23 +435,16 @@ The first PDF book implementation should be local-first.
 Dry run is the default:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine album-builder
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml album-builder
 ```
 
 Execute mode generates final PDFs only:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine album-builder --execute
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml album-builder --execute
 ```
 
-Optional future AI refinement may be added later:
-
-```bash
-export OPENAI_API_KEY="..."
-.venv/bin/python -B -m memory_curator_engine album-builder --ai
-```
-
-Do not require AI for the first implementation.
+AI refinement is a possible extension. The current album command uses deterministic selection and has no `--ai` flag.
 
 ## Outputs
 

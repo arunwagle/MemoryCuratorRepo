@@ -1,20 +1,17 @@
-# Security Policy
+# Security policy
 
-## Reporting a Vulnerability
+## Report a vulnerability
 
-Please report security issues privately through GitHub Security Advisories for this repository when available.
+Use private vulnerability reporting through GitHub Security Advisories when available. Otherwise, contact the maintainer privately. Keep secrets, private media and sensitive paths out of public issues.
 
-Do not open a public issue for secrets, path disclosure, or media privacy problems.
+Include the affected version or commit, a minimal reproduction using synthetic data, and the expected and observed behavior.
 
-## Media Privacy
+## Protect personal media
 
-MemoryCurator is designed for personal media. Treat generated reports as sensitive because they can include:
+Treat the following files as private, even when they contain no full-resolution originals.
 
-- File names.
-- Folder names.
-- Timestamps.
-- Device metadata.
-- Activity names.
-- Generated captions or transcript snippets when AI/audio modules are enabled.
+- The `.hikes/` workspace can contain previews, transcripts, source paths, review decisions and preferences.
+- The `MemoryCurator Output/` folder contains personal editions. The Time Capsule can include searchable conversations, places and names.
+- Configured phase reports can expose filenames, timestamps, device metadata and activity details.
 
-Before publishing reports, review them carefully or regenerate them with synthetic/sample media.
+Before sharing a bug report, remove identifying details or reproduce the problem with synthetic media. Review what any optional external writer or configured AI backend receives before enabling it. Keep independent backups of the original media.

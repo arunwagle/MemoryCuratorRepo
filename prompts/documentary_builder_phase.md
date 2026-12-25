@@ -1,5 +1,7 @@
 # Documentary Builder Phase Prompt
 
+> This design prompt describes the configurable pipeline. For the current agent workflow, see [Trip editions](../docs/trip-editions.md).
+
 Design and implement the Documentary Builder phase for MemoryCurator.
 
 ## Core Philosophy
@@ -15,6 +17,7 @@ That decision belongs to upstream phases:
 - Story Builder
 - Album Builder
 - Video Processing
+- Selected Timeline
 
 Documentary Builder answers one question:
 

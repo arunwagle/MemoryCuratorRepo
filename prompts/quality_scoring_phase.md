@@ -1,5 +1,7 @@
 # Quality Scoring Phase Prompt
 
+> This design prompt describes the configurable pipeline. For the current agent workflow, see [Trip editions](../docs/trip-editions.md).
+
 Design and implement the Quality Scoring phase for the MemoryCurator project.
 
 Do not implement AI-based aesthetic judgment yet. This phase should use deterministic, explainable media-quality signals first, while keeping extension points for future AI scoring modules.
@@ -7,7 +9,7 @@ Do not implement AI-based aesthetic judgment yet. This phase should use determin
 ## Context
 
 - This is a generic media curation engine.
-- Trip-specific config lives under folders such as `/path/to/trip.yaml`.
+- Pass the trip configuration file with `--config /path/to/trip.yaml`.
 - Source media lives under folders such as `/path/to/trip/data/rafting`.
 - Workflow outputs go under the configured `MemoryCurator/` workflow root.
 - Duplicate Detection produces a downstream keep set at:
@@ -53,19 +55,19 @@ For rafting, videos with action, water, rapids, splash, GoPro/POV feel, or stron
 Dry run is the default:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine quality-scoring
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml quality-scoring
 ```
 
 Execute mode:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine quality-scoring --execute
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml quality-scoring --execute
 ```
 
-The existing project-level reset command must clean generated phase outputs:
+Preview cleanup in an isolated test workspace. Review the generated roots before authorizing any deletion.
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine reset --execute
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml reset
 ```
 
 ## Inputs
@@ -283,8 +285,8 @@ Reset must also clean generated Quality Scoring reports under `MemoryCurator/03 
 - Keep reusable implementation under `memory_curator_engine/scoring/`.
 - Reuse common path, config, media, and metadata helpers.
 - Keep the phase compatible with:
-  - `python3 -m memory_curator_engine quality-scoring`
-  - `python3 -m memory_curator_engine quality-scoring --execute`
+  - `python3 -m memory_curator_engine --config /path/to/trip.yaml quality-scoring`
+  - `python3 -m memory_curator_engine --config /path/to/trip.yaml quality-scoring --execute`
 - Keep scoring metrics explainable and included in reports.
 - Structure code so future AI scoring modules can add additional score components later.
 - Do not implement AI in this phase.
@@ -295,7 +297,7 @@ Run:
 
 ```bash
 .venv/bin/python -B -m compileall -q memory_curator_engine
-.venv/bin/python -B -m memory_curator_engine quality-scoring
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml quality-scoring
 ```
 
 Verify dry run:
@@ -308,7 +310,7 @@ Verify dry run:
 After reviewing dry-run output, run:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine quality-scoring --execute
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml quality-scoring --execute
 ```
 
 Verify execute mode:

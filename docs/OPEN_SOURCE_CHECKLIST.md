@@ -1,42 +1,26 @@
-# Open Source Release Checklist
+# Open-source release checklist
 
-MemoryCurator uses the MIT License. Before making the repository public or announcing it broadly, use this checklist.
+MemoryCurator uses the [MIT license](../LICENSE). Review these items before each release.
 
-## Privacy and Data Safety
+## Privacy and licensing
 
-- Do not commit raw photos, videos, generated reels, generated PDFs, or documentaries.
-- Do not commit runtime caches; they are local and reproducible.
-- Review generated CSV/Markdown reports before publishing. They may contain personal filenames, folder names, timestamps, device metadata, or activity details.
-- Verify that private trip plans and deliveries are excluded from Git.
+- [ ] Inspect the staged diff for personal media, credentials, private paths and device metadata.
+- [ ] Exclude `.hikes/`, `MemoryCurator Output/`, local configurations, reports and model caches.
+- [ ] Check publication rights for sample media, documentation assets and bundled models.
+- [ ] Verify the [security policy](../SECURITY.md) and private reporting route.
 
-## Repository Hygiene
+## Installation and testing
 
-- Keep `requirements.txt` on public PyPI.
-- Keep company-specific package indexes in a separate file such as `requirements-databricks.txt`.
-- Keep `pyproject.toml` updated so users can install with `pip install -e .`.
-- Make sure `memory-curator --help` works after install.
-- Add small sample media later if licensing is clear, or link to a public sample dataset.
+- [ ] Follow the [development setup](../CONTRIBUTING.md#development-setup) in a clean environment.
+- [ ] Verify the console command and run the test suite.
+- [ ] Check public dependencies separately from the Databricks proxy configuration.
+- [ ] Run `$memory-curator` on an isolated collection without YAML. Review plans, drafts, the archive and the numbered delivery.
+- [ ] Confirm that a second delivery preserves earlier editions and originals.
+- [ ] Exercise a missing-model fallback and check the reported limitations.
 
-## User Experience
+## Documentation and release
 
-Run `$memory-curator` on an isolated test collection with no YAML. Check the private plans, reviewed drafts and numbered delivery. Verify that a second run preserves earlier files.
-
-## Prompt-Only Users
-
-Some users will only want the design prompts. Keep `prompts/` and `docs/PROMPT_ONLY_WORKFLOW.md` usable without needing the Bali media or generated reports.
-
-## Recommended GitHub Files
-
-Add these before a wider launch:
-
-- `CONTRIBUTING.md`
-- `SECURITY.md`
-- `.github/ISSUE_TEMPLATE/bug_report.md`
-- `.github/ISSUE_TEMPLATE/feature_request.md`
-- `.github/pull_request_template.md`
-
-## Suggested First Public Release
-
-- `v0.1.0`: local Python engine, repository skill, prompt library, no hosted service.
-- Clearly mark AI and OpenCLIP features as optional.
-- Clearly mark the project as alpha because scoring/editing taste will keep evolving.
+- [ ] Verify the [README](../README.md), [skill](../.agents/skills/memory-curator/SKILL.md) and [editable diagram](MemoryCurator_Flow_Diagram.drawio) against the implemented workflow.
+- [ ] Check the [prompt guide](PROMPT_ONLY_WORKFLOW.md) and phase examples with generic paths.
+- [ ] Review the [issue templates](../.github/ISSUE_TEMPLATE) and [pull request template](../.github/pull_request_template.md).
+- [ ] Match the release version and maturity label to [project metadata](../pyproject.toml). Explain optional model downloads and known limitations.

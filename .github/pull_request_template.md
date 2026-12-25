@@ -1,28 +1,18 @@
 ## Summary
 
-What changed and why?
-
-## Phase Impact
-
-Which phases are affected?
+What changed, and which workflow or phase does it affect?
 
 ## Validation
 
-Commands run:
+List the commands you ran, the results and any checks you skipped. Use synthetic examples or redact personal details.
 
-```bash
+## Privacy
 
-```
+- [ ] Original media and previous editions remain intact.
+- [ ] No private media, archives, transcripts, generated reports or caches are included.
+- [ ] Paths, logs, tests and documentation contain no secrets or personal metadata.
 
-## Privacy Check
+## Documentation
 
-- [ ] No raw personal media committed.
-- [ ] No generated videos, PDFs, or albums committed.
-- [ ] No runtime caches committed.
-- [ ] No private paths, tokens, or personal metadata added to docs/tests.
-
-## Prompt/Docs Check
-
-- [ ] README updated if user-facing behavior changed.
-- [ ] Phase prompt updated if scoring/selection behavior changed.
-- [ ] Config sample updated if new keys were added.
+- [ ] The README and skill reflect any user-facing changes.
+- [ ] Relevant phase prompts, examples and configuration keys are current.

@@ -10,9 +10,9 @@ assignees: ""
 
 Describe the new behavior.
 
-## Which phase does it affect?
+## Where does it fit?
 
-Examples: Duplicate Detection, Quality Scoring, Selected Timeline, Reel Builder, Documentary Builder.
+Identify the skill stage, processing phase or output you want to improve.
 
 ## Why does this matter?
 
@@ -20,4 +20,4 @@ Explain the user story and what output would improve.
 
 ## Suggested design
 
-Share any scoring logic, config shape, models, libraries, or prompt changes you have in mind.
+Describe an example request and the result you would expect. Use fictional filenames and avoid private media.

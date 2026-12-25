@@ -1,5 +1,7 @@
 # Reel Builder Phase Prompt
 
+> This design prompt describes the configurable pipeline. For the current agent workflow, see [Trip editions](../docs/trip-editions.md).
+
 Design and implement the Reel Builder phase for the MemoryCurator project.
 
 ## Goal
@@ -56,7 +58,7 @@ It should not reopen videos to perform broad scene detection, audio classificati
 ## Context
 
 - This is a generic media curation engine.
-- Trip-specific config lives under folders such as `/path/to/trip.yaml`.
+- Pass the trip configuration file with `--config /path/to/trip.yaml`.
 - Source media lives under folders such as `/path/to/trip/data/rafting`.
 - Metadata and reports go under the configured `MemoryCurator/` workflow root.
 - Generated reel media goes under the trip curated root, such as `/path/to/trip/curated/09 Reel Builder`.
@@ -143,7 +145,7 @@ Recommended first styles:
 - `story`: clearest beginning-middle-end sequence, less frantic and more chronological.
 - `cinematic`: slower pacing, more scenic/context shots, better for documentary teasers.
 
-The implementation should generate the configured ranked outputs per enabled activity, with the default Bali workflow producing:
+The implementation should generate the configured ranked outputs per enabled activity, with the example Bali workflow producing:
 
 - `rank_01_instagram_reel`
 - `rank_02_full_highlight`
@@ -948,25 +950,25 @@ reel_builder:
 Dry run is the default:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine reel-builder
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml reel-builder
 ```
 
 Execute mode writes metadata and may render videos if `render.enabled: yes`:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine reel-builder --execute
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml reel-builder --execute
 ```
 
 Run a specific reel:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine reel-builder --reel-id rafting_highlight_60s
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml reel-builder --reel-id rafting_highlight_60s
 ```
 
 Run a specific style:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine reel-builder --style highlight
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml reel-builder --style highlight
 ```
 
 ## Optional AI

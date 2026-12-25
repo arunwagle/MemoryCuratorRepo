@@ -1,5 +1,7 @@
 # Story Builder Phase Prompt
 
+> This design prompt describes the configurable pipeline. For the current agent workflow, see [Trip editions](../docs/trip-editions.md).
+
 Design and implement the Story Builder phase for the MemoryCurator project.
 
 Implement Story Builder with Python-first moment classification. The first pass should build deterministic candidate moments and classify them against an activity-specific taxonomy using timestamps, filenames, media mix, metadata, and quality scores. OpenAI should be an optional refinement step for ambiguous moments or richer titles/moods, not the default path.
@@ -24,16 +26,18 @@ Reason:
 The relationship should be:
 
 ```text
-Quality Scoring -> Story Builder -> Album Builder
-                              -> Video Processing -> Reel Builder
-                                                  -> Documentary Builder
-                              -> Time Capsule
+Quality Scoring -> Story Builder
+                     |-- Album Builder
+                     |-- Video Processing -> Selected Timeline
+                     |                         |-- Reel Builder
+                     |                         `-- Documentary Builder
+                     `-- Time Capsule
 ```
 
 ## Context
 
 - This is a generic media curation engine.
-- Trip-specific config lives under folders such as `/path/to/trip.yaml`.
+- Pass the trip configuration file with `--config /path/to/trip.yaml`.
 - Workflow outputs go under the configured `MemoryCurator/` workflow root.
 - Each phase must consume an upstream manifest and generate a manifest for the next phase.
 - Story Builder consumes the quality-selected media manifest:
@@ -101,14 +105,14 @@ Create a config-driven Story Builder that:
 Dry run is the default:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine story-builder
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml story-builder
 ```
 
 Optional OpenAI refinement:
 
 ```bash
 export OPENAI_API_KEY="..."
-.venv/bin/python -B -m memory_curator_engine story-builder --ai
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml story-builder --ai
 ```
 
 ## Required Input
@@ -447,7 +451,7 @@ modules:
 When running:
 
 ```bash
-.venv/bin/python -B -m memory_curator_engine run-all --skip story-builder
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml run-all --skip story-builder
 ```
 
 the phase should be skipped and downstream phases that require `story_manifest.csv` should fail clearly unless they are also skipped.
@@ -472,8 +476,8 @@ as part of workflow-root cleanup.
 - Keep grouping and scoring deterministic.
 - Make the moment model extensible for future AI enrichment.
 - Keep phase compatible with:
-  - `.venv/bin/python -B -m memory_curator_engine story-builder`
-  - `.venv/bin/python -B -m memory_curator_engine run-all --skip media-intelligence`
+  - `.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml story-builder`
+  - `.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml run-all --skip media-intelligence`
 
 ## Verification
 
@@ -481,7 +485,7 @@ Run:
 
 ```bash
 .venv/bin/python -B -m compileall -q memory_curator_engine
-.venv/bin/python -B -m memory_curator_engine story-builder --no-ai
+.venv/bin/python -B -m memory_curator_engine --config /path/to/trip.yaml story-builder --no-ai
 ```
 
 Verify:

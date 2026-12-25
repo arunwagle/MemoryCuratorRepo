@@ -1,12 +1,12 @@
 # MemoryCurator Technical Design
 
-MemoryCurator is a Python media curation engine for trips, events, and activity-based memories. It turns raw photos and videos into structured inventories, duplicate-safe manifests, quality-ranked media, story moments, PDF photo albums, selected activity timelines, Instagram reels, and documentary plans.
+MemoryCurator is a Python media curation engine for trips, events, and activity-based memories. It turns raw photos and videos into structured inventories, duplicate-safe manifests, quality-ranked media, story moments, PDF photo albums, selected activity timelines, daily reels, chaptered documentaries and a private searchable Time Capsule.
 
 ## Skill workflow
 
 Invoke [the repository skill](../.agents/skills/memory-curator/SKILL.md) in Codex with a trip folder in context. See [trip production](trip-editions.md) for the plan, private review and delivery stages. The agent owns editorial decisions and checks the resulting media. The engine handles chronology, rendering and automated checks. A direct CLI first cut is available through `memory-curator create "/path/to/trip"`.
 
-The remaining phase reference describes the optional legacy workflow for existing custom YAML files. Paths in examples are illustrative.
+The phase reference below also covers the optional workflow for existing YAML configurations. Example paths are illustrative. The skill uses the same concepts and its own private plans.
 
 ## Prompt-Only Option
 
@@ -31,8 +31,8 @@ Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](MemoryCurator_Flow_Dia
 ## Core Principles
 
 - Originals are protected. Source media under `/path/to/trip/data/...` is never deleted, moved, or overwritten by normal phases.
-- Reports and manifests are first-class outputs. Each phase writes CSV or Markdown files that downstream phases consume.
-- Generated media lives under the trip `curated` folder. Rendered PDFs, MP4s, thumbnails, frames, and exports belong under `/path/to/trip/curated/...`.
+- The skill uses JSON plans and reports. Configured phases also exchange CSV manifests and produce Markdown reports.
+- The skill delivers to `MemoryCurator Output/Edition NN/`. Configured phases can use a separate curated root for generated media.
 - Activity context matters. Rafting, ATV, beach, restaurants, temples, and club scenes should not be scored the same way.
 - Dry run first, execute second. Most creative or destructive-looking phases support dry-run reporting before final rendering.
 - AI is optional and additive. The current system uses deterministic Python/OpenCV/FFmpeg-style analysis first, with hooks for OpenAI, Whisper, and future vision models.
@@ -42,6 +42,8 @@ Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](MemoryCurator_Flow_Dia
 ```text
 .
 ├── memory_curator_engine/          # Python package implementing the engine
+│   ├── automatic.py               # Folder workflow and delivery
+│   ├── discovery/                 # Evidence, story discovery and video edits
 │   ├── common/                     # Config, paths, activity profiles, media helpers, reset, execution
 │   ├── inventory/                  # Phase 01
 │   ├── dedupe/                     # Phase 02
@@ -54,7 +56,7 @@ Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](MemoryCurator_Flow_Dia
 │   ├── reels/                      # Phase 09
 │   ├── documentary/                # Phase 10
 │   └── time_capsule/               # Phase 11 offline archive
-├── MemoryCurator/                  # Human-readable workflow reports by phase
+├── MemoryCurator/                  # Generated reports for configured phases
 ├── .agents/skills/memory-curator/  # Codex editorial workflow
 ├── .hikes/                         # Local plans and private drafts
 ├── prompts/                        # Design prompts and phase specs
@@ -69,7 +71,7 @@ Use Python 3.10 or newer.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+python -m pip install -e '.[discovery]'
 ```
 
 If you prefer installing dependencies directly without package metadata:
@@ -85,7 +87,7 @@ pip install -r requirements-databricks.txt
 pip install -e . --no-deps
 ```
 
-Current optional/advanced libraries include:
+The base installation includes the following libraries. The `discovery` extra adds local speech and scene model dependencies.
 
 - `Pillow`, `pillow-heif` for image loading, HEIC support, orientation handling, and PDF rendering preparation.
 - `ImageHash` for stronger perceptual image similarity.
@@ -140,62 +142,54 @@ Runtime caches:
 - `MemoryCurator/08 Selected Timeline/<activity>/semantic_embedding_cache.json`: cached OpenCLIP image embeddings keyed by source file identity, time window, model, and pretrained checkpoint.
 - `MemoryCurator/07 Video Processing/audio-analysis/cache/*.json`: cached audio analysis windows so reruns do not reprocess the same media.
 
-These caches are safe to delete when changing algorithms. The next run will rebuild them from original media.
+The engine can rebuild analysis caches from the originals and model weights. Preserve edited plans, annotations and review decisions separately.
 
 ## Command Line Usage
 
-Explicit config:
+For automatic first cuts, run `memory-curator create "/path/to/trip"`. Append `--plan-only` to stop before rendering. Without YAML, `run-all` plans the current directory and `run-all --execute` renders it. Run those commands from a trip folder.
+
+### Configured phase commands
+
+Replace `/path/to/trip.yaml` with your configuration file and use set names defined in that file. The global `--config` option precedes the command. The example below and `python3 -m memory_curator_engine` use the same parser.
 
 ```bash
-python3 -m memory_curator_engine --config /path/to/trip.yaml <command>
+memory-curator --config /path/to/trip.yaml inventory
 ```
-
-Installed console command:
-
-```bash
-memory-curator --config /path/to/trip.yaml <command>
-```
-
-The standalone legacy phases use explicit YAML. The skill and automatic commands read no YAML.
-
-### Common Commands
 
 ```bash
 # Run one phase
-python3 -m memory_curator_engine inventory
-python3 -m memory_curator_engine duplicate-detection
-python3 -m memory_curator_engine quality-scoring
-python3 -m memory_curator_engine story-builder
-python3 -m memory_curator_engine album-builder
-python3 -m memory_curator_engine video-processing
-python3 -m memory_curator_engine selected-timeline
-python3 -m memory_curator_engine reel-builder
-python3 -m memory_curator_engine documentary-builder
+python3 -m memory_curator_engine --config /path/to/trip.yaml inventory
+python3 -m memory_curator_engine --config /path/to/trip.yaml duplicate-detection
+python3 -m memory_curator_engine --config /path/to/trip.yaml quality-scoring
+python3 -m memory_curator_engine --config /path/to/trip.yaml media-intelligence
+python3 -m memory_curator_engine --config /path/to/trip.yaml story-builder
+python3 -m memory_curator_engine --config /path/to/trip.yaml album-builder
+python3 -m memory_curator_engine --config /path/to/trip.yaml video-processing
+python3 -m memory_curator_engine --config /path/to/trip.yaml selected-timeline
+python3 -m memory_curator_engine --config /path/to/trip.yaml reel-builder
+python3 -m memory_curator_engine --config /path/to/trip.yaml documentary-builder
+python3 -m memory_curator_engine --config /path/to/trip.yaml time-capsule
 
 # Execute phases that support final outputs
-python3 -m memory_curator_engine duplicate-detection --execute
-python3 -m memory_curator_engine quality-scoring --execute
-python3 -m memory_curator_engine album-builder --execute
-python3 -m memory_curator_engine video-processing --execute
-python3 -m memory_curator_engine selected-timeline --execute
-python3 -m memory_curator_engine reel-builder --execute
-python3 -m memory_curator_engine documentary-builder --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml duplicate-detection --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml quality-scoring --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml album-builder --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml video-processing --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml selected-timeline --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml reel-builder --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml documentary-builder --execute
 
 # Run the full enabled workflow
-python3 -m memory_curator_engine run-all
-python3 -m memory_curator_engine run-all --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml run-all
+python3 -m memory_curator_engine --config /path/to/trip.yaml run-all --execute
 
 # Run only selected activities
-python3 -m memory_curator_engine run-all --set rafting --set atv --execute
-python3 -m memory_curator_engine selected-timeline --set rafting --execute
-python3 -m memory_curator_engine reel-builder --set atv --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml run-all --set rafting --set atv --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml selected-timeline --set rafting --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml reel-builder --set atv --execute
 
 # Skip phases
-python3 -m memory_curator_engine run-all --skip media-intelligence --skip time-capsule --execute
-
-# Reset generated workflow state
-python3 -m memory_curator_engine reset
-python3 -m memory_curator_engine reset --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml run-all --skip media-intelligence --skip time-capsule --execute
 ```
 
 ## Configuration Model
@@ -533,7 +527,7 @@ The phase:
 - Scores moments using quality, activity value, asset count, photo/video mix, and story usefulness.
 - Optionally allows AI refinement after Python grouping.
 
-Story Builder currently uses Python classification first to reduce token usage. Optional OpenAI classification can be enabled later for naming, classification, and summarization.
+The configured Story Builder groups moments locally first. Use `--no-ai` to force local classification. Passing `--ai` requires `OPENAI_API_KEY` and sends a prompt with moment details to OpenAI for classification. Check the input for private details before enabling it.
 
 ### Outputs
 
@@ -1185,18 +1179,18 @@ Useful future libraries and techniques:
 
 ## Reports and Manifests as Contracts
 
-The pipeline is built around handoff files:
+The configured pipeline uses these reports. The album and video branches share upstream inputs.
 
 ```text
 Inventory CSVs
   -> keeper_manifest.csv
   -> quality_manifest.csv
   -> story_manifest.csv + moment_assets.csv
-  -> album_manifest.csv
-  -> video_timeline.csv + clip_scores.csv
-  -> selected_timeline.csv
-  -> reel_manifest.csv
-  -> documentary_manifest.csv
+     |-- album_manifest.csv
+     `-- video_timeline.csv + clip_scores.csv
+         `-- selected_timeline.csv
+             |-- reel_manifest.csv
+             `-- documentary_manifest.csv
 ```
 
 This makes the pipeline inspectable. If a reel misses an important section, inspect:
@@ -1210,7 +1204,7 @@ This makes the pipeline inspectable. If a reel misses an important section, insp
 
 ## Dry Run and Execute Behavior
 
-Dry run is the default for many phases. Dry run writes reports but avoids final generated media where appropriate.
+Many configured phases write reports before rendering. Media Intelligence and Time Capsule have no `--execute` switch. When enabled, they prepare private workspaces and Time Capsule builds a ZIP even during a configured planning run.
 
 `--execute` finalizes phase outputs:
 
@@ -1225,14 +1219,13 @@ Dry run is the default for many phases. Dry run writes reports but avoids final 
 
 ## Reset Behavior
 
+Preview the configured reset before making changes.
+
 ```bash
-python3 -m memory_curator_engine reset
-python3 -m memory_curator_engine reset --execute
+python3 -m memory_curator_engine --config /path/to/trip.yaml reset
 ```
 
-Reset previews or removes known generated workflow outputs. It is designed to return the project to a clean generated state while preserving originals.
-
-Original source media under `/path/to/trip/data` should remain untouched.
+Review the generated roots and any proposed file restorations. Adding `--execute` can restore previously moved media and remove files under the configured workflow and curated roots. Back up anything you intend to keep, including private phase workspaces under those roots. Never configure an originals folder as a generated root.
 
 ## Parallel Execution
 

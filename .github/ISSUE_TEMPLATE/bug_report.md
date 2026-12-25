@@ -10,32 +10,17 @@ assignees: ""
 
 Describe the issue and what you expected instead.
 
-## Command
+## Steps to reproduce
 
-```bash
-memory-curator create /path/to/trip
-```
+Describe the skill request or CLI command, the stage that failed and the smallest example that reproduces it. Replace private paths and filenames with placeholders.
 
 ## Environment
 
-- OS:
-- Python version:
-- MemoryCurator version or commit:
-- FFmpeg available: yes/no
-- Optional AI/ML enabled: yes/no
+- Operating system and version
+- Python version
+- MemoryCurator version or commit
+- Relevant model, FFmpeg or fallback messages
 
-## Config
+## Configuration and logs
 
-Paste the relevant config section. Do not include private paths, names, tokens, or media.
-
-```yaml
-
-```
-
-## Logs
-
-Paste the smallest useful error output.
-
-```text
-
-```
+Include only relevant settings if you used YAML. Paste the shortest useful error in a fenced code block. Remove names, transcripts, tokens and personal metadata. Report privacy or security issues privately using the repository’s security policy.
