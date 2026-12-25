@@ -26,14 +26,14 @@ Quality Scoring -> Story Builder -> Album Builder
 ## Context
 
 - This is a generic media curation engine.
-- Trip-specific config lives under folders such as `input_data/trips/<trip_slug>/config/default.yaml`.
-- Source media lives under folders such as `input_data/trips/<trip_slug>/data/<activity>`.
+- Trip-specific config lives under folders such as `/path/to/trip/config/default.yaml`.
+- Source media lives under folders such as `/path/to/trip/data/<activity>`.
 - Metadata and reports go under the configured `MemoryCurator/` workflow root.
-- Generated album artifacts go under the trip `input_data` curated root, such as `input_data/trips/<trip_slug>/curated`.
+- Generated album artifacts go under the trip curated root, such as `/path/to/trip/curated`.
 - Original source media must never be deleted, moved, renamed, or edited.
-- Phases before Album Builder write metadata only and keep media in `input_data`.
+- Phases before Album Builder write metadata only and keep media in the source folder.
 - Album Builder must not copy selected source photos into export folders.
-- Album Builder must never move originals. CSV reports should point to original `input_data` photo paths.
+- Album Builder must never move originals. CSV reports should point to original photo paths.
 - Album activity tags should default to the source folder/media set. Use `inventory.media_sets.<media_set>.activity_name` for album page titles.
 - Avoid subtags in album page titles for now. Use activity titles such as `Temple`, `Beach`, `Rafting`, or `Savaya`, not titles such as `Entering Savaya`.
 - Sort album output by configured activity order, then by capture time inside each activity.
@@ -299,7 +299,7 @@ The PDF export should feel like a designed travel photo book, not a plain report
 Implemented output:
 
 ```text
-input_data/trips/<trip_slug>/curated/06 Album Builder/exports/<trip_slug>_<album_size>_album.pdf
+/path/to/trip/curated/06 Album Builder/exports/<trip_slug>_<album_size>_album.pdf
 ```
 
 The PDF exporter should be config-driven and optional:
@@ -343,7 +343,7 @@ Cover photo selection:
 
 - Prefer a real group/traveler photo from the trip.
 - Prefer clear people, emotional memory, group photo, arrival, or beautiful scenic-social image.
-- Allow explicit config override such as `cover_photo: input_data/trips/<trip_slug>/data/.../<cover_photo_filename>`.
+- Allow explicit config override such as `cover_photo: /path/to/trip/data/.../<cover_photo_filename>`.
 - If the configured cover photo is unavailable, fall back to the highest `memory_score` / `album_score` selected photo.
 - Preserve EXIF orientation for explicit cover photos; do not apply face-based auto-rotation to configured cover artwork unless a separate config option explicitly requests it.
 
@@ -353,9 +353,9 @@ The final page should act like the album ending and must be visually aligned lik
 
 Closing photo selection:
 
-- Allow explicit config override such as `closing_photo: input_data/trips/<trip_slug>/data/.../<closing_photo_filename>`.
+- Allow explicit config override such as `closing_photo: /path/to/trip/data/.../<closing_photo_filename>`.
 - If the configured closing photo is unavailable, fall back to a strong late-sequence group, hero, or memory photo.
-- The closing photo remains at its original `input_data` path and is embedded into the generated PDF only.
+- The closing photo remains at its original path and is embedded into the generated PDF only.
 - The closing page should use a centered framed image with consistent margins, not an awkward full-bleed crop.
 - Preserve EXIF orientation for explicit closing photos; do not apply face-based auto-rotation to configured closing artwork because it can rotate a landscape memory photo sideways.
 
@@ -396,7 +396,7 @@ The local page-flip viewer is a future optional backend and is not required for 
 
 It should:
 
-- Live under `input_data/trips/<trip_slug>/curated/06 Album Builder/page_flip/`.
+- Live under `/path/to/trip/curated/06 Album Builder/page_flip/`.
 - Use local files only.
 - Work offline in a browser.
 - Provide previous/next page controls and a book-like reading flow.
@@ -463,13 +463,13 @@ MemoryCurator/06 Album Builder/album_report.md
 In execute mode, write final PDFs to the trip curated root:
 
 ```text
-input_data/trips/<trip_slug>/curated/06 Album Builder/exports/
+/path/to/trip/curated/06 Album Builder/exports/
 ```
 
 Example for a trip whose slug is `sample`:
 
 ```text
-input_data/trips/sample/curated/06 Album Builder/exports/sample_enhanced_album.pdf
+/path/to/trip/curated/06 Album Builder/exports/sample_enhanced_album.pdf
 ```
 
 Selected image files should not be copied. PDF filenames should be safe, deterministic, and include trip slug plus album size.
@@ -533,7 +533,7 @@ Selected image files should not be copied. PDF filenames should be safe, determi
 - candidate_role
 - source_phase
 
-In dry run, `export_path` should be the planned PDF path. In execute mode, `export_path` should be the generated PDF path. In both modes, `media_path` must remain the original `input_data` path.
+In dry run, `export_path` should be the planned PDF path. In execute mode, `export_path` should be the generated PDF path. In both modes, `media_path` must remain the original path.
 
 `album_report.md` should include:
 
@@ -578,7 +578,7 @@ modules:
 
 project:
   trip_slug: <trip_slug>
-  curated_root: input_data/trips/<trip_slug>/curated
+  curated_root: /path/to/trip/curated
 
 album_builder:
   dry_run: yes
@@ -586,7 +586,7 @@ album_builder:
   input_moment_assets: MemoryCurator/05 Story Builder/moment_assets.csv
   input_quality_manifest: MemoryCurator/03 Quality Scoring/quality_manifest.csv
   output_dir: MemoryCurator/06 Album Builder
-  exports_dir: input_data/trips/<trip_slug>/curated/06 Album Builder/exports
+  exports_dir: /path/to/trip/curated/06 Album Builder/exports
   copy_on_execute: no
   pdf_export:
     enabled: yes
@@ -666,7 +666,7 @@ If AI is added later, it should refine candidate labels and selection reasons af
 - Dry run generates album candidate, selection, manifest, and markdown reports.
 - Dry run does not copy, move, delete, rename, or edit media.
 - Execute mode does not move, delete, rename, or edit originals.
-- `album_manifest.csv` keeps `media_path` pointing to `input_data`.
+- `album_manifest.csv` keeps `media_path` pointing to the source folder.
 - `album_manifest.csv` contains `export_path` for final PDF artifacts.
 - One enhanced album selection is generated by default, with any other explicitly enabled variants honored from config.
 - Each important moment contributes photos when usable candidates exist.

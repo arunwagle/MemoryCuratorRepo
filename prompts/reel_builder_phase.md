@@ -56,12 +56,12 @@ It should not reopen videos to perform broad scene detection, audio classificati
 ## Context
 
 - This is a generic media curation engine.
-- Trip-specific config lives under folders such as `input_data/trips/sample/config/default.yaml`.
-- Source media lives under folders such as `input_data/trips/sample/data/rafting`.
+- Trip-specific config lives under folders such as `/path/to/trip.yaml`.
+- Source media lives under folders such as `/path/to/trip/data/rafting`.
 - Metadata and reports go under the configured `MemoryCurator/` workflow root.
-- Generated reel media goes under the trip curated root, such as `input_data/trips/sample/curated/09 Reel Builder`.
+- Generated reel media goes under the trip curated root, such as `/path/to/trip/curated/09 Reel Builder`.
 - Reel reports and edit plans should be organized under activity and rank folders, such as `MemoryCurator/09 Reel Builder/rafting/rank_01_instagram_reel/`.
-- Rendered reels should be organized under activity export folders, such as `input_data/trips/sample/curated/09 Reel Builder/exports/rafting/`.
+- Rendered reels should be organized under activity export folders, such as `/path/to/trip/curated/09 Reel Builder/exports/rafting/`.
 - Original source media must never be deleted, moved, renamed, or edited.
 - Reel Builder may read original source videos only for rendering selected segments in execute mode.
 - Reel Builder must not perform broad raw-media analysis when rendering. It should only trim, crop, scale, speed-adjust, concatenate, and optionally add captions/audio based on existing metadata and the precomputed Reel Intelligence audit.
@@ -683,7 +683,7 @@ Supported future options:
 - Use only user-provided music.
 - Highlight clips with strong natural audio.
 
-If a music track is configured, it must be provided by the user under `input_data` or another configured project path. Do not download music.
+If a music track is configured, it must be provided by the user under the source folder or another configured project path. Do not download music.
 
 ## Dry Run And Execute Mode
 
@@ -704,7 +704,7 @@ Execute mode must:
 - Re-run the same deterministic selection.
 - Write metadata reports.
 - Render reel files only when rendering is enabled.
-- Write generated reel files under `input_data/trips/<trip_slug>/curated/09 Reel Builder/`.
+- Write generated reel files under `/path/to/trip/curated/09 Reel Builder/`.
 - Never move, delete, rename, or edit originals.
 
 ## Outputs
@@ -727,14 +727,14 @@ MemoryCurator/09 Reel Builder/<activity>/rank_02_full_highlight/reel_report.md
 In execute mode, write rendered reels to:
 
 ```text
-input_data/trips/<trip_slug>/curated/09 Reel Builder/exports/<activity>/
+/path/to/trip/curated/09 Reel Builder/exports/<activity>/
 ```
 
 Example:
 
 ```text
-input_data/trips/sample/curated/09 Reel Builder/exports/rafting/sample_adventure_reel_rank_01_instagram_reel_90s_vertical.mp4
-input_data/trips/sample/curated/09 Reel Builder/exports/rafting/sample_adventure_reel_rank_02_full_highlight_180s_vertical.mp4
+/path/to/trip/curated/09 Reel Builder/exports/rafting/sample_adventure_reel_rank_01_instagram_reel_90s_vertical.mp4
+/path/to/trip/curated/09 Reel Builder/exports/rafting/sample_adventure_reel_rank_02_full_highlight_180s_vertical.mp4
 ```
 
 ## CSV Schemas
@@ -876,7 +876,7 @@ modules:
 project:
   trip_slug: sample
   workflow_root: MemoryCurator
-  curated_root: input_data/trips/sample/curated
+  curated_root: /path/to/trip/curated
 
 reel_builder:
   dry_run: yes
@@ -888,7 +888,7 @@ reel_builder:
   input_audio_events: MemoryCurator/07 Video Processing/audio-analysis/audio_events.csv
   input_transcript_segments: MemoryCurator/07 Video Processing/transcript/transcript_segments.csv
   output_dir: MemoryCurator/09 Reel Builder
-  curated_dir: input_data/trips/sample/curated/09 Reel Builder
+  curated_dir: /path/to/trip/curated/09 Reel Builder
   media_sets: []   # empty means all enabled activities
   reels_per_activity: 2
   target_duration_seconds: 60
@@ -1051,7 +1051,7 @@ If rendering fails for one segment:
 - Missing required manifests fail clearly.
 - Dry run creates reel candidate, selection, edit-decision, manifest, and markdown reports.
 - Execute mode never moves/deletes/renames/edits originals.
-- Rendered reels, if enabled, are written only under `input_data/trips/<trip_slug>/curated/09 Reel Builder/`.
+- Rendered reels, if enabled, are written only under `/path/to/trip/curated/09 Reel Builder/`.
 - Selection is deterministic and stable across reruns.
 - A 9:16 vertical plan is generated for every selected reel.
 - Rendered clips fill the full vertical frame with no black padding.

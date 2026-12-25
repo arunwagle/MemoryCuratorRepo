@@ -9,25 +9,15 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
+from . import editorial
 from .albums import books
 from .chronology import timeline
-from .common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS
+from .common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, inputs
 from .discovery import index, pilot
 from .discovery.index import read, save
 from .documentary import hike, sanitation
 from .documentary.pitches import propose
 
-OUTPUTS = {
-    "instagram reels",
-    "documentary",
-    "photo albums",
-    "memorycurator output",
-    "memorycurator",
-    "exports",
-    "curated",
-    "node_modules",
-    "__pycache__",
-}
 WORDS = [
     "zero",
     "one",
@@ -41,21 +31,6 @@ WORDS = [
     "nine",
     "ten",
 ]
-
-
-def inputs(root):
-    for path in sorted(root.iterdir()):
-        if path.is_symlink() or path.name.startswith("."):
-            continue
-        if path.is_dir():
-            if path.name.casefold() not in OUTPUTS:
-                yield from inputs(path)
-        elif (
-            path.is_file()
-            and path.suffix.lower() in PHOTO_EXTENSIONS | VIDEO_EXTENSIONS
-            and not path.name.casefold().startswith("from your hero")
-        ):
-            yield path
 
 
 def day_number(text):
@@ -418,18 +393,33 @@ def render_documentary(folder, project):
         save(path, book)
 
 
-def create(root, project, plan_only=False):
+def create(root, project, plan_only=False, *, stage=None, only=None):
     root = root.expanduser().resolve()
-    paths = list(inputs(root))
+    if (root / "memory_curator_engine/cli.py").is_file() or root in (
+        Path.home(),
+        Path(root.anchor),
+    ):
+        raise ValueError("Choose one trip folder, not a project or home directory.")
+    paths = [
+        p
+        for p in inputs(root)
+        if only is None or (p.suffix.lower() in PHOTO_EXTENSIONS) == (only == "albums")
+    ]
     if not paths:
         raise ValueError(f"No trip media in {root}")
     identity = ["timeline-v1"] + [
         (str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in paths
     ]
+    if only:
+        identity.append(only)
     key = hashlib.sha256(repr(identity).encode()).hexdigest()[:12]
     folder = project / ".hikes" / ("auto-" + key)
+    if stage in ("review", "deliver") and not (folder / "brief.json").is_file():
+        raise ValueError("No plan for these sources. Run the plan stage first.")
     folder.mkdir(parents=True, exist_ok=True)
     print("Workspace", folder, flush=True)
+    if stage == "deliver":
+        return deliver(root, folder, editorial.reviewed_files(folder))
     clock_path = folder / "timeline.json"
     if not clock_path.exists():
         clock, skipped = timeline(root, paths)
@@ -452,12 +442,29 @@ def create(root, project, plan_only=False):
             data,
             read(project / ".hikes/preferences.json", {}).get("scene_weights", {}),
         )
-    if plan_only:
+    if stage == "plan":
+        data = read(folder / "knowledge.json", {})
+        editorial.contact_sheets(folder, root, photos, data)
+        save(
+            folder / "brief.json",
+            {
+                "input": str(root),
+                "scope": only or "all",
+                "photos": len(photos),
+                "videos": len(videos),
+                "day_labels": list(
+                    dict.fromkeys(x["day"] for x in data.get("sources", {}).values())
+                ),
+                "warnings": read(clock_path)["warnings"]
+                + read(folder / "analysis.json", {}).get("warnings", []),
+                "preferences": read(project / ".hikes/preferences.json", {}),
+                "feedback": read(folder / "feedback.json", {}),
+                "contact_index": "contact-sheets/index.json",
+            },
+        )
+        print("Editorial brief", folder / "brief.json")
+    if plan_only or stage == "plan":
         return 0
-    delivery = root / "MemoryCurator Output"
-    if delivery.is_symlink():
-        raise ValueError("Output must be a local directory")
-    delivery.mkdir(exist_ok=True)
     output = {}
 
     if photos:
@@ -468,13 +475,27 @@ def create(root, project, plan_only=False):
                 "Complete.pdf": folder / "albums/complete.pdf",
             }
         )
-    if videos:
+    if videos and only != "documentary":
         for recipe in sorted((folder / "reels").glob("*/edit.json")):
             render_reel(folder, recipe)
             title = re.sub(r"[^\w .-]+", " ", read(recipe)["title"]).strip()[:90]
             output[f"{recipe.parent.name} - {title}.mp4"] = recipe.parent / "reel.mp4"
+    if videos and only != "reels":
         render_documentary(folder, project)
         output["Documentary.mp4"] = folder / "documentaries/documentary.mp4"
+    if not output:
+        raise ValueError("No editions available")
+    if stage == "review":
+        editorial.record_review(folder, output)
+        return 0
+    return deliver(root, folder, output)
+
+
+def deliver(root, folder, output):
+    delivery = root / "MemoryCurator Output"
+    if delivery.is_symlink():
+        raise ValueError("Output must be a local directory")
+    delivery.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=delivery) as tmp:
         stage = Path(tmp) / "editions"
         stage.mkdir()

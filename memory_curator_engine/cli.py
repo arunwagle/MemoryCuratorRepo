@@ -105,15 +105,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Curate and inventory trip media.")
     parser.add_argument(
         "--config",
-        default="input_data/trips/sample/config/default.yaml",
-        help="Trip YAML configuration file. Default: input_data/trips/sample/config/default.yaml",
+        type=Path, help="Optional YAML for the legacy phase commands.",
     )
 
     subparsers = parser.add_subparsers(dest="command")
     discovery.configure(subparsers)
     create = subparsers.add_parser("create", help="Build trip albums, daily reels and a documentary without configuration")
     create.add_argument("folder", nargs="?", type=Path, default=Path.cwd())
-    create.add_argument("--plan-only", action="store_true", help="Prepare the editable trip before rendering")
+    stages = create.add_mutually_exclusive_group()
+    stages.add_argument("--plan-only", action="store_true", help="Prepare editable plans without rendering")
+    stages.add_argument("--stage", choices=("plan", "review", "deliver"), help="Private editorial stages for the repository skill")
+    create.add_argument("--only", choices=("albums", "reels", "documentary"), help="Limit production to one product")
 
     prompt_parser = subparsers.add_parser("prompt-guide", help="List phase prompts for prompt-only usage.")
     prompt_parser.add_argument("--phase", help="Show one phase prompt path by command name, for example reel-builder.")
@@ -136,7 +138,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Restore moved media and remove known generated workflow outputs. Preview is the default.",
     )
 
-    run_all_parser = subparsers.add_parser("run-all", help="Run enabled phases in workflow order.")
+    run_all_parser = subparsers.add_parser("run-all", help="Plan the current trip or run explicitly configured phases.")
     run_all_parser.add_argument("--execute", action="store_true", help="Finalize phases that support dry-run review.")
     run_all_parser.add_argument("--skip", action="append", default=[], help=SKIP_HELP)
     run_all_parser.add_argument(
@@ -558,13 +560,21 @@ def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
 
-    command = args.command or "inventory"
+    if not args.command:
+        parser.print_help()
+        return 0
+    command = args.command
     project_root = Path.cwd().resolve()
 
-    if command == "create":
+    if command == "create" or (command == "run-all" and not args.config):
+        if command == "run-all":
+            if args.skip or args.sets or args.include_disabled:
+                parser.error("Phase filters apply to custom YAML workflows only")
+            args.folder, args.plan_only = project_root, not args.execute
+            args.stage, args.only = None, None
         from memory_curator_engine.automatic import create
         try:
-            return create(args.folder, project_root, args.plan_only)
+            return create(args.folder, project_root, args.plan_only, stage=args.stage, only=args.only)
         except (ValueError, OSError, ImportError, subprocess.SubprocessError) as exc:
             parser.error(str(exc))
 
@@ -618,7 +628,12 @@ def main() -> int:
     if command == "prompt-guide":
         return run_prompt_guide(args=args, project_root=project_root, parser=parser)
 
-    config = load_config(project_root / args.config)
+    if not args.config and command != "inventory":
+        parser.error("Use $memory-curator or create for automatic production. Standalone legacy phases use --config.")
+    try:
+        config = load_config(project_root / args.config) if args.config else {}
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
 
     if command == "inventory":
         return run_inventory_command(args=args, config=config, project_root=project_root, parser=parser)

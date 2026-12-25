@@ -73,7 +73,7 @@ MemoryCurator/07 Video Processing/
 Generated media artifacts such as thumbnails, extracted clips, waveform images, or representative frames must go under the trip curated root:
 
 ```text
-input_data/trips/<trip_slug>/curated/07 Video Processing/
+/path/to/trip/curated/07 Video Processing/
 ```
 
 Metadata, manifests, summaries, and reports go under:
@@ -204,7 +204,7 @@ MemoryCurator/07 Video Processing/scene-detection/scene_summary.md
 Generated media:
 
 ```text
-input_data/trips/<trip_slug>/curated/07 Video Processing/scene-detection/scene_thumbnails/
+/path/to/trip/curated/07 Video Processing/scene-detection/scene_thumbnails/
 ```
 
 ### `scene_manifest.csv` Columns
@@ -269,7 +269,7 @@ MemoryCurator/07 Video Processing/clip-segmentation/clip_summary.md
 Generated media in execute mode:
 
 ```text
-input_data/trips/<trip_slug>/curated/07 Video Processing/clip-segmentation/clips/
+/path/to/trip/curated/07 Video Processing/clip-segmentation/clips/
 ```
 
 ### `clip_manifest.csv` Columns
@@ -443,7 +443,7 @@ MemoryCurator/07 Video Processing/frame-analysis/frame_analysis_summary.md
 Generated media:
 
 ```text
-input_data/trips/<trip_slug>/curated/07 Video Processing/frame-analysis/frames/
+/path/to/trip/curated/07 Video Processing/frame-analysis/frames/
 ```
 
 ### `frame_manifest.csv` Columns
@@ -495,7 +495,7 @@ MemoryCurator/07 Video Processing/audio-analysis/audio_summary.md
 Optional generated media:
 
 ```text
-input_data/trips/<trip_slug>/curated/07 Video Processing/audio-analysis/waveforms/
+/path/to/trip/curated/07 Video Processing/audio-analysis/waveforms/
 ```
 
 ### `audio_events.csv` Columns
@@ -531,7 +531,7 @@ Audio analysis must use a per-video cache so reruns do not decode the same audio
 Cache path:
 
 ```text
-input_data/trips/<trip_slug>/curated/07 Video Processing/audio-analysis/cache/
+/path/to/trip/curated/07 Video Processing/audio-analysis/cache/
 ```
 
 Future AI/audio classifiers can improve event labeling, but the deterministic implementation should already produce useful signal-based audio event rows.
@@ -679,7 +679,7 @@ modules:
     enabled: yes
 
 project:
-  curated_root: input_data/trips/sample/curated
+  curated_root: /path/to/trip/curated
 
 video_processing:
   dry_run: yes
@@ -687,19 +687,19 @@ video_processing:
   input_story_manifest: MemoryCurator/05 Story Builder/story_manifest.csv
   input_moment_assets: MemoryCurator/05 Story Builder/moment_assets.csv
   output_dir: MemoryCurator/07 Video Processing
-  curated_dir: input_data/trips/sample/curated/07 Video Processing
+  curated_dir: /path/to/trip/curated/07 Video Processing
   overwrite_policy: fail
   stages:
     scene_detection:
       enabled: yes
       output_dir: MemoryCurator/07 Video Processing/scene-detection
-      thumbnails_dir: input_data/trips/sample/curated/07 Video Processing/scene-detection/scene_thumbnails
+      thumbnails_dir: /path/to/trip/curated/07 Video Processing/scene-detection/scene_thumbnails
       target_scene_seconds: 45
       thumbnail_on_execute: no
     clip_segmentation:
       enabled: yes
       output_dir: MemoryCurator/07 Video Processing/clip-segmentation
-      clips_dir: input_data/trips/sample/curated/07 Video Processing/clip-segmentation/clips
+      clips_dir: /path/to/trip/curated/07 Video Processing/clip-segmentation/clips
       extract_on_execute: no
       reel_clip_seconds: 12
       documentary_clip_seconds: 45
@@ -710,13 +710,13 @@ video_processing:
     frame_analysis:
       enabled: yes
       output_dir: MemoryCurator/07 Video Processing/frame-analysis
-      frames_dir: input_data/trips/sample/curated/07 Video Processing/frame-analysis/frames
+      frames_dir: /path/to/trip/curated/07 Video Processing/frame-analysis/frames
       sample_every_seconds: 5
       extract_on_execute: no
     audio_analysis:
       enabled: yes
       output_dir: MemoryCurator/07 Video Processing/audio-analysis
-      waveforms_dir: input_data/trips/sample/curated/07 Video Processing/audio-analysis/waveforms
+      waveforms_dir: /path/to/trip/curated/07 Video Processing/audio-analysis/waveforms
       waveform_on_execute: no
       cache_enabled: yes
       window_seconds: 5
@@ -727,7 +727,7 @@ video_processing:
       local_model: base
       model: gpt-4o-transcribe
       output_dir: MemoryCurator/07 Video Processing/transcript
-      audio_dir: input_data/trips/sample/curated/07 Video Processing/transcript/audio
+      audio_dir: /path/to/trip/curated/07 Video Processing/transcript/audio
     timeline_builder:
       enabled: yes
       output_dir: MemoryCurator/07 Video Processing/timeline-builder
@@ -812,7 +812,7 @@ soundfile>=0.14
 - Audio Analysis caches per-video results and reports cache hits/writes in `audio_summary.md`.
 - Transcript supports config-driven `backend: none | local_whisper | openai`.
 - Timeline Builder can optionally refine event labels with AI, but AI is disabled by default and must never be required unless config says so.
-- Execute mode writes generated media only under `input_data/trips/<trip_slug>/curated/07 Video Processing/`.
+- Execute mode writes generated media only under `/path/to/trip/curated/07 Video Processing/`.
 - Original videos are never moved, deleted, renamed, or edited.
 - `video_processing_manifest.csv` is generated as the downstream contract.
 - Reel Builder and Documentary Builder can consume the timeline and clip scores without re-analyzing videos.

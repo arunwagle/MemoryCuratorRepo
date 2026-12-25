@@ -107,7 +107,7 @@ MemoryCurator/10 Documentary Builder/documentary_treatment.md
 Rendered media output:
 
 ```text
-input_data/trips/<trip_slug>/curated/10 Documentary Builder/exports/<documentary_id>.mp4
+/path/to/trip/curated/10 Documentary Builder/exports/<documentary_id>.mp4
 ```
 
 ## Rendering Requirements
@@ -165,7 +165,7 @@ documentary_builder:
   selected_timeline_min_fraction: 0.55
   render:
     enabled: yes
-    exports_dir: input_data/trips/sample/curated/10 Documentary Builder/exports
+    exports_dir: /path/to/trip/curated/10 Documentary Builder/exports
     width: 1920
     height: 1080
     fps: 30

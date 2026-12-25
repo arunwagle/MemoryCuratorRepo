@@ -52,7 +52,7 @@ The third decision was to separate outputs by purpose. Album Builder optimizes f
 
 ## 4. Architecture
 
-MemoryCurator is a **Python-based, config-driven media curation engine.** The trip configuration controls the trip name, input folders, enabled activities, activity profiles, phase settings, selected timeline rules, reel duration settings, audio behavior, model options, and output locations.
+The repository skill **$memory-curator** takes a trip from original media through planning, review and delivery. It reads capture times and optional spoken markers, inspects contact sheets and edits private drafts before delivering a numbered edition. The Python engine also retains its configurable phase commands for existing workflows.
 
 The high-level flow is:
 
@@ -69,7 +69,7 @@ Raw activity media
   -> Documentary Builder
 ```
 
-The project separates **human-readable workflow reports** from **rendered media.** `MemoryCurator/` contains CSVs, Markdown summaries, manifests, edit decisions, and debug reports. `input_data/trips/<trip>/curated/` contains generated PDFs, MP4s, thumbnails, and exports.
+The skill stores plans, transcripts, review sheets and rendered drafts in the private `.hikes/` workspace. The trip's `MemoryCurator Output/` directory contains finished editions. The optional phase commands keep their separate report layout.
 
 That separation keeps the **original media immutable** and makes the pipeline **explainable.** If a generated reel has a bad clip, I can inspect the selected timeline and see the source video, timestamp, score, tags, and selection reason.
 

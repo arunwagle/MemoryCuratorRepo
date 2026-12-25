@@ -17,9 +17,9 @@ Do not treat duplicate detection as a later phase for this project. The current 
 ## Context
 
 - This is a generic media curation engine.
-- Trip-specific data and config live under folders such as `input_data/trips/sample/`.
-- Example source media folder: `input_data/trips/sample/data/rafting`.
-- Example trip config: `input_data/trips/sample/config/default.yaml`.
+- Trip-specific data and config live under folders such as `/path/to/trip/`.
+- Example source media folder: `/path/to/trip/data/rafting`.
+- Example trip config: `/path/to/trip.yaml`.
 - Workflow outputs go under `MemoryCurator/`.
 - Original source media must never be moved, deleted, renamed, or modified.
 - Reset must clean generated workflow outputs. It should also restore legacy reversible moves from older runs if those folders exist.
@@ -40,7 +40,7 @@ Create a config-driven Phase 1 pipeline that:
 - Generates duplicate review CSV reports.
 - Generates a keeper manifest for downstream phases.
 - Runs in dry-run mode by default.
-- Execute mode finalizes CSV reports only; duplicate candidates remain in `input_data`.
+- Execute mode finalizes CSV reports only; duplicate candidates remain in the source folder.
 - Provides a project-level reset command that previews by default and executes only when explicitly requested.
 
 ## Inventory Output
@@ -170,7 +170,7 @@ Execute mode must:
 
 - Finalize CSV reports only. Do not move duplicates.
 - Regenerate duplicate CSV reports and `keeper_manifest.csv`.
-- Keep all media in `input_data`.
+- Keep all media in the source folder.
 - Ensure duplicate CSV paths point at original input media locations.
 
 ## Config Shape
@@ -181,19 +181,19 @@ Trip config example:
 project:
   name: Bali Memory Curator
   trip_slug: sample
-  trip_root: input_data/trips/sample
-  data_root: input_data/trips/sample/data
+  trip_root: /path/to/trip
+  data_root: /path/to/trip/data
   workflow_root: MemoryCurator
 
 inventory:
   media_sets:
     rafting:
       enabled: yes
-      input_dir: input_data/trips/sample/data/rafting
+      input_dir: /path/to/trip/data/rafting
       output_csv: MemoryCurator/01 Inventory/rafting_inventory.csv
     atv:
       enabled: no
-      input_dir: input_data/trips/sample/data/atv
+      input_dir: /path/to/trip/data/atv
       output_csv: MemoryCurator/01 Inventory/atv_inventory.csv
 
 modules:
@@ -273,7 +273,7 @@ Verify:
 - Source media file count is unchanged.
 - Dry-run duplicate detection does not move files.
 - Reports identify keep vs duplicate candidates.
-- Execute mode finalizes metadata and keeper manifests only; duplicates remain in their original `input_data` locations.
+- Execute mode finalizes metadata and keeper manifests only; duplicates remain in their original locations.
 
 Latest Bali rafting dry-run result after installing dependencies:
 

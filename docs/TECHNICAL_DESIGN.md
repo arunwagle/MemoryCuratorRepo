@@ -2,38 +2,11 @@
 
 MemoryCurator is a Python media curation engine for trips, events, and activity-based memories. It turns raw photos and videos into structured inventories, duplicate-safe manifests, quality-ranked media, story moments, PDF photo albums, selected activity timelines, Instagram reels, and documentary plans.
 
-The project is intentionally config-driven. The same engine can run for Bali, a future trip, a wedding, a birthday, or any other media collection by changing the trip YAML and activity folders.
+## Skill workflow
 
-## Quickstart
+Invoke [the repository skill](../.agents/skills/memory-curator/SKILL.md) in Codex with a trip folder in context. See [trip production](trip-editions.md) for the plan, private review and delivery stages. The agent owns editorial decisions and checks the resulting media. The engine handles chronology, rendering and automated checks. A direct CLI first cut is available through `memory-curator create "/path/to/trip"`.
 
-```bash
-git clone https://github.com/arunwagle/MemoryCuratorRepo.git
-cd MemoryCuratorRepo
-
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e .
-
-memory-curator --help
-memory-curator prompt-guide
-```
-
-Create activity folders under a trip:
-
-```text
-input_data/trips/sample/data/beach/
-input_data/trips/sample/data/adventure/
-```
-
-Copy your own photos/videos into those folders, then run:
-
-```bash
-memory-curator --config input_data/trips/sample/config/default.yaml inventory
-memory-curator --config input_data/trips/sample/config/default.yaml run-all
-memory-curator --config input_data/trips/sample/config/default.yaml run-all --execute
-```
-
-Dry runs write reports and edit decisions. `--execute` enables final PDF/video rendering for phases that support final outputs.
+The remaining phase reference describes the optional legacy workflow for existing custom YAML files. Paths in examples are illustrative.
 
 ## Prompt-Only Option
 
@@ -43,32 +16,23 @@ You can also use MemoryCurator as a prompt/design library without running the Py
 memory-curator prompt-guide
 ```
 
-The phase prompts live in [prompts](prompts), and the usage guide is [docs/PROMPT_ONLY_WORKFLOW.md](docs/PROMPT_ONLY_WORKFLOW.md). This is useful for people who want Codex, ChatGPT, or another coding agent to implement one phase, port the idea to another language, or customize the architecture for a different media workflow.
+The phase prompts live in [prompts](../prompts), and the usage guide is [docs/PROMPT_ONLY_WORKFLOW.md](PROMPT_ONLY_WORKFLOW.md). This is useful for people who want Codex, ChatGPT, or another coding agent to implement one phase, port the idea to another language, or customize the architecture for a different media workflow.
 
 ## Privacy and Data Safety
 
-MemoryCurator is designed so personal media stays local by default. The repository includes a sample trip config, but your real photos, videos, generated outputs, and private trip files should remain on your machine unless you intentionally publish them.
-
-Important defaults:
-
-- Original media under `input_data/trips/<trip>/data` is ignored by Git.
-- Generated media under `input_data/trips/<trip>/curated` is ignored by Git.
-- Runtime caches are ignored by Git.
-- The sample config under `input_data/trips/sample/config` is tracked for quickstart usage.
-- Personal trip configs can contain private paths, activity names, or metadata choices, so review them before sharing.
-- Documentation images under `docs/` may be tracked intentionally.
+Keep source files in place and leave private outputs, analysis and local preferences out of Git. The skill stores its workspace in `.hikes` and delivers numbered editions to the trip folder.
 
 ## Architecture Diagram
 
-![MemoryCurator end-to-end flow](docs/MemoryCurator_Flow_Diagram.png)
+![MemoryCurator end-to-end flow](MemoryCurator_Flow_Diagram.png)
 
-Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](docs/MemoryCurator_Flow_Diagram.drawio)
+Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](MemoryCurator_Flow_Diagram.drawio)
 
 ## Core Principles
 
-- Originals are protected. Source media under `input_data/trips/<trip>/data/...` is never deleted, moved, or overwritten by normal phases.
+- Originals are protected. Source media under `/path/to/trip/data/...` is never deleted, moved, or overwritten by normal phases.
 - Reports and manifests are first-class outputs. Each phase writes CSV or Markdown files that downstream phases consume.
-- Generated media lives under the trip `curated` folder. Rendered PDFs, MP4s, thumbnails, frames, and exports belong under `input_data/trips/<trip>/curated/...`.
+- Generated media lives under the trip `curated` folder. Rendered PDFs, MP4s, thumbnails, frames, and exports belong under `/path/to/trip/curated/...`.
 - Activity context matters. Rafting, ATV, beach, restaurants, temples, and club scenes should not be scored the same way.
 - Dry run first, execute second. Most creative or destructive-looking phases support dry-run reporting before final rendering.
 - AI is optional and additive. The current system uses deterministic Python/OpenCV/FFmpeg-style analysis first, with hooks for OpenAI, Whisper, and future vision models.
@@ -91,12 +55,8 @@ Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](docs/MemoryCurator_Flo
 │   ├── documentary/                # Phase 10
 │   └── time_capsule/               # Future Phase 11 modules
 ├── MemoryCurator/                  # Human-readable workflow reports by phase
-├── input_data/
-│   └── trips/
-│       └── sample/
-│           ├── config/default.yaml # Trip-specific configuration
-│           ├── data/               # Original source media, grouped by activity
-│           └── curated/            # Generated PDFs, videos, thumbnails, frames, exports
+├── .agents/skills/memory-curator/  # Codex editorial workflow
+├── .hikes/                         # Local plans and private drafts
 ├── prompts/                        # Design prompts and phase specs
 ├── models/                         # Optional local ML models
 └── requirements.txt
@@ -187,16 +147,16 @@ These caches are safe to delete when changing algorithms. The next run will rebu
 Explicit config:
 
 ```bash
-python3 -m memory_curator_engine --config input_data/trips/sample/config/default.yaml <command>
+python3 -m memory_curator_engine --config /path/to/trip.yaml <command>
 ```
 
 Installed console command:
 
 ```bash
-memory-curator --config input_data/trips/sample/config/default.yaml <command>
+memory-curator --config /path/to/trip.yaml <command>
 ```
 
-If `--config` is omitted, the sample config is used by default. For your own trip, copy `input_data/trips/sample/config/default.yaml`, change `trip_slug`, `trip_root`, activity folders, and activity profiles, then pass the new config with `--config`.
+The standalone legacy phases use explicit YAML. The skill and automatic commands read no YAML.
 
 ### Common Commands
 
@@ -247,9 +207,9 @@ Example trip configuration:
 ```yaml
 project:
   trip_slug: sample
-  trip_root: input_data/trips/sample
-  data_root: input_data/trips/sample/data
-  curated_root: input_data/trips/sample/curated
+  trip_root: /path/to/trip
+  data_root: /path/to/trip/data
+  curated_root: /path/to/trip/curated
   workflow_root: MemoryCurator
 ```
 
@@ -262,7 +222,7 @@ inventory:
       enabled: yes
       activity_name: Rafting
       activity_profile: rafting
-      input_dir: input_data/trips/sample/data/rafting
+      input_dir: /path/to/trip/data/rafting
       output_csv: MemoryCurator/01 Inventory/rafting_inventory.csv
 ```
 
@@ -319,7 +279,7 @@ Inventory scans configured activity folders and records the media facts needed b
 
 ### Inputs
 
-- `input_data/trips/<trip>/data/<activity>/...`
+- `/path/to/trip/data/<activity>/...`
 - `inventory.media_sets` in YAML.
 
 ### Processing
@@ -696,8 +656,8 @@ album_builder:
     enabled: yes
     title: Some friendships never needed a restart.
     subtitle: Summer 2026
-    cover_photo: input_data/trips/sample/data/beach/photos/cover.jpg
-    closing_photo: input_data/trips/sample/data/beach/photos/closing.jpg
+    cover_photo: /path/to/trip/data/beach/photos/cover.jpg
+    closing_photo: /path/to/trip/data/beach/photos/closing.jpg
 ```
 
 ### Outputs
@@ -714,7 +674,7 @@ MemoryCurator/06 Album Builder/album_report.md
 PDF exports:
 
 ```text
-input_data/trips/<trip>/curated/06 Album Builder/exports/*.pdf
+/path/to/trip/curated/06 Album Builder/exports/*.pdf
 ```
 
 ### Enhancements
@@ -1019,7 +979,7 @@ MemoryCurator/08 Selected Timeline/<activity>/selected_timeline_report.md
 Rendered activity timeline:
 
 ```text
-input_data/trips/<trip>/curated/08 Selected Timeline/exports/*.mp4
+/path/to/trip/curated/08 Selected Timeline/exports/*.mp4
 ```
 
 ### Enhancements
@@ -1111,7 +1071,7 @@ MemoryCurator/09 Reel Builder/<activity>/rank_01_instagram_reel/reel_report.md
 Rendered reels:
 
 ```text
-input_data/trips/<trip>/curated/09 Reel Builder/exports/*.mp4
+/path/to/trip/curated/09 Reel Builder/exports/*.mp4
 ```
 
 ### Enhancements
@@ -1211,7 +1171,7 @@ MemoryCurator/10 Documentary Builder/documentary_treatment.md
 Rendered documentary:
 
 ```text
-input_data/trips/<trip>/curated/10 Documentary Builder/exports/*.mp4
+/path/to/trip/curated/10 Documentary Builder/exports/*.mp4
 ```
 
 ### Enhancements
@@ -1311,7 +1271,7 @@ python3 -m memory_curator_engine reset --execute
 
 Reset previews or removes known generated workflow outputs. It is designed to return the project to a clean generated state while preserving originals.
 
-Original source media under `input_data/trips/<trip>/data` should remain untouched.
+Original source media under `/path/to/trip/data` should remain untouched.
 
 ## Parallel Execution
 
@@ -1361,33 +1321,7 @@ Possible backends:
 
 ## Adding a New Trip
 
-Create:
-
-```text
-input_data/trips/<trip_slug>/
-├── config/default.yaml
-├── data/
-│   ├── activity_1/
-│   ├── activity_2/
-│   └── activity_3/
-└── curated/
-```
-
-Then update:
-
-- `project.trip_slug`
-- `project.trip_root`
-- `project.data_root`
-- `project.curated_root`
-- `inventory.media_sets`
-- `activity_profiles`
-- module input/output paths if needed.
-
-Run:
-
-```bash
-python3 -m memory_curator_engine --config input_data/trips/<trip_slug>/config/default.yaml run-all
-```
+Invoke `$memory-curator` with the collection in context. Original camera folders can stay separate under the trip parent.
 
 ## Current Product Roadmap
 

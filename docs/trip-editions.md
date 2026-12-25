@@ -1,5 +1,17 @@
 # Trip albums, reels and documentaries
 
+## How the agent runs a trip
+
+Use `$memory-curator` in the repository. Codex identifies the trip from context, invokes the engine and makes the editorial decisions. The following stages are internal to the skill.
+
+| Stage | Agent responsibility | Output |
+| --- | --- | --- |
+| Plan | Check timestamps, camera conflicts and numbered contact sheets. Choose scenes and write grounded chapters. | Private brief, source index and editable plans |
+| Review | Inspect rendered pages, watch cuts and check the audio. Correct plans and repeat as necessary. | Private drafts, technical scans and file fingerprints |
+| Deliver | Confirm reviewed plans, source identity and rendered files still match. | New numbered edition with the reviewed files |
+
+The agent runs `memory-curator create "/path/to/trip" --stage plan`, then `--stage review`, then `--stage deliver` from the same working directory. An optional `--only albums`, `--only reels` or `--only documentary` limits all three stages to the requested output. A changed input set requires a new plan. Changes to editorial files or rendered bytes require another review. The technical checks cannot determine artistic quality.
+
 ## Automatic production
 
 Invoke `$memory-curator` in this repository for an editorial pass. The local CLI also works independently. From the repository, run `memory-curator create "/path/to/trip"` for automatic first cuts. With no folder it uses the current working directory. Point it at one collection. The automatic path bypasses the sample YAML. Only applicable products are generated. Preserve originals and keep any prior edits in a separate directory. The scanner skips hidden directories, symlinks and recognized output directories.

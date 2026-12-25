@@ -7,8 +7,7 @@ MemoryCurator uses the MIT License. Before making the repository public or annou
 - Do not commit raw photos, videos, generated reels, generated PDFs, or documentaries.
 - Do not commit runtime caches; they are local and reproducible.
 - Review generated CSV/Markdown reports before publishing. They may contain personal filenames, folder names, timestamps, device metadata, or activity details.
-- Prefer publishing `input_data/trips/sample/config/default.yaml` as the starter config.
-- If you keep the Bali config, remove private paths, names, and anything you would not want indexed by search engines.
+- Verify that private trip plans and deliveries are excluded from Git.
 
 ## Repository Hygiene
 
@@ -20,29 +19,7 @@ MemoryCurator uses the MIT License. Before making the repository public or annou
 
 ## User Experience
 
-The first successful user journey should be:
-
-```bash
-git clone https://github.com/arunwagle/MemoryCuratorRepo.git
-cd MemoryCuratorRepo
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e .
-memory-curator --config input_data/trips/sample/config/default.yaml inventory
-```
-
-Then the user should copy their media into:
-
-```text
-input_data/trips/sample/data/<activity>/
-```
-
-and run:
-
-```bash
-memory-curator --config input_data/trips/sample/config/default.yaml run-all
-memory-curator --config input_data/trips/sample/config/default.yaml run-all --execute
-```
+Run `$memory-curator` on an isolated test collection with no YAML. Check the private plans, reviewed drafts and numbered delivery. Verify that a second run preserves earlier files.
 
 ## Prompt-Only Users
 
@@ -60,6 +37,6 @@ Add these before a wider launch:
 
 ## Suggested First Public Release
 
-- `v0.1.0`: local Python engine, prompt library, sample config, no hosted service.
+- `v0.1.0`: local Python engine, repository skill, prompt library, no hosted service.
 - Clearly mark AI and OpenCLIP features as optional.
 - Clearly mark the project as alpha because scoring/editing taste will keep evolving.

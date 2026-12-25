@@ -298,7 +298,7 @@ class VideoProcessingResult:
 
 def load_video_processing_config(config: Config, project_root: Path) -> VideoProcessingConfig:
     output_dir = resolve_project_path(project_root, config_value(config, "video_processing.output_dir", "MemoryCurator/07 Video Processing"))
-    curated_root = config_value(config, "project.curated_root", "input_data/curated")
+    curated_root = config_value(config, "project.curated_root", "MemoryCurator/exports")
     curated_dir = resolve_project_path(project_root, config_value(config, "video_processing.curated_dir", f"{curated_root}/07 Video Processing"))
     stages = config_value(config, "video_processing.stages", {}) or {}
 

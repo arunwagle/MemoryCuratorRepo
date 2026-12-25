@@ -13,7 +13,7 @@ Describe the issue and what you expected instead.
 ## Command
 
 ```bash
-memory-curator --config input_data/trips/sample/config/default.yaml ...
+memory-curator create /path/to/trip
 ```
 
 ## Environment

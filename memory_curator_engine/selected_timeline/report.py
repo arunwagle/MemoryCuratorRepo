@@ -74,7 +74,7 @@ def selected_timeline_enabled(config: Config) -> bool:
 
 
 def selected_timeline_config(config: Config, project_root: Path, base: ReelConfig, media_set: str) -> ReelConfig:
-    curated_root = str(config_value(config, "project.curated_root", "input_data/curated"))
+    curated_root = str(config_value(config, "project.curated_root", "MemoryCurator/exports"))
     activity_map = media_set_activity_map(config)
     activity = activity_map.get(media_set)
     profile_name = activity.activity_profile if activity else media_set

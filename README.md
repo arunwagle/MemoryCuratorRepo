@@ -2,17 +2,13 @@
 
 MemoryCurator is a Python media curation engine for trips, reunions, weddings, events, and activity-based memories. It turns raw photos and videos into structured inventories, duplicate-safe manifests, quality-ranked media, story moments, PDF photo albums, selected activity timelines, Instagram reels, and documentary plans.
 
-## Make a trip collection
+## Run the skill
 
-In Codex, invoke [$memory-curator](.agents/skills/memory-curator/SKILL.md) with the trip folder in context. The repository skill handles the editorial pass, rendering and quality review. No YAML, day announcements or shot list are required.
+Open this checkout in Codex and say **`$memory-curator`** with a trip folder attached or already in the conversation. For a new trip, try `$memory-curator use /path/to/my/trip`. Keep photos and videos where they are. You do not need a special directory structure, configuration file, story titles or day markers.
 
-For a local automatic first cut, install the project with `python -m pip install -e '.[discovery]'` and run `memory-curator create "/path/to/trip"`. Running `memory-curator create` inside the media folder works too. Find the results in a new numbered edition inside **MemoryCurator Output**. The existing YAML workflow remains available for individual phases.
+The [repository skill](.agents/skills/memory-curator/SKILL.md) runs the editor workflow. It inspects the shared capture timeline and contact sheets, chooses stories, makes private drafts, reviews the rendered pictures and sound, fixes defects and delivers a numbered edition in **MemoryCurator Output** inside the trip folder. With enough source material, expect two albums, distinct daily reels and one chaptered documentary. You can ask for just one product or give feedback for a revision.
 
-> Project status: **alpha**. The core pipeline is usable, but scoring, selection, and video-editing taste will keep evolving.
-
-[Build short and complete photo albums, reels and a trip documentary](docs/trip-editions.md) in a shared trip workspace.
-
-For hiking footage, [discover and review stories](docs/hike-stories.md) before cutting Reels or [building one chaptered documentary across the trip](docs/hike-stories.md#make-one-documentary-across-the-whole-hike). The standalone `discover-stories` command keeps evidence and clip reservations separate for each trip.
+When multiple trips are plausible, the skill asks which one. Missing camera times or model weights may reduce accuracy. The skill reports gaps and keeps original sound if no soundtrack is available.
 
 ## Why This Exists
 
@@ -44,39 +40,11 @@ Editable diagram: [docs/MemoryCurator_Flow_Diagram.drawio](docs/MemoryCurator_Fl
 
 For the full phase-by-phase design, scoring logic, model details, and roadmap, see [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md).
 
-## Quickstart
+## Optional developer workflow
 
-```bash
-git clone https://github.com/arunwagle/MemoryCuratorRepo.git
-cd MemoryCuratorRepo
+See [trip production](docs/trip-editions.md) for the skill stages and [hike story tools](docs/hike-stories.md) for detailed editing. A standalone `memory-curator create "/path/to/trip"` makes automatic first cuts without the Codex editor. The command `run-all` in a trip directory prepares plans and `run-all --execute` renders them.
 
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e .
-
-memory-curator --help
-memory-curator prompt-guide
-```
-
-The repo includes an empty sample trip config:
-
-```text
-input_data/trips/sample/config/default.yaml
-input_data/trips/sample/data/beach/
-input_data/trips/sample/data/adventure/
-```
-
-Copy your own photos/videos into the sample activity folders, then run:
-
-```bash
-memory-curator --config input_data/trips/sample/config/default.yaml inventory
-memory-curator --config input_data/trips/sample/config/default.yaml run-all
-memory-curator --config input_data/trips/sample/config/default.yaml run-all --execute
-```
-
-Dry runs write reports and edit decisions. `--execute` enables final PDF/video rendering for phases that support final outputs.
-
-## What `run-all` Does
+## Legacy phase commands with explicit YAML
 
 `run-all` executes the enabled phases in dependency order. Each phase writes explainable CSV/Markdown reports and machine-readable manifests that the next phase consumes. Original photos and videos are never deleted or moved.
 
@@ -94,56 +62,7 @@ Dry runs write reports and edit decisions. `--execute` enables final PDF/video r
 
 Optional phases such as Media Intelligence can be skipped or extended through configuration. For deeper details on algorithms, scoring, and AI extension points, see [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md).
 
-## Common Commands
-
-```bash
-# Run one phase
-memory-curator inventory
-memory-curator duplicate-detection
-memory-curator quality-scoring
-memory-curator story-builder
-memory-curator album-builder
-memory-curator video-processing
-memory-curator selected-timeline
-memory-curator reel-builder
-memory-curator documentary-builder
-
-# Run everything enabled in config
-memory-curator run-all
-memory-curator run-all --execute
-
-# Run selected activities only
-memory-curator run-all --set beach --execute
-memory-curator selected-timeline --set beach --execute
-memory-curator reel-builder --set beach --execute
-
-# Prompt-only guide
-memory-curator prompt-guide
-memory-curator prompt-guide --phase reel-builder
-```
-
-If `--config` is omitted, MemoryCurator uses `input_data/trips/sample/config/default.yaml`.
-
-## Input Structure
-
-Use one folder per activity:
-
-```text
-input_data/
-  trips/
-    sample/
-      config/
-        default.yaml
-      data/
-        beach/
-          photos and videos...
-        adventure/
-          photos and videos...
-      curated/
-        generated outputs...
-```
-
-Edit the YAML file to enable/disable activities, point to new folders, and tune activity profiles.
+Existing phase configurations remain supported through `memory-curator --config /path/to/trip.yaml run-all`. This optional interface is separate from the skill.
 
 ## Prompt-Only Usage
 
@@ -167,16 +86,7 @@ Prompt docs:
 
 ## Privacy and Data Safety
 
-MemoryCurator is designed so personal media stays local by default. The repository includes a sample trip config, but your real photos, videos, generated outputs, and private trip files should remain on your machine unless you intentionally publish them.
-
-Important defaults:
-
-- Original media under `input_data/trips/<trip>/data` is ignored by Git.
-- Generated media under `input_data/trips/<trip>/curated` is ignored by Git.
-- Runtime caches are ignored by Git.
-- The sample config under `input_data/trips/sample/config` is tracked for quickstart usage.
-- Personal trip configs can contain private paths, activity names, or metadata choices, so review them before sharing.
-- Documentation images under `docs/` may be tracked intentionally.
+Keep media outside the repository. Local analysis, plans, transcripts and drafts live in the ignored `.hikes/` directory. Deliveries are versioned and ignored by Git. Never commit personal media, private configurations or reports. The skill does not post to social accounts.
 
 ## Installation Notes
 
@@ -185,7 +95,7 @@ Use Python 3.10 or newer.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install -e '.[discovery]'
 ```
 
 If you prefer installing dependencies directly:

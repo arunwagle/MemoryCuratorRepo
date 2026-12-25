@@ -7,8 +7,8 @@ Do not implement AI-based aesthetic judgment yet. This phase should use determin
 ## Context
 
 - This is a generic media curation engine.
-- Trip-specific config lives under folders such as `input_data/trips/sample/config/default.yaml`.
-- Source media lives under folders such as `input_data/trips/sample/data/rafting`.
+- Trip-specific config lives under folders such as `/path/to/trip.yaml`.
+- Source media lives under folders such as `/path/to/trip/data/rafting`.
 - Workflow outputs go under the configured `MemoryCurator/` workflow root.
 - Duplicate Detection produces a downstream keep set at:
 
@@ -42,7 +42,7 @@ The phase should:
 - Generate reviewable CSV reports in dry-run mode.
 - Select purpose-qualified photos and videos before applying top-percent quota fill.
 - In execute mode, finalize CSV reports and manifests only.
-- Preserve original relative paths in reports so downstream phases can read media from `input_data`.
+- Preserve original relative paths in reports so downstream phases can read media from the source folder.
 - Generate a downstream `quality_manifest.csv` for later phases such as scene detection, album building, reels, and documentary building.
 - Support a configurable `preserve_all_videos: yes` mode. When enabled, all duplicate-cleaned videos remain in `quality_manifest.csv` so Video Processing and Selected Timeline can make the finer-grained scene/window decision later. This is useful for trips with many short phone, WhatsApp, GoPro, or tour-company clips where technical quality alone can remove emotionally important source material too early.
 
@@ -107,7 +107,7 @@ MemoryCurator/03 Quality Scoring/quality_selection.csv
 MemoryCurator/03 Quality Scoring/quality_manifest.csv
 ```
 
-Execute mode should write metadata only. `quality_manifest.csv` should point at the original `input_data` media path.
+Execute mode should write metadata only. `quality_manifest.csv` should point at the original media path.
 
 ## Report Columns
 
@@ -164,7 +164,7 @@ Execute mode should write metadata only. `quality_manifest.csv` should point at 
 - recommended_uses
 - source_phase
 
-In dry run and execute mode, `media_path` should be the original `input_data` path.
+In dry run and execute mode, `media_path` should be the original path.
 
 ## Scoring Signals
 
@@ -250,14 +250,14 @@ Dry run must:
 - Score all input media.
 - Generate reports.
 - Show which files would be selected.
-- Keep selected paths pointed at `input_data`.
+- Keep selected paths pointed at the source folder.
 - Not move, delete, rename, or edit source media.
 
 Execute mode must:
 
 - Preflight all selected source paths before writing downstream manifests.
 - Never move, delete, rename, or edit source media.
-- Write reports with selected paths pointing to `input_data`.
+- Write reports with selected paths pointing to the source folder.
 - Leave all files in their current location.
 
 ## Reset Compatibility

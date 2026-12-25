@@ -225,7 +225,7 @@ _ORIENTED_IMAGE_ROTATION_CACHE: dict[str, int] = {}
 
 def load_album_config(config: Config, project_root: Path) -> AlbumConfig:
     output_dir = resolve_project_path(project_root, config_value(config, "album_builder.output_dir", "MemoryCurator/06 Album Builder"))
-    curated_root = config_value(config, "project.curated_root", "input_data/curated")
+    curated_root = config_value(config, "project.curated_root", "MemoryCurator/exports")
     scoring = config_value(config, "album_builder.scoring", {}) or {}
     activity_names, activity_order = load_album_activity_maps(config)
     return AlbumConfig(
@@ -1424,7 +1424,7 @@ def write_markdown_report(config: AlbumConfig, selections_by_size: dict[str, lis
         "",
         f"Photo candidates: {len(candidates)}",
         "",
-        "Selected photos remain at their original `input_data` paths. Album export paths point to final PDF artifacts.",
+        "Selected photos remain at their original paths. Album export paths point to final PDF artifacts.",
         "",
     ]
     for size in config.sizes:

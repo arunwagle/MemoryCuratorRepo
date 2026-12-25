@@ -3,18 +3,18 @@
 from __future__ import annotations
 
 import csv
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
 from memory_curator_engine.common.config import Config, config_value
 from memory_curator_engine.common.media import (
     INVENTORY_CSV_COLUMNS,
-    MEDIA_EXTENSIONS,
     MediaRecord,
     classify_file,
     file_created_time,
     format_timestamp,
+    inputs,
 )
 from memory_curator_engine.common.paths import resolve_project_path
 from memory_curator_engine.inventory.metadata import get_metadata
@@ -36,9 +36,8 @@ class InventoryResult:
 
 
 def iter_media_files(root: Path) -> Iterable[Path]:
-    for path in sorted(root.rglob("*"), key=lambda item: item.as_posix().lower()):
-        if path.is_file() and path.suffix.lower() in MEDIA_EXTENSIONS:
-            yield path
+    # Keep previous editions and private workspaces out of camera inventories.
+    yield from inputs(root)
 
 
 def build_media_record(path: Path, project_root: Path) -> MediaRecord:
@@ -97,11 +96,11 @@ def inventory_from_config(
     input_override: str | None = None,
     output_override: str | None = None,
 ) -> tuple[int, Path]:
-    input_value = input_override or config_value(config, "inventory.input_dir", "input_data")
+    input_value = input_override or config_value(config, "inventory.input_dir", ".")
     output_value = output_override or config_value(
         config,
         "inventory.output_csv",
-        "MemoryCurator/01 Inventory/rafting_inventory.csv",
+        "MemoryCurator/01 Inventory/inventory.csv",
     )
 
     input_dir = resolve_project_path(project_root, input_value)
@@ -155,7 +154,7 @@ def inventory_jobs_from_config(
     if only_names is not None:
         raise ValueError("Specific media sets require inventory.media_sets in the config")
 
-    input_value = config_value(config, "inventory.input_dir", "input_data")
+    input_value = config_value(config, "inventory.input_dir", ".")
     output_value = config_value(config, "inventory.output_csv", "MemoryCurator/01 Inventory/inventory.csv")
     return [
         InventoryJob(

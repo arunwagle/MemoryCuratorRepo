@@ -41,7 +41,7 @@ Project rules:
 - Never delete, move, or overwrite original media.
 - Treat each activity folder as the default activity tag.
 - Write CSV/Markdown manifests for downstream phases.
-- Generated media must go under input_data/trips/<trip>/curated.
+- Keep generated editions in the trip’s MemoryCurator Output folder.
 - Runtime caches should stay local and must not be committed.
 - Make the implementation generic for future trips, not hardcoded to one vacation.
 
@@ -69,7 +69,7 @@ Use the local engine when you want reproducibility:
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
-memory-curator --config input_data/trips/sample/config/default.yaml run-all
+memory-curator create "/path/to/trip" --plan-only
 ```
 
 Prompt-only mode is best for adapting the architecture. The Python engine is best for repeatable runs on large media collections.

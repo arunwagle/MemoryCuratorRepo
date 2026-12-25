@@ -16,24 +16,10 @@ __pycache__/
 # The engine recreates this folder during runs.
 MemoryCurator/
 
-# Keep raw/generated trip media out of Git.
-# The sample config is intentionally tracked for open-source quickstart.
-input_data/**
-!input_data/
-!input_data/trips/
-!input_data/trips/*/
-!input_data/trips/*/config/
-!input_data/trips/*/config/**
-input_data/trips/bali/config/**
+# Protect pre-migration private imports, including personal YAML files.
+input_data/
 
-# Keep empty sample folders so the quickstart can run immediately.
-!input_data/trips/sample/data/
-!input_data/trips/sample/data/*/
-!input_data/trips/sample/data/*/.gitkeep
-!input_data/trips/sample/curated/
-!input_data/trips/sample/curated/.gitkeep
-
-# Large generated media/exports should stay local even outside input_data.
+# Large generated media/exports should stay local.
 *.mp4
 *.mov
 *.MOV

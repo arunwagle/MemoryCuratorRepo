@@ -68,7 +68,7 @@ MemoryCurator/08 Selected Timeline/<activity>/selected_timeline.csv
 MemoryCurator/08 Selected Timeline/<activity>/selected_timeline_edit_decisions.csv
 MemoryCurator/08 Selected Timeline/<activity>/selected_timeline_manifest.csv
 MemoryCurator/08 Selected Timeline/<activity>/selected_timeline_report.md
-input_data/trips/<trip>/curated/08 Selected Timeline/exports/<activity>/<trip>_<activity>_selected_timeline_master_16x9.mp4
+/path/to/trip/curated/08 Selected Timeline/exports/<activity>/<trip>_<activity>_selected_timeline_master_16x9.mp4
 ```
 
 ## Rules
@@ -134,7 +134,7 @@ selected_timeline:
       min_segment_seconds: 2
       max_segment_seconds: 14
   output_dir: MemoryCurator/08 Selected Timeline
-  exports_dir: input_data/trips/sample/curated/08 Selected Timeline/exports
+  exports_dir: /path/to/trip/curated/08 Selected Timeline/exports
   render:
     enabled: yes
     width: 1920
