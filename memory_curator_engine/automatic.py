@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import editorial
+from . import editorial, selection
 from .albums import books
 from .chronology import timeline
 from .common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, inputs
@@ -95,12 +95,20 @@ def basic(path, dest):
         cap.release()
 
 
-def analyze(root, folder, paths, clock):
+def analyze(root, folder, paths, clock, sources):
     import cv2
 
     from .discovery.vision import vision
 
-    files = index.inventory(root, folder, paths=paths)
+    files = {}
+    for path in paths:
+        name = path.relative_to(root).as_posix()
+        stat = path.stat()
+        files[name] = {
+            "key": sources[name]["sha256"],
+            "stamp": [str(path), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns],
+        }
+    save(folder / "inventory.json", files)
     workers = {}
     warnings = []
     records = {}
@@ -126,17 +134,37 @@ def analyze(root, folder, paths, clock):
                             )
                     worker = workers[stage]
                     if stage == "vision-v1":
-                        result = (worker or basic)(path, target)
+                        try:
+                            result = (worker or basic)(path, target)
+                        except (OSError, RuntimeError, ValueError, cv2.error) as exc:
+                            if not worker:
+                                raise
+                            warnings.append(
+                                f"{name}: visual model failed, fallback used ({exc})"
+                            )
+                            result = basic(path, target)
                     else:
-                        result = (
-                            worker(path, target)
-                            if audio and worker
-                            else {"segments": []}
-                        )
+                        try:
+                            result = (
+                                worker(path, target)
+                                if audio and worker
+                                else {"segments": []}
+                            )
+                        except (RuntimeError, ValueError, OSError) as exc:
+                            warnings.append(f"{name}: no transcript ({exc})")
+                            result = {"segments": []}
                         result["silent"] = not audio or result.get("silent", False)
                     save(target, result)
                 if stage == "speech-tiny":
                     segments = read(target)["segments"]
+            duration = read(folder / "cache/vision-v1" / (record["key"] + ".json"))[
+                "duration"
+            ]
+            segments = [
+                [max(0, a), min(b, duration), text]
+                for a, b, text in segments
+                if max(0, a) < min(b, duration)
+            ]
             explicit = day_number(name)
             spoken = next(
                 (day_number(t) for a, b, t in segments if a < 30 and day_number(t)),
@@ -158,10 +186,14 @@ def analyze(root, folder, paths, clock):
 
     if not records:
         save(folder / "analysis.json", {"warnings": warnings})
-        raise ValueError(f"No readable videos. See {folder / 'analysis.json'}")
+        return {"sources": {}, "moments": {}}
     settings = {"input": str(root), "days": labels, "model": "tiny"}
     save(folder / "settings.json", settings)
     data = index.knowledge(folder, {n: files[n] for n in labels}, settings, {})
+    for name, source in data["sources"].items():
+        source["scores"] = sources[name]["scores"]
+        source["similar_to"] = sources[name].get("similar_to")
+    rejected = []
     for mid, m in list(data["moments"].items()):
         f = m["frame"]
         image = cv2.imread(str(folder / "cache/vision-v1" / f["image"]))
@@ -170,13 +202,22 @@ def analyze(root, folder, paths, clock):
         row = sanitation.features(
             cv2.resize(image, (sanitation.WIDTH, sanitation.HEIGHT))
         )
-        if (
-            m["end"] - m["start"] < 1
-            or "obstructed" in m["text"]
-            or row[3] < 8
-            or row[0] + row[1] > 0.55
-        ):
+        reasons = []
+        if m["end"] - m["start"] < 1:
+            reasons.append("too short")
+        if "obstructed" in m["text"]:
+            reasons.append("model obstruction flag")
+        if row[3] < 8:
+            reasons.append("low contrast")
+        if row[0] + row[1] > 0.55:
+            reasons.append("possible lens obstruction")
+        if reasons:
+            rejected.append({"id": mid, "reasons": reasons, "moment": m})
             del data["moments"][mid]
+    save(
+        folder / "selected-timeline.json",
+        {"candidates": selection.selected_timeline(data), "rejected": rejected},
+    )
     unused = set(data["sources"]) - {m["file"] for m in data["moments"].values()}
     warnings.extend("No suitable excerpt: " + name for name in sorted(unused))
     save(
@@ -210,6 +251,8 @@ def reels(data, preferences):
     """Two complementary edits when there is enough distinct footage."""
     by_day = defaultdict(list)
     for key, m in data["moments"].items():
+        if m.get("alternate_for"):
+            continue
         by_day[m["day"]].append(key)
     moments = data["moments"]
     result = []
@@ -225,7 +268,7 @@ def reels(data, preferences):
                     x in m["text"] for x in ("people", "friends", "hiker", "laughing")
                 )
                 return (
-                    m["frame"]["quality"]
+                    m.get("reel_rank", m["frame"]["quality"])
                     + 0.45 * (personal == voices)
                     + preferences.get(m["text"], 0)
                 )
@@ -407,8 +450,9 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
     ]
     if not paths:
         raise ValueError(f"No trip media in {root}")
-    identity = ["timeline-v1"] + [
-        (str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in paths
+    identity = ["selection-v2"] + [
+        (str(p), p.stat().st_size, p.stat().st_mtime_ns, p.stat().st_ctime_ns)
+        for p in paths
     ]
     if only:
         identity.append(only)
@@ -419,7 +463,9 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
     folder.mkdir(parents=True, exist_ok=True)
     print("Workspace", folder, flush=True)
     if stage == "deliver":
-        return deliver(root, folder, editorial.reviewed_files(folder))
+        files = editorial.reviewed_files(folder)
+        selection.check_sources(root, folder)
+        return deliver(root, folder, files, reviewed=True)
     clock_path = folder / "timeline.json"
     if not clock_path.exists():
         clock, skipped = timeline(root, paths)
@@ -428,22 +474,38 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
         clock = read(clock_path)["media"]
     if not clock:
         raise ValueError(f"No readable media. See {clock_path}")
-    paths = [root / name for name in clock]
+    report = selection.audit(root, folder, paths, clock)
+    sources = report["sources"]
+    paths = [root / name for name in clock if sources[name]["status"] == "candidate"]
+    if not paths:
+        raise ValueError(f"No usable sources. See {folder / 'selection.json'}")
     photos = [p for p in paths if p.suffix.lower() in PHOTO_EXTENSIONS]
     videos = [p for p in paths if p.suffix.lower() in VIDEO_EXTENSIONS]
     book = folder / "albums/book.json"
+    warnings = []
     if photos and not book.exists():
-        save(book, books.propose(root, root.name, photos, clock))
+        try:
+            save(book, books.propose(root, root.name, photos, clock, sources=sources))
+        except books.NoUsablePhotos as exc:
+            warnings.append(str(exc))
+    data = read(folder / "knowledge.json", {})
+    video_count = len(videos)
     if videos and not (folder / "documentaries.json").exists():
-        data = analyze(root, folder, videos, clock)
-        make_plans(
-            folder,
-            root,
-            data,
-            read(project / ".hikes/preferences.json", {}).get("scene_weights", {}),
-        )
+        if not data:
+            data = analyze(root, folder, videos, clock, sources)
+        if data["moments"]:
+            make_plans(
+                folder,
+                root,
+                data,
+                read(project / ".hikes/preferences.json", {}).get("scene_weights", {}),
+            )
+        else:
+            warnings.append("No usable video moments. See analysis.json")
+            videos = []
+    for warning in warnings:
+        print("Skipped product:", warning)
     if stage == "plan":
-        data = read(folder / "knowledge.json", {})
         editorial.contact_sheets(folder, root, photos, data)
         save(
             folder / "brief.json",
@@ -451,11 +513,18 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
                 "input": str(root),
                 "scope": only or "all",
                 "photos": len(photos),
-                "videos": len(videos),
+                "videos": video_count,
                 "day_labels": list(
                     dict.fromkeys(x["day"] for x in data.get("sources", {}).values())
                 ),
+                "source_report": "selection.json",
+                "exact_copies": sum(
+                    x["status"] == "exact_copy" for x in sources.values()
+                ),
+                "similar_pairs": len(report["similar_pairs"]),
                 "warnings": read(clock_path)["warnings"]
+                + warnings
+                + report["warnings"]
                 + read(folder / "analysis.json", {}).get("warnings", []),
                 "preferences": read(project / ".hikes/preferences.json", {}),
                 "feedback": read(folder / "feedback.json", {}),
@@ -463,8 +532,20 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
             },
         )
         print("Editorial brief", folder / "brief.json")
+    if not book.exists() and not videos:
+        raise ValueError(f"No usable editions. Inspect {folder}")
+    if not book.exists():
+        photos = []
     if plan_only or stage == "plan":
         return 0
+    selection.validate_plans(
+        folder,
+        root,
+        report,
+        bool(photos),
+        bool(videos) and only != "documentary",
+        bool(videos) and only != "reels",
+    )
     output = {}
 
     if photos:
@@ -485,13 +566,15 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
         output["Documentary.mp4"] = folder / "documentaries/documentary.mp4"
     if not output:
         raise ValueError("No editions available")
+    editorial.record_review(folder, output)
     if stage == "review":
-        editorial.record_review(folder, output)
         return 0
-    return deliver(root, folder, output)
+    files = editorial.reviewed_files(folder)
+    selection.check_sources(root, folder)
+    return deliver(root, folder, files, reviewed=True)
 
 
-def deliver(root, folder, output):
+def deliver(root, folder, output, *, reviewed=False):
     delivery = root / "MemoryCurator Output"
     if delivery.is_symlink():
         raise ValueError("Output must be a local directory")
@@ -501,6 +584,13 @@ def deliver(root, folder, output):
         stage.mkdir()
         for name, source in output.items():
             shutil.copyfile(source, stage / name)
+        if reviewed:
+            draft = read(folder / "review-draft.json")
+            if set(draft["files"]) != set(output) or any(
+                index.fingerprint(stage / name) != draft["files"][name]["sha256"]
+                for name in output
+            ):
+                raise ValueError("Delivery copy differs from reviewed draft")
         for i in range(1, 10000):
             dest = delivery / f"Edition {i:02}"
             if dest.exists() or dest.is_symlink():

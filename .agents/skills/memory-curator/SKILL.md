@@ -21,6 +21,10 @@ Resolve the project root three parents above this skill directory. Run the proje
 4. Replace --stage plan with --stage review. Read review-draft.json and inspect the actual private renders as described below. Resolve defects and repeat review after edits. Never infer editorial approval from a passing technical scan.
 5. After review, replace --stage review with --stage deliver. The engine verifies draft fingerprints and prints a new numbered output folder. If a plan or source changed, repeat the affected stages. Check delivery.json and link the finished files. Report counts, omissions and unresolved limitations. Never publish, message others or delete originals.
 
+## Check the evidence
+
+Read selection.json alongside the timeline. Account for unreadable files and exact copies. Inspect similar pairs for different speech, expressions and viewpoints before choosing. Scores rank candidates and can miss meaningful moments. Check selected-timeline.json when present, including alternate_for and rejected excerpts. Inspect the originals around possible false rejections, especially when an entire day or destination is absent. Use verified custom intervals for recovered footage. Report any uncovered day or skipped product.
+
 ## Edit the story before rendering
 
 **Photos.** Use the numbered contact sheets of originals, including items in review, using EXIF orientation. In albums/book.json choose a distinct scenic collage with a vertical left panel, a wide top right and two lower images. For non-travel events choose defining moments. Give each day a beginning, effort or activity, payoff and personal detail. Keep distinctive good frames and different people in complete. Remove screenshots, near duplicates and bad crops from the selections. Include every short and cover image in complete. Use the layouts in docs/trip-editions.md, with feature pages for important views and concise evidence-based captions. Keep filenames relative to the photo root.
@@ -31,4 +35,8 @@ Resolve the project root three parents above this skill directory. Run the proje
 
 ## Finish
 
+Compare coverage.json when present with the source days, requested editions and actual cuts. Check distinctness across reels and continuity across documentary chapters. Resolve unexpected omissions before delivery.
+
 Render the PDFs to page previews and inspect all pages for orientation, balance, missing images, captions, people and mountain peaks. Review each reel and the documentary using review.json, sanitation/review.html and the rendered media. Inspect flagged intervals in context, including hands over the lens, audio transitions and dialogue. Correct genuine defects by changing source intervals or substituting footage, preserving day coverage. Recheck repaired outputs. Report unresolved flags, skipped sources and any checks that could not be performed. Keep private transcripts, caches, plans and personal preferences out of Git.
+
+Delivery blocks unresolved high-priority findings. Only after visually confirming every high-priority finding for a render is a false positive, add its exact SHA-256 from review-draft.json as a key in the private review-decisions.json object. Use a nonempty explanation identifying the intervals and what was visible. Never approve an uninspected interval. If the render changes, inspect the new version again.

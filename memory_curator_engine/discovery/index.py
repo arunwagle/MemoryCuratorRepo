@@ -142,6 +142,11 @@ def knowledge(out, files, settings, notes):
         visual = read(out / "cache/vision-v1" / (key + ".json"))
         model = settings.get("model", "tiny")
         audio = read(out / "cache" / ("speech-" + model) / (key + ".json"))
+        audio["segments"] = [
+            [max(0, start), min(end, visual["duration"]), text]
+            for start, end, text in audio["segments"]
+            if max(0, start) < min(end, visual["duration"])
+        ]
         sources[name] = dict(key=key, day=day, **visual, **audio)
         for i, frame in enumerate(visual["frames"]):
             t = frame["time"]

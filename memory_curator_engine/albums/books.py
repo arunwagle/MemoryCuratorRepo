@@ -10,6 +10,10 @@ from ..common.media import PHOTO_EXTENSIONS
 from .report import decode_album_image, draw_image
 
 
+class NoUsablePhotos(ValueError):
+    """No photo passed the automatic selection checks."""
+
+
 def photo(root, name):
     path = (root / name).resolve()
     if not path.is_relative_to(root) or path.suffix.lower() not in PHOTO_EXTENSIONS:
@@ -20,7 +24,7 @@ def photo(root, name):
     return image
 
 
-def propose(root, title, paths=None, clock=None):
+def propose(root, title, paths=None, clock=None, *, sources=None):
     import imagehash
     from PIL import ImageFilter, ImageStat
     from pillow_heif import register_heif_opener
@@ -43,6 +47,8 @@ def propose(root, title, paths=None, clock=None):
         light = ImageStat.Stat(gray)
         edges = ImageStat.Stat(gray.filter(ImageFilter.FIND_EDGES)).mean[0]
         score = edges + light.stddev[0] / 4 - abs(light.mean[0] - 128) / 10
+        if sources:
+            score = sources[name]["scores"]["album_purpose"] + 0.1 * score
         records.append(
             (
                 date,
@@ -80,7 +86,7 @@ def propose(root, title, paths=None, clock=None):
         highlights.append({"title": day, "photos": [r[1] for r in picks]})
         chapters.append({"title": day, "photos": [r[1] for r in keep]})
     if not favorites:
-        raise ValueError("No usable photos in the selected directory")
+        raise NoUsablePhotos("No usable photos in the selected directory")
     all_names = [n for ch in chapters for n in ch["photos"]]
     if len(favorites) > 4:
         favorites = [favorites[round(i * (len(favorites) - 1) / 3)] for i in range(4)]

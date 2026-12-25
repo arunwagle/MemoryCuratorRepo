@@ -51,16 +51,45 @@ def signature(folder):
         folder / name
         for name in (
             "timeline.json",
+            "selection.json",
+            "selected-timeline.json",
+            "coverage.json",
+            "analysis.json",
             "albums/book.json",
             "knowledge.json",
             "stories.json",
             "documentaries.json",
+            "documentaries/selected.json",
             "settings.json",
         )
     ]
     paths.extend(sorted(folder.glob("reels/*/edit.json")))
+    for pattern in (
+        "reels/*/sanitation/scan.json",
+        "documentaries/sanitation/scan.json",
+        "reels/*/review.json",
+        "reels/*/storyboard.json",
+        "documentaries/review.json",
+    ):
+        paths.extend(folder.glob(pattern))
+    # Track the local audio used in the reviewed edits, including external cues.
+    audio = set()
+    for recipe in folder.glob("reels/*/edit.json"):
+        track = read(recipe).get("music")
+        if track:
+            audio.add(recipe.parent / track)
+    film = read(folder / "documentaries/selected.json", {})
+    for chapter in film.get("chapters", []):
+        audio.update(folder / cue["file"] for cue in chapter.get("cues", []))
+    if film.get("outro"):
+        audio.add(folder / film["outro"]["file"])
     return {
-        p.relative_to(folder).as_posix(): fingerprint(p) for p in paths if p.is_file()
+        **{
+            p.relative_to(folder).as_posix(): fingerprint(p)
+            for p in paths
+            if p.is_file()
+        },
+        **{str(p.resolve()): fingerprint(p) for p in audio},
     }
 
 
@@ -90,7 +119,14 @@ def reviewed_files(folder):
     if not draft or not draft["files"] or draft["plans"] != signature(folder):
         raise ValueError("Missing or changed draft. Run the review stage again.")
     result = {}
+    decisions = read(folder / "review-decisions.json", {})
     for name, item in draft["files"].items():
+        if item.get("priority", 0):
+            note = decisions.get(item["sha256"])
+            if not isinstance(note, str) or not note.strip():
+                raise ValueError(
+                    f"Inspect high-priority footage in {name}. Repair it or record a verified false positive for this render."
+                )
         path = (folder / item["path"]).resolve()
         if (
             Path(name).name != name

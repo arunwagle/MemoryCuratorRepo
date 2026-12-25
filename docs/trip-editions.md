@@ -62,3 +62,23 @@ memory-curator documentary-builder --trip Ridge --story "Reviewed title" --execu
 ```
 
 A reel dry run validates the shot sequence. Recipes with a master use the cinematic renderer. Other recipes use the portrait or landscape renderer. For a single film across days, choose an exact title from the documentary proposals. Inspect the [film quality report](hike-stories.md#check-the-finished-film-and-clean-obstructed-shots) before publishing. Album selections, reel shots and film treatments are independently editable.
+
+## How the skill checks each phase
+
+The skill uses private JSON reports in the numbered or hashed trip workspace under `.hikes`. It shares scoring and rendering code with the original engine. It does not invoke the entire YAML pipeline. A changed workspace key creates a separate plan, leaving previous plans and delivered editions in place.
+
+| Phase | Evidence and limits |
+| --- | --- |
+| 01 Inventory | Compare `timeline.json` with `selection.json`. Inspect clock warnings, camera sequence fallbacks and unreadable files. |
+| 02 Duplicate detection | Exact copies share a SHA-256 digest. Similar videos require comparable durations and at least three matching sampled frame hashes. Inspect alternate recordings before dismissing them. Originals stay in place. |
+| 03 Quality scoring | Source scores rank photos and clips by intended use. Sampled frames can miss short events. |
+| 04 Media intelligence | Local scene and speech models contribute evidence when available. Inspect `analysis.json` for fallbacks. There is no general people or emotion recognition stage in this workflow. |
+| 05 Story builder | Compare proposed stories with speech, dates and actual images. The editor chooses the narrative. |
+| 06 Album builder | Both books share an inventory. The complete edition must include highlights and cover photos. Review the actual PDF pages. |
+| 07 Video processing | Speech intervals are bounded by recording length. Inspect rejected intervals for missed scenes. |
+| 08 Selected timeline | `selected-timeline.json` records candidate rankings, alternatives and rejection reasons. It feeds planning through the same moments in `knowledge.json`. A standalone timeline movie is outside the default editions. |
+| 09 Reel builder | Before rendering, validate source ranges, day assignments, repeated intervals and coverage of days with usable moments. |
+| 10 Documentary builder | Compile one selected treatment. Check `coverage.json` against the original trip, including days where all moments were rejected. The initial draft samples individual recordings. The editor expands it where the story needs more detail. |
+| 11 Time capsule | A dedicated time capsule remains unimplemented. Numbered delivery preserves earlier editions on the same disk. It provides no independent backup. |
+
+The review stage binds private renders to their plans, scans and soundtrack files. Delivery checks source hashes and the staged copies before publishing a numbered folder locally. A high-priority scan requires a repair and fresh review, or a documented, visually verified false positive keyed by render hash in `review-decisions.json`. The software checks that an explanation exists. Editorial judgment remains necessary.

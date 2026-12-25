@@ -4,18 +4,26 @@ from __future__ import annotations
 
 import csv
 import importlib.util
+import itertools
 from dataclasses import dataclass, replace
 from pathlib import Path
 from statistics import mean
 
+from memory_curator_engine.common.activity import (
+    ActivityProfile,
+    load_activity_profile,
+    purpose_scores,
+)
 from memory_curator_engine.common.config import Config, config_value
-from memory_curator_engine.common.activity import ActivityProfile, load_activity_profile, purpose_scores
 from memory_curator_engine.common.execution import ordered_map
-from memory_curator_engine.common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, MediaRecord
+from memory_curator_engine.common.media import (
+    PHOTO_EXTENSIONS,
+    VIDEO_EXTENSIONS,
+    MediaRecord,
+)
 from memory_curator_engine.common.media_sets import media_set_activity_map
 from memory_curator_engine.common.paths import resolve_project_path
 from memory_curator_engine.inventory.report import build_media_record, parse_enabled
-
 
 QUALITY_SCORE_COLUMNS = [
     "media_set",
@@ -286,7 +294,7 @@ def decode_photo(path: Path):
     if not optional_module_available("PIL"):
         return None, "Pillow not installed"
     try:
-        from PIL import Image
+        from PIL import Image, ImageOps
 
         if optional_module_available("pillow_heif"):
             from pillow_heif import register_heif_opener
@@ -294,7 +302,7 @@ def decode_photo(path: Path):
             register_heif_opener()
 
         with Image.open(path) as image:
-            return image.convert("RGB"), ""
+            return ImageOps.exif_transpose(image).convert("RGB"), ""
     except Exception as exc:  # noqa: BLE001
         return None, f"photo decode failed: {exc}"
 
@@ -327,8 +335,11 @@ def frame_scores_from_image(image: object) -> tuple[float, float, float, str]:
         return 40, 40, 40, f"image scoring failed: {exc}"
 
 
-def score_photo(record: MediaRecord) -> tuple[float, float, float, float, float, float, float, float, str]:
-    image, decode_note = decode_photo(record.path)
+ScoreComponents = tuple[float, float, float, float, float, float, float, float, float, str]
+
+
+def score_photo(record: MediaRecord, *, prepared=None) -> ScoreComponents:
+    image, decode_note = decode_photo(record.path) if prepared is None else (prepared,"")
     resolution = resolution_score(record)
     if image is None:
         technical = resolution * 0.45
@@ -348,6 +359,7 @@ def score_photo(record: MediaRecord) -> tuple[float, float, float, float, float,
 def sampled_video_frames(path: Path, sample_positions: list[float]):
     if not optional_module_available("cv2"):
         return [], "opencv-python not installed"
+    capture = None
     try:
         import cv2
         from PIL import Image
@@ -358,7 +370,6 @@ def sampled_video_frames(path: Path, sample_positions: list[float]):
 
         frame_count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
         if frame_count <= 0:
-            capture.release()
             return [], "OpenCV could not determine frame count"
 
         frames = []
@@ -370,10 +381,13 @@ def sampled_video_frames(path: Path, sample_positions: list[float]):
                 continue
             frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             frames.append(Image.fromarray(frame).convert("RGB"))
-        capture.release()
         return frames, "" if frames else "OpenCV did not produce sample frames"
     except Exception as exc:  # noqa: BLE001
         return [], f"video frame sampling failed: {exc}"
+    finally:
+        if capture is not None:
+            capture.release()
+
 
 
 def video_motion_score(frames: list[object]) -> tuple[float, float, str]:
@@ -383,7 +397,7 @@ def video_motion_score(frames: list[object]) -> tuple[float, float, str]:
         import numpy as np
 
         diffs = []
-        for left, right in zip(frames, frames[1:]):
+        for left, right in itertools.pairwise(frames):
             left_gray = np.array(left.convert("L").resize((96, 54)), dtype="float32")
             right_gray = np.array(right.convert("L").resize((96, 54)), dtype="float32")
             diffs.append(float(np.abs(left_gray - right_gray).mean()))
@@ -395,9 +409,9 @@ def video_motion_score(frames: list[object]) -> tuple[float, float, str]:
         return 50, 50, f"motion scoring failed: {exc}"
 
 
-def score_video(record: MediaRecord, config: QualityConfig) -> tuple[float, float, float, float, float, float, float, float, str]:
+def score_video(record: MediaRecord, config: QualityConfig, *, prepared=None) -> ScoreComponents:
     resolution = resolution_score(record)
-    frames, frame_note = sampled_video_frames(record.path, config.video_sample_positions)
+    frames, frame_note = sampled_video_frames(record.path, config.video_sample_positions) if prepared is None else (prepared, "")
     frame_metrics = [frame_scores_from_image(frame) for frame in frames]
     if frame_metrics:
         sharpness = mean(metric[0] for metric in frame_metrics)
@@ -424,15 +438,15 @@ def score_video(record: MediaRecord, config: QualityConfig) -> tuple[float, floa
     return quality, album, instagram, movie, sharpness, exposure, resolution, stability, motion, scoring_notes
 
 
-def score_item(config: QualityConfig, project_root: Path, item: ManifestItem) -> QualityScore:
-    record = build_media_record(path=item.path, project_root=project_root)
+def score_item(config: QualityConfig, project_root: Path, item: ManifestItem, *, record=None, prepared=None) -> QualityScore:
+    record = record or build_media_record(path=item.path, project_root=project_root)
     selected_path = selected_path_for(item)
     kind = media_kind(record.path)
     activity_profile = config.media_set_profiles.get(item.media_set, config.activity_profile)
     if kind == "photo":
-        quality, album, instagram, movie, sharpness, exposure, resolution, stability, motion, notes = score_photo(record)
+        quality, album, instagram, movie, sharpness, exposure, resolution, stability, motion, notes = score_photo(record, prepared=prepared)
     elif kind == "video":
-        quality, album, instagram, movie, sharpness, exposure, resolution, stability, motion, notes = score_video(record, config)
+        quality, album, instagram, movie, sharpness, exposure, resolution, stability, motion, notes = score_video(record, config, prepared=prepared)
     else:
         quality, album, instagram, movie, sharpness, exposure, resolution, stability, motion = (0, 0, 0, 0, 0, 0, 0, 0, 0)
         notes = "unsupported media type"

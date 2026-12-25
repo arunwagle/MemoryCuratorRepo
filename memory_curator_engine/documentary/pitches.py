@@ -44,7 +44,7 @@ def propose(data, ranked, days, feedback, writer=None):
 
     by_file = defaultdict(list)
     for mid, m in available.items():
-        if m["end"] - m["start"] >= 1:
+        if m["end"] - m["start"] >= 1 and not m.get("alternate_for"):
             by_file[m["file"]].append(mid)
     directions = {
         mid: direction for p in ranked.values() for mid, direction in p["beats"]
@@ -73,7 +73,7 @@ def propose(data, ranked, days, feedback, writer=None):
                 bool(m.get("speech")) == voices,
                 m["checked"],
                 mid in directions,
-                m["frame"]["quality"],
+                m.get("documentary_rank", m["frame"]["quality"]),
             )
 
         chapters = []
