@@ -17,6 +17,9 @@ from .discovery import index, pilot
 from .discovery.index import read, save
 from .documentary import hike, sanitation
 from .documentary.pitches import propose
+from .selected_timeline import trip
+from .time_capsule import archive
+from .vision import observations
 
 WORDS = [
     "zero",
@@ -264,7 +267,7 @@ def reels(data, preferences):
 
             def score(key, voices=people):
                 m = moments[key]
-                personal = bool(m["speech"]) or any(
+                personal = bool(m["speech"] or m.get("people_visible")) or any(
                     x in m["text"] for x in ("people", "friends", "hiker", "laughing")
                 )
                 return (
@@ -393,9 +396,9 @@ def repair(shots, findings, options):
     return corrections
 
 
-def render_reel(folder, recipe):
+def render_reel(folder, recipe, *, standalone=False):
     for attempt in range(2):
-        pilot.run(folder, recipe)
+        pilot.run(folder, recipe, standalone=standalone)
         shots = read(recipe.parent / "storyboard.json")
         report = sanitation.check(
             recipe.parent / "reel.mp4", {"shots": shots}, recipe.parent / "sanitation"
@@ -446,11 +449,12 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
     paths = [
         p
         for p in inputs(root)
-        if only is None or (p.suffix.lower() in PHOTO_EXTENSIONS) == (only == "albums")
+        if only in (None, "capsule", "intelligence")
+        or (p.suffix.lower() in PHOTO_EXTENSIONS) == (only == "albums")
     ]
     if not paths:
         raise ValueError(f"No trip media in {root}")
-    identity = ["selection-v2"] + [
+    identity = ["selection-v3"] + [
         (str(p), p.stat().st_size, p.stat().st_mtime_ns, p.stat().st_ctime_ns)
         for p in paths
     ]
@@ -481,30 +485,62 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
         raise ValueError(f"No usable sources. See {folder / 'selection.json'}")
     photos = [p for p in paths if p.suffix.lower() in PHOTO_EXTENSIONS]
     videos = [p for p in paths if p.suffix.lower() in VIDEO_EXTENSIONS]
+    albums = only in (None, "albums")
+    reels_requested = only in (None, "reels")
+    film = only in (None, "documentary")
+    timeline_requested = only in (None, "timeline")
+    capsule = only in (None, "capsule")
     book = folder / "albums/book.json"
     warnings = []
-    if photos and not book.exists():
-        try:
-            save(book, books.propose(root, root.name, photos, clock, sources=sources))
-        except books.NoUsablePhotos as exc:
-            warnings.append(str(exc))
     data = read(folder / "knowledge.json", {})
     video_count = len(videos)
-    if videos and not (folder / "documentaries.json").exists():
-        if not data:
-            data = analyze(root, folder, videos, clock, sources)
-        if data["moments"]:
-            make_plans(
-                folder,
-                root,
-                data,
-                read(project / ".hikes/preferences.json", {}).get("scene_weights", {}),
+    if videos and not data:
+        data = analyze(root, folder, videos, clock, sources)
+    intel = observations.observe(root, folder, report, data)
+    for moment in data.get("moments", {}).values():
+        samples = intel["sources"].get(moment["file"], {}).get("samples", [])
+        moment["people_visible"] = any(
+            f["time"] == moment["frame"]["time"] and (f["faces"] or f["people"])
+            for f in samples
+        )
+    if albums and photos and not book.exists():
+        try:
+            save(
+                book,
+                books.propose(
+                    root,
+                    root.name,
+                    photos,
+                    clock,
+                    sources=sources,
+                    observations=intel["sources"],
+                ),
             )
+        except books.NoUsablePhotos as exc:
+            warnings.append(str(exc))
+    if videos:
+        if data["moments"]:
+            if timeline_requested and not (folder / "timeline/edit.json").exists():
+                save(folder / "timeline/edit.json", trip.propose(data))
+            if (film or reels_requested) and not (
+                folder / "documentaries.json"
+            ).exists():
+                make_plans(
+                    folder,
+                    root,
+                    data,
+                    read(project / ".hikes/preferences.json", {}).get(
+                        "scene_weights", {}
+                    ),
+                )
         else:
             warnings.append("No usable video moments. See analysis.json")
             videos = []
+    if capsule and not (folder / "memories.json").exists():
+        save(folder / "memories.json", {})
+    warnings.extend(intel["warnings"])
     for warning in warnings:
-        print("Skipped product:", warning)
+        print("Warning:", warning)
     if stage == "plan":
         editorial.contact_sheets(folder, root, photos, data)
         save(
@@ -532,21 +568,27 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
             },
         )
         print("Editorial brief", folder / "brief.json")
-    if not book.exists() and not videos:
+    if not capsule and only != "intelligence" and not book.exists() and not videos:
         raise ValueError(f"No usable editions. Inspect {folder}")
     if not book.exists():
         photos = []
-    if plan_only or stage == "plan":
+    if plan_only or stage == "plan" or only == "intelligence":
         return 0
     selection.validate_plans(
         folder,
         root,
         report,
         bool(photos),
-        bool(videos) and only != "documentary",
-        bool(videos) and only != "reels",
+        bool(videos) and reels_requested,
+        bool(videos) and film,
     )
     output = {}
+    if videos and timeline_requested:
+        trip.validate(folder, data)
+        render_reel(folder, folder / "timeline/edit.json", standalone=True)
+        output["Timeline.mp4"] = folder / "timeline/reel.mp4"
+    if capsule:
+        output["Time Capsule.zip"] = archive.build(root, folder, report, data, intel)
 
     if photos:
         books.run(folder, SimpleNamespace(photos=None, execute=True))
@@ -556,12 +598,12 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
                 "Complete.pdf": folder / "albums/complete.pdf",
             }
         )
-    if videos and only != "documentary":
+    if videos and reels_requested:
         for recipe in sorted((folder / "reels").glob("*/edit.json")):
             render_reel(folder, recipe)
             title = re.sub(r"[^\w .-]+", " ", read(recipe)["title"]).strip()[:90]
             output[f"{recipe.parent.name} - {title}.mp4"] = recipe.parent / "reel.mp4"
-    if videos and only != "reels":
+    if videos and film:
         render_documentary(folder, project)
         output["Documentary.mp4"] = folder / "documentaries/documentary.mp4"
     if not output:

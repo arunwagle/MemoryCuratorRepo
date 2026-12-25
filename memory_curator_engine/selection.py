@@ -53,6 +53,7 @@ def inspect_source(root, path, kind, config):
                 "album_purpose",
                 "reel_purpose",
                 "documentary_purpose",
+                "time_capsule_purpose",
             )
         },
         "scoring_notes": quality.scoring_notes,

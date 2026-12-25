@@ -24,7 +24,7 @@ def photo(root, name):
     return image
 
 
-def propose(root, title, paths=None, clock=None, *, sources=None):
+def propose(root, title, paths=None, clock=None, *, sources=None, observations=None):
     import imagehash
     from PIL import ImageFilter, ImageStat
     from pillow_heif import register_heif_opener
@@ -49,6 +49,9 @@ def propose(root, title, paths=None, clock=None, *, sources=None):
         score = edges + light.stddev[0] / 4 - abs(light.mean[0] - 128) / 10
         if sources:
             score = sources[name]["scores"]["album_purpose"] + 0.1 * score
+        info = (observations or {}).get(name, {})
+        if info.get("max_people") or info.get("max_faces"):
+            score += 2
         records.append(
             (
                 date,

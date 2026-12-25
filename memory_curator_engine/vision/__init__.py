@@ -1,4 +1,1 @@
-"""Vision analysis package.
-
-Future module boundary for scene, face, and emotion analysis adapters.
-"""
+"""Local image, scene, people and text observations for trip editing."""

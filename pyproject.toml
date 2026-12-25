@@ -63,3 +63,6 @@ memory-curator = "memory_curator_engine.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["memory_curator_engine*"]
+
+[tool.setuptools.package-data]
+"memory_curator_engine.vision" = ["*.swift"]

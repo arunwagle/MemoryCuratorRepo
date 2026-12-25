@@ -452,13 +452,17 @@ def direct(executable, context, data, edit):
     raise ValueError("Director could not produce a valid edit")
 
 
-def run(folder, recipe, director=None, critic=None):
+def run(folder, recipe, director=None, critic=None, *, standalone=False):
     edit = read(recipe)
     root = Path(read(folder / "settings.json")["input"])
-    story = next(
-        p
-        for p in read(folder / "stories.json")["ranked"]
-        if p["title"] == edit["title"]
+    story = (
+        {"title": edit["title"]}
+        if standalone
+        else next(
+            p
+            for p in read(folder / "stories.json")["ranked"]
+            if p["title"] == edit["title"]
+        )
     )
     data = read(folder / "knowledge.json")
     data, story = sequence(data, story, edit)

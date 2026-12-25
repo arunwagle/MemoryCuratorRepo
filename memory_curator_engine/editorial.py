@@ -51,6 +51,13 @@ def signature(folder):
         folder / name
         for name in (
             "timeline.json",
+            "intelligence.json",
+            "memories.json",
+            "timeline/edit.json",
+            "timeline/selection.json",
+            "timeline/storyboard.json",
+            "timeline/review.json",
+            "timeline/sanitation/scan.json",
             "selection.json",
             "selected-timeline.json",
             "coverage.json",
@@ -131,7 +138,7 @@ def reviewed_files(folder):
         if (
             Path(name).name != name
             or not path.is_relative_to(folder.resolve())
-            or path.suffix not in {".pdf", ".mp4"}
+            or path.suffix not in {".pdf", ".mp4", ".zip"}
             or path.suffix != Path(name).suffix
             or fingerprint(path) != item["sha256"]
         ):

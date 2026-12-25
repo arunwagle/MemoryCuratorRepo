@@ -46,14 +46,14 @@ Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](MemoryCurator_Flow_Dia
 │   ├── inventory/                  # Phase 01
 │   ├── dedupe/                     # Phase 02
 │   ├── scoring/                    # Phase 03
-│   ├── vision/                     # Future Phase 04 AI/vision modules
+│   ├── vision/                     # Phase 04 local visual observations
 │   ├── story/                      # Phase 05
 │   ├── albums/                     # Phase 06
 │   ├── video/                      # Phase 07
 │   ├── selected_timeline/          # Phase 08
 │   ├── reels/                      # Phase 09
 │   ├── documentary/                # Phase 10
-│   └── time_capsule/               # Future Phase 11 modules
+│   └── time_capsule/               # Phase 11 offline archive
 ├── MemoryCurator/                  # Human-readable workflow reports by phase
 ├── .agents/skills/memory-curator/  # Codex editorial workflow
 ├── .hikes/                         # Local plans and private drafts
@@ -269,7 +269,7 @@ This means a rafting reel should favor rapids, splashes, water, action, reaction
 11 Time Capsule
 ```
 
-Phases 04 and 11 are currently placeholders for future AI/semantic expansion.
+The folder workflow runs phases 04 and 11 automatically. Configured runs can enable them through the corresponding module flags.
 
 ## Phase 01: Inventory
 
@@ -476,42 +476,11 @@ Useful future libraries and techniques:
 
 ### Purpose
 
-Media Intelligence is the planned semantic AI layer. It is currently optional and disabled by default.
+The skill inspects original photos and sampled video previews locally. Apple Vision via Swift provides OCR, image labels, face counts and human detections on supported Macs. If Vision fails, the workflow attempts OpenCV YuNet face counts and retains available video scene labels. The brief records unavailable capabilities. The editor checks suggested places and caption hints against the source. Names require confirmation. Mood tags describe scene cues such as cheering or sunset and never establish a person's emotional state.
 
-The goal is to add richer labels that are expensive or impossible to infer from metadata alone:
+### Outputs
 
-- Person/face detection.
-- Face grouping.
-- Emotion and mood tagging.
-- Captions and descriptions.
-- Object and scene classification.
-- OCR and sign detection.
-- Landmark and place detection.
-
-### Current Status
-
-The module is configured as a placeholder:
-
-```yaml
-media_intelligence:
-  face_person_detection:
-    enabled: no
-  emotion_mood_tagging:
-    enabled: no
-  captions_descriptions:
-    enabled: no
-```
-
-### Future Outputs
-
-Suggested outputs:
-
-```text
-MemoryCurator/04 Media Intelligence/face_person_manifest.csv
-MemoryCurator/04 Media Intelligence/emotion_mood_tags.csv
-MemoryCurator/04 Media Intelligence/captions_descriptions.csv
-MemoryCurator/04 Media Intelligence/media_intelligence_manifest.csv
-```
+The private workspace holds `intelligence.json`, `face_person_manifest.csv`, `emotion_mood_tags.csv`, `captions_descriptions.csv` and `media_intelligence_manifest.csv`. Detections inform album ranking and people-focused story selection. The optional configured command uses `modules.media_intelligence.enabled` and prepares a private workspace per inventory set under the phase directory.
 
 ### Enhancements
 
@@ -913,6 +882,8 @@ Enhancements:
 
 ## Phase 08: Selected Timeline
 
+The skill renders a chronological 1920 × 1080 timeline with source sound. Its editable plan takes one high-ranking excerpt per populated minute bucket of each usable recording, drops overlapping intervals and checks day coverage. It uses the same rendering, scan and delivery checks as the daily stories. The configured pipeline below has separate selection controls.
+
 ### Purpose
 
 Selected Timeline creates the best activity-level master highlight sequence before reels are rendered.
@@ -1194,21 +1165,11 @@ Time Capsule is the long-term preservation layer.
 
 Unlike reels or albums, Time Capsule should optimize for preserving meaning, not just selecting the most beautiful or exciting files.
 
-### Current Status
+### Outputs
 
-Placeholder only.
+The skill builds a private `Time Capsule.zip` with an offline keyword search page, JPEG previews, a Markdown memory book, people and place indexes, a source manifest, scene observations, timestamped transcripts when available and SHA-256 checksums. It indexes duplicate and unreadable files too. The archive references original recordings by relative name. Keep the originals and independent backups.
 
-### Future Outputs
-
-Suggested outputs:
-
-```text
-MemoryCurator/11 Time Capsule/time_capsule_manifest.csv
-MemoryCurator/11 Time Capsule/people_index.csv
-MemoryCurator/11 Time Capsule/place_index.csv
-MemoryCurator/11 Time Capsule/search_index.json
-MemoryCurator/11 Time Capsule/trip_memory_book.md
-```
+The configured command uses `modules.time_capsule.enabled` and prepares the ZIP in each inventory set’s private phase workspace. See [trip editions](trip-editions.md) for review and delivery.
 
 ### Enhancements
 
@@ -1336,7 +1297,7 @@ Near-term:
 
 Medium-term:
 
-- Implement Media Intelligence as a real phase.
+- Extend visual evidence to more offline OCR backends.
 - Add local and OpenAI vision labeling.
 - Add face/person clustering.
 - Add semantic search.

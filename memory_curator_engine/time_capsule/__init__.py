@@ -1,1 +1,1 @@
-"""Time capsule package."""
+"""Portable trip indexes and offline memory books."""

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from memory_curator_engine.discovery import command as discovery
 from memory_curator_engine.common.config import load_config
-from memory_curator_engine.common.phase_runner import run_placeholder_phase
+from memory_curator_engine.common.phase_runner import run_memory_phase
 from memory_curator_engine.common.phases import PHASES, PHASES_BY_COMMAND
 from memory_curator_engine.common.reset import run_reset
 from memory_curator_engine.albums.report import run_album_builder
@@ -115,7 +115,7 @@ def build_parser() -> argparse.ArgumentParser:
     stages = create.add_mutually_exclusive_group()
     stages.add_argument("--plan-only", action="store_true", help="Prepare editable plans without rendering")
     stages.add_argument("--stage", choices=("plan", "review", "deliver"), help="Private editorial stages for the repository skill")
-    create.add_argument("--only", choices=("albums", "reels", "documentary"), help="Limit production to one product")
+    create.add_argument("--only", choices=("albums", "reels", "documentary", "timeline", "capsule"), help="Limit production to one product")
 
     prompt_parser = subparsers.add_parser("prompt-guide", help="List phase prompts for prompt-only usage.")
     prompt_parser.add_argument("--phase", help="Show one phase prompt path by command name, for example reel-builder.")
@@ -545,7 +545,7 @@ def run_all_command(args: argparse.Namespace, config: dict, project_root: Path, 
             print_documentary_result(result)
             continue
 
-        _, message = run_placeholder_phase(
+        _, message = run_memory_phase(
             config=config,
             project_root=project_root,
             phase=phase,
@@ -832,7 +832,7 @@ def main() -> int:
         return 0
 
     if command in PHASES_BY_COMMAND:
-        _, message = run_placeholder_phase(
+        _, message = run_memory_phase(
             config=config,
             project_root=project_root,
             phase=PHASES_BY_COMMAND[command],
