@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Production responsibilities" id="architecture">
+    <mxGraphModel pageWidth="1100" pageHeight="680" grid="0" page="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" value="TARGET  /  ADR 001–005" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="10" width="1040" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Production responsibilities" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=32;fontColor=#153451;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="39" width="1040" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc" value="The existing skill and CLI request work. Only governed activities can perform effects." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=18;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="87" width="1040" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="entry" value="Skill and CLI&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Folder, scope and stage&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="136" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="parent" value="Temporal parent&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Orchestrate durable progress&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="136" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="govern" value="Governance&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Policy, grants and budgets&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#fff0d8;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#914b14;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="136" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ep" value="Executive Producer&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Select a grounded story&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="260" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="broker" value="Activity broker&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Authorize every operation&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#fff0d8;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#914b14;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="260" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="spec" value="Specialists&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Proposals and evidence only&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="260" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="PostgreSQL&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Memory, revisions and claims&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#def5ed;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#126451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="384" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="jobs" value="Product children&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Independent checkpoints&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="384" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="files" value="Media storage&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Read originals, stage copies&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#def5ed;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#126451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="384" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="gate" value="Release checks&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Policy, findings and hashes&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#fff0d8;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#914b14;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="508" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="qa" value="Independent QA&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Five evaluation dimensions&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="508" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="private" value="Private edition&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Verified local receipt&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#def5ed;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#126451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="508" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" source="entry" target="parent" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="parent" target="broker" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="govern" target="broker" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="broker" target="ep" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" source="broker" target="spec" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" source="broker" target="jobs" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" source="jobs" target="db" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" source="jobs" target="files" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" source="files" target="qa" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" source="qa" target="gate" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" source="gate" target="private" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="External publication requires a separate authorized operation." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="633" width="1040" height="32" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

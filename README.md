@@ -70,6 +70,8 @@ The agent keeps drafts, transcripts and working files in `.hikes/` in the reposi
 
 ## Explore further
 
+[V2 architecture and roadmap](docs/V2_DESIGN.md) · [Detailed diagrams](docs/v2/README.md) · [R0 compatibility plan](docs/R0_COMPATIBILITY_PLAN.md)
+
 [Workflow and CLI](docs/trip-editions.md) · [Technical design](docs/TECHNICAL_DESIGN.md) · [Project story](docs/MEMORYCURATOR_PROJECT_STORY.md)
 
 [Prompt library](docs/PROMPT_ONLY_WORKFLOW.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md)

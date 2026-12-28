@@ -1,0 +1,172 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Worker loss after a checkpoint" id="recovery">
+    <mxGraphModel pageWidth="1100" pageHeight="988" grid="0" page="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" value="TARGET  /  ADR 005" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="10" width="1040" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Worker loss after a checkpoint" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=32;fontColor=#153451;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="39" width="1040" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc" value="A replacement worker must verify stored progress before repeating any expensive activity." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=18;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="87" width="1040" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="actor0" value="Film child" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#153451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="40" y="127" width="225" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="line0" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#bacdd7;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="152" y="175" width="2" height="750" as="geometry" />
+        </mxCell>
+        <mxCell id="actor1" value="Temporal" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#153451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="305" y="127" width="225" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="line1" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#bacdd7;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="417" y="175" width="2" height="750" as="geometry" />
+        </mxCell>
+        <mxCell id="actor2" value="Native worker" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#153451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="570" y="127" width="225" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="line2" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#bacdd7;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="682" y="175" width="2" height="750" as="geometry" />
+        </mxCell>
+        <mxCell id="actor3" value="PostgreSQL" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#153451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="835" y="127" width="225" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="line3" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#bacdd7;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="947" y="175" width="2" height="750" as="geometry" />
+        </mxCell>
+        <mxCell id="a0" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="152" y="216" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b0" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="417" y="216" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" source="a0" target="b0" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption0" value="Schedule chapter" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="158" y="187" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="417" y="275" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="682" y="275" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="a1" target="b1" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption1" value="Dispatch attempt 1" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="423" y="246" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="682" y="334" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="947" y="334" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="a2" target="b2" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption2" value="Claim and reserve" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="688" y="305" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="682" y="393" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="947" y="393" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="a3" target="b3" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption3" value="Save verified segments" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="688" y="364" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="note4" value="Worker exits before acknowledgement. Temporal detects the missed heartbeat." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#fff0d8;strokeColor=none;fontFamily=Arial;fontSize=17;fontColor=#914b14;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="421" width="1040" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="417" y="511" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="682" y="511" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" source="a5" target="b5" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption5" value="Retry on new worker" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="423" y="482" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="682" y="570" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b6" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="947" y="570" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" source="a6" target="b6" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption6" value="Check prior receipt" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="688" y="541" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="947" y="629" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b7" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="682" y="629" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" source="a7" target="b7" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption7" value="Return checkpoints" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="688" y="600" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="note8" value="Verify retained bytes and render only missing parts under a new fenced claim." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#fff0d8;strokeColor=none;fontFamily=Arial;fontSize=17;fontColor=#914b14;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="657" width="1040" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="a9" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="682" y="747" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b9" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="947" y="747" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" source="a9" target="b9" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption9" value="Commit outcome once" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="688" y="718" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a10" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="682" y="806" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b10" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="417" y="806" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" source="a10" target="b10" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption10" value="Return result ID" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="423" y="777" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a11" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="417" y="865" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="b11" value="" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=10;fontColor=#153451;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="152" y="865" width="2" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" parent="1" edge="1" source="a11" target="b11" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="caption11" value="Resolve chapter" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#ffffff;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#233e55;fontStyle=0;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="158" y="836" width="255" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="A completed receipt skips rendering. Earlier workers cannot overwrite a newer claim." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="941" width="1040" height="32" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
