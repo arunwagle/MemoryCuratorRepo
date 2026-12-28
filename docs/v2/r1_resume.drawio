@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Recovery after a lost acknowledgement" id="r1_resume">
+    <mxGraphModel pageWidth="1100" pageHeight="680" grid="0" page="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" value="ACCEPTED  /  R1.4     •     C10, C17  •  L04, L14, L18" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="10" width="1040" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Recovery after a lost acknowledgement" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=32;fontColor=#153451;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="39" width="1040" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc" value="The same logical operation may run more than once. A unique SQL key and a matching digest prevent duplicate writes." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=18;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="87" width="1040" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="client" value="Start or attach&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Stable request and workflow IDs&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="136" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="svc" value="Temporal Service&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Record scheduled activity&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="136" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="activity" value="Activity attempt 1&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Commit operation ID and digest&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="136" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="lookup" value="Check existing row&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Compare input digest&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="260" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="retry" value="Retry activity&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Reuse operation key&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="260" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="loss" value="Worker interruption&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Commit succeeded, reply lost&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#fff0d8;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#914b14;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="260" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="bad" value="Different digest&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Hold and preserve row&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#fff0d8;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#914b14;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="384" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="same" value="Matching digest&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Return stored result&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#def5ed;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#126451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="384" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="wait" value="Await signal&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;History records completion&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="384" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="pass" value="Verify outcome&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;One row and one result&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#def5ed;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#126451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="508" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="signal" value="Signal same run&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Verify via SDK and SQL&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="508" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="restart" value="Reboot and resume&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Replay recorded history&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="508" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" source="client" target="svc" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="svc" target="activity" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="activity" target="loss" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="loss" target="retry" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" source="retry" target="lookup" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" source="lookup" target="bad" style="edgeStyle=none;rounded=0;strokeColor=#a56421;strokeWidth=2;dashed=1;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" source="lookup" target="same" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" source="same" target="wait" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" source="wait" target="restart" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" source="restart" target="signal" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" source="signal" target="pass" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="Use a separate short probe for startup. The waiting workflow belongs to the recovery test and never blocks startup." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="633" width="1040" height="32" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

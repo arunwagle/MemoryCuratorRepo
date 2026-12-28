@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Service controls and production controls" id="r1_operations">
+    <mxGraphModel pageWidth="1100" pageHeight="804" grid="0" page="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" value="ACCEPTED  /  R1.5     •     C11–C14  •  L15, L20, L21" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="10" width="1040" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Service controls and production controls" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=32;fontColor=#153451;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="39" width="1040" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc" value="The CLI and skill route each request by intent. A busy machine can still be healthy." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=18;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="87" width="1040" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="ask" value="User request&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Skill or CLI&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="136" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="sv" value="Service operation&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Start, stop or restart&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="260" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="admit" value="Request capacity&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Balanced by default&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="260" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="prod" value="Production operation&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Pause, resume or cancel&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="260" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="drain" value="Lifecycle manager&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Verify ownership and drain&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="384" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="cap" value="Check limits&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Reserve host headroom&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#e9f2ff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#27548b;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="384" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="flow" value="Workflow owner&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Authorize a specific run&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="384" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="safe" value="Preserve run intent&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;No implicit cancellation&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#def5ed;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#126451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="508" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="busy" value="Admit or defer&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Busy has a retry reason&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#def5ed;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#126451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="508" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="event" value="Record transition&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;No service shutdown&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#def5ed;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#126451;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="758" y="508" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="obs" value="Local diagnostics&lt;br&gt;&lt;span style=&quot;font-size:16px;font-weight:normal;color:#233e55&quot;&gt;Class, reason and duration&lt;/span&gt;" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=#f2ebff;strokeColor=none;fontFamily=Arial;fontSize=19;fontColor=#6a4295;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="394" y="632" width="312" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" source="ask" target="sv" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="ask" target="admit" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="ask" target="prod" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="sv" target="drain" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" source="admit" target="cap" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" source="prod" target="flow" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" source="drain" target="safe" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" source="cap" target="busy" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" source="flow" target="event" style="edgeStyle=none;rounded=0;strokeColor=#526e81;strokeWidth=2;dashed=0;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" source="safe" target="obs" style="edgeStyle=none;rounded=0;strokeColor=#a56421;strokeWidth=2;dashed=1;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" source="busy" target="obs" style="edgeStyle=none;rounded=0;strokeColor=#a56421;strokeWidth=2;dashed=1;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" parent="1" edge="1" source="event" target="obs" style="edgeStyle=none;rounded=0;strokeColor=#a56421;strokeWidth=2;dashed=1;endArrow=block;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="R1 tests these boundaries with synthetic work. Production commands arrive later. Diagnostics contain no private media." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+          <mxGeometry x="30" y="757" width="1040" height="32" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -2,13 +2,19 @@
 
 [Design index](README.md) · [ADR-005](../V2_DESIGN.md#5-failure-and-recovery)
 
+See the [R1 work packages and diagrams](R1_LOCAL_FOUNDATIONS.md) for the first implementation boundary. R1 exercises a synthetic workflow. The production path below spans later phases.
+
+The [storage and orchestration decisions](R1_LOCAL_FOUNDATIONS.md#accepted-storage-and-orchestration-decisions) are accepted. The accepted [R1.5 lifecycle design](R1_LOCAL_FOUNDATIONS.md#r15--lifecycle-management) covers readiness, resource admission, controlled repair and shutdown.
+
+See the [R1 dependency graph](R1_IMPLEMENTATION_PLAN.md#dependency-graph) for implementation order and the [qualification procedure](R1_QUALIFICATION.md) for real-service and reboot evidence.
+
 ## Target lifecycle
 
 ![Local service topology](../V2_local.png)
 
 [Editable draw.io source](local.drawio) · [Full-size PNG](../V2_local.png)
 
-The command facade returns help without starting services. For production a single startup lock protects idempotent setup. Use local verified packages or a prepared offline bundle. Check schema compatibility, service identities, namespace access, native codecs, available models and scratch space. Missing optional accelerators select the tested CPU path. Hold affected effects when reconciliation is uncertain. A failed provisioning attempt reports the failed component and preserves managed data for retry.
+The command facade returns help without starting services. For production a single startup lock protects idempotent setup. The native launcher reuses verified local resources or acquires a signed package under policy. Offline mode forbids network access. See the [six accepted requirements](R1_LOCAL_FOUNDATIONS.md#accepted-installation-requirements). Check schema compatibility, service identities, namespace access, native codecs, available models and scratch space. Missing optional accelerators select the tested CPU path. Hold affected effects when reconciliation is uncertain. A failed provisioning attempt reports the failed component and preserves managed data for retry.
 
 On shutdown stop intake, drain or checkpoint activities, stop managed workers, then Temporal and managed PostgreSQL. Preserve volumes and user-managed services. Exiting a CLI session leaves durable work intact.
 

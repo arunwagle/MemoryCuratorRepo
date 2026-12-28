@@ -1,6 +1,6 @@
 # R0 compatibility and regression baseline
 
-**Review status** — The [V2 architecture](V2_DESIGN.md) is approved. The [baseline report](v2/R0_BASELINE.md) maps the implemented checks to the work order and lists measurement limits. The R0 exit decision remains open.
+**Review status** — The [V2 architecture](V2_DESIGN.md) is approved. The [baseline report](v2/R0_BASELINE.md) maps the implemented checks to the work order and lists measurement limits. The maintainer [accepted R0](v2/R0_BASELINE.md#maintainer-decision) for [R1 planning](v2/R1_LOCAL_FOUNDATIONS.md).
 
 **Baseline revision** — [`acebf7f`](https://github.com/arunwagle/MemoryCuratorRepo/tree/acebf7f53f39118bf3ecf0cfb62ca30668602e9a). Record the full source revision, fixture version and environment for every baseline run. Compare later work to this reference and to the last accepted baseline.
 
@@ -95,7 +95,7 @@ R0 establishes the reference measurements for later comparisons. It does not cer
 | Visual       | Output dimensions, framing violations and blocked border cases on labeled positive and negative fixtures            | R4B tests backend consistency. R5 evaluates visual defects and false alarms across a cleared corpus.                              |
 | Audio        | Expected stream presence, silence handling, duration drift and transcript-to-source interval bounds                 | R5 measures word or character errors, speaker and switch accuracy, sensitive-span recall and final redaction leakage by language. |
 | Authenticity | Count invalid source references, wrong-day shots and unsupported fixture quotes where evidence exists               | R5 independently verifies source support and intended meaning.                                                                    |
-| Technical    | Decodable products divided by expected products, file integrity, failed deliveries and original hash changes        | R3 injects crashes. R6 verifies recovery, restore and resource objectives on supported hosts.                                     |
+| Technical    | Decodable products divided by expected products, file integrity, failed deliveries and original hash changes        | R3 injects crashes. R6 verifies restart, rollback and resource objectives on supported hosts.                                     |
 
 **R0 review criteria.** Require 100% expected product and eligible-day coverage on the fixed full-trip fixture, all expected integrity checks passing, zero changed originals, zero overwritten editions, zero unapproved transfers and zero stale deliveries in the negative suite. Use frame-based timing tolerances declared per fixture. Capture cold and warm wall time, peak scratch bytes, memory and backend when available. Report distributions and environment differences before setting performance budgets. Do not derive production quality thresholds from two synthetic clips.
 

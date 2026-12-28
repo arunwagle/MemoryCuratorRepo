@@ -1,6 +1,6 @@
 # R0 compatibility evidence and review
 
-**Status** — The local reference and candidate checks passed. Maintainer review of the exact CI revision is pending. Runtime, CLI and skill behavior remain unchanged.
+**Status** — The maintainer accepted fixture v1 and the tested R0 baseline. [R1 design review](R1_LOCAL_FOUNDATIONS.md) is next. Runtime, CLI and skill behavior remain unchanged.
 
 [Work order](../R0_COMPATIBILITY_PLAN.md) · [Execution diagrams](01-baseline.md) · [Scenario contracts](06-experiences.md)
 
@@ -82,6 +82,6 @@ Using the W01 fixture, request an album spanning midnight in the same working di
 
 ## Maintainer decision
 
-**Pending.** Use the [workflow run](https://github.com/arunwagle/MemoryCuratorRepo/actions/workflows/ci.yml) for the candidate commit. Record reviewer, full SHA, fixture version, job links, expectation changes, unresolved risks and an explicit accept or hold decision. Require all jobs to pass and explain any difference from the pinned reference. The aggregate job reports status. Repository branch protection is managed separately.
+**Accepted for R1.** The repository maintainer approved [`55af2a568f956754d600f33808fe6792a1b7f1f5`](https://github.com/arunwagle/MemoryCuratorRepo/commit/55af2a568f956754d600f33808fe6792a1b7f1f5) in this project conversation. The [GitHub Actions run](https://github.com/arunwagle/MemoryCuratorRepo/actions/runs/52224946661) passed all six base jobs, the release build and the aggregate R0 gate. Fixture v1 establishes the initial expectations against `acebf7f`. No prior baseline was overwritten. The measurement limits above remain open, including host-level egress verification in R1. This decision authorizes the next design phase. Repository branch protection is managed separately.
 
-For any baseline refresh, retain the prior evidence, document affected contract IDs and rationale, review the fixture and comparator diff, then rerun the complete matrix. Never regenerate expectations from the candidate automatically. Hold R1 until the reviewed decision is recorded. Production release and external publication require separate authorization.
+For any baseline refresh, retain the prior evidence, document affected contract IDs and rationale, review the fixture and comparator diff, then rerun the complete matrix. Never regenerate expectations from the candidate automatically. Production release and external publication require separate authorization.
