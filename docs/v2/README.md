@@ -1,5 +1,7 @@
 # MemoryCurator V2 detailed design
 
+[Checkpoint A results](R1_CHECKPOINT_A.md) · Local review hold before C03. Linux execution remains unverified.
+
 Use the [architecture and ADR register](../V2_DESIGN.md) for approved decisions and the [R1 local foundations plan](R1_LOCAL_FOUNDATIONS.md) for the accepted decisions and [R1.6 fresh-start policy](R1_LOCAL_FOUNDATIONS.md#r16--local-upgrade-safety-and-fresh-starts). These diagrams explain how the decisions fit together. The R0 guide covers existing execution, automated checks and [measured baseline results](R0_BASELINE.md). V2 diagrams describe the target and proposed implementation details.
 
 Start with [experience and event design](06-experiences.md) for examples across hikes, weddings, vacations, birthdays and unclassified gatherings.

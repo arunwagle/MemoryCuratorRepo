@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "target": "macos-arm64",
+  "artifacts": [
+    {
+      "role": "python",
+      "path": "cpython-3.12.16+20261215-aarch64-apple-darwin-install_only_stripped.tar.gz",
+      "version": "3.12.16+20261215",
+      "license": "PSF-2.0 and bundled notices",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-aarch64-apple-darwin-install_only_stripped.tar.gz",
+      "bytes": 22754654,
+      "sha256": "608715a9847420a9928bdf8d2fb8138b85fdd688880a5f957c25513160597255"
+    },
+    {
+      "role": "temporal",
+      "path": "temporal_1.33.0_darwin_arm64.tar.gz",
+      "version": "1.33.0",
+      "license": "MIT and bundled dependencies",
+      "url": "https://github.com/temporalio/temporal/releases/download/v1.33.0/temporal_1.33.0_darwin_arm64.tar.gz",
+      "bytes": 85671666,
+      "sha256": "819484412a70b5a1719bd9a96c1b856be2db2ff83b17800684118a4208f7a852"
+    },
+    {
+      "role": "schemas",
+      "path": "schemas.tar.gz",
+      "version": "1.33.0",
+      "license": "MIT",
+      "url": "https://codeload.github.com/temporalio/temporal/tar.gz/refs/tags/v1.33.0",
+      "bytes": 8633436,
+      "sha256": "dda7c1032bbf25b92d4b351b124399106ed275004ea5638e6f163c90fb419d2a"
+    },
+    {
+      "role": "postgres",
+      "path": "embedded-postgres-binaries-darwin-arm64v8.jar",
+      "version": "16.16",
+      "license": "PostgreSQL; Apache-2.0 wrapper; bundled libraries pending review",
+      "url": "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-darwin-arm64v8/16.16.0/embedded-postgres-binaries-darwin-arm64v8-16.16.0.jar",
+      "bytes": 61951880,
+      "sha256": "f8c8cbd962a25a15e918fe094813a9ad48e6c99e0c9e93a1cf98b986cb840dd7"
+    },
+    {
+      "role": "vector",
+      "path": "pgserver-0.1.4-cp312-cp312-macosx_11_0_arm64.whl",
+      "version": "0.6.2",
+      "license": "PostgreSQL; pgserver 0.1.4 Apache-2.0 wrapper",
+      "url": "https://files.pythonhosted.org/packages/23/57/94b5f05a23d0fa683c01bfc2d785224057a9eaf0eb00cbfd6da19547012f/pgserver-0.1.4-cp312-cp312-macosx_11_0_arm64.whl",
+      "bytes": 9822137,
+      "sha256": "780fa89f26a960cca0215caf471e70848dd8597bd8ceaeba7faf42170278980c"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/alembic-1.20.1-py3-none-any.whl",
+      "version": "1.20.1",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/11/3c/8740f5b4e1bd57333e4f84265b9b6363da4f7cf70f5622dd1e2fde7a0bd5/alembic-1.20.1-py3-none-any.whl",
+      "bytes": 270355,
+      "sha256": "9970712cfb81ea26c8658d378aaa5b8f6ff9146e5bb111d70497c164016cf598"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/av-19.1.0-cp312-abi3-macosx_14_0_arm64.whl",
+      "version": "19.1.0",
+      "license": "BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/2e/34/b13c48f65a1003dfd95d7578861bd32205775f8ef63a4f152d103bcccc73/av-19.1.0-cp312-abi3-macosx_14_0_arm64.whl",
+      "bytes": 20143144,
+      "sha256": "13cc54108dbbc010a15d94692319dd4184ec21cba46616f0517bf589dbdf8143"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/charset_normalizer-3.5.3-cp312-cp312-macosx_10_13_universal2.whl",
+      "version": "3.5.3",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/c6/3b/df144a2ee54de30605fb046b80c5948dca47499383e5efecfbca3c46c2f7/charset_normalizer-3.5.3-cp312-cp312-macosx_10_13_universal2.whl",
+      "bytes": 388675,
+      "sha256": "92bf85ecec3ad6374ae50d870bd1deb34de12bc1158b5fd09036d4c435c6f58c"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/imagehash-5.0.3-py2.py3-none-any.whl",
+      "version": "5.0.3",
+      "license": "BSD-2-Clause",
+      "url": "https://files.pythonhosted.org/packages/9a/9d/2adf8289d774cabec50f19994bf5a5662c227c74c6f408176cfd20be94f6/imagehash-5.0.3-py2.py3-none-any.whl",
+      "bytes": 298690,
+      "sha256": "cd6ccb08e7fb16759444ec6071e468028be82e8c50f01d980ccc5f5f6acac568"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/imageio_ffmpeg-0.8.2-py3-none-macosx_12_0_arm64.whl",
+      "version": "0.8.2",
+      "license": "BSD-2-Clause",
+      "url": "https://files.pythonhosted.org/packages/dc/4d/6dd3d55215c69761ffcdd5042ac761cc8b70f2777f363e0e7850336523d0/imageio_ffmpeg-0.8.2-py3-none-macosx_12_0_arm64.whl",
+      "bytes": 22625837,
+      "sha256": "113f7c0b6ea4bbc67005ddb0d8b63ed27a35b01c13c79ea9c459442f627aa4f3"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/mako-1.4.3-py3-none-any.whl",
+      "version": "1.4.3",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/6d/a0/053d6af3e8f871e0073b4a36732d9e65be77a72e5434c31b94f6af78a6bb/mako-1.4.3-py3-none-any.whl",
+      "bytes": 80164,
+      "sha256": "723296007c870bfd6b3f0c3230dba7198096e5269297ebf5e4eff9e7ffa39d4f"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/markupsafe-3.0.4-cp312-cp312-macosx_11_0_arm64.whl",
+      "version": "3.0.4",
+      "license": "BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/a2/f0/d6613774d86fbf6d145751d43c59875e47a6f9f17daee0aef173bd36d90e/markupsafe-3.0.4-cp312-cp312-macosx_11_0_arm64.whl",
+      "bytes": 12050,
+      "sha256": "0930db9bdc62d22944e10b066448bb65dc9abe9112880c7cab8da54db4284d5f"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/nexus_rpc-1.6.0-py3-none-any.whl",
+      "version": "1.6.0",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/cf/d9/c0f4df94d0f0b0c69243aafaa79144d13e8f35953c4236ba213991864a73/nexus_rpc-1.6.0-py3-none-any.whl",
+      "bytes": 31563,
+      "sha256": "a8220f62bd7cccdb9ab60a01bc2c095d1a9cc6a0ec65075efbad557554e339f6"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/numpy-2.5.5-cp312-cp312-macosx_14_0_arm64.whl",
+      "version": "2.5.5",
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "url": "https://files.pythonhosted.org/packages/8a/92/6de34324a266b73c04ba977db5864b9016500076b26f09078a565f527d34/numpy-2.5.5-cp312-cp312-macosx_14_0_arm64.whl",
+      "bytes": 5513680,
+      "sha256": "a3856a97e48ed8371c680fb04120b99fbcc29f2076ebe6dc3deb34f77947c5ca"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/opencv_python_headless-5.0.0.93-cp37-abi3-macosx_13_0_arm64.whl",
+      "version": "5.0.0.93",
+      "license": "Apache 2.0",
+      "url": "https://files.pythonhosted.org/packages/53/7c/8c8097891c509d98cd128493835c95631c80be6a8f37ed9d25716c2e16f1/opencv_python_headless-5.0.0.93-cp37-abi3-macosx_13_0_arm64.whl",
+      "bytes": 48322581,
+      "sha256": "030ca5e0837a2963ab36ef896baa9767eb8d2b83353fb28af5a521e40dd8756f"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/opentelemetry_api-1.46.2-py3-none-any.whl",
+      "version": "1.46.2",
+      "license": "Apache-2.0",
+      "url": "https://files.pythonhosted.org/packages/df/7a/5fb1f2575720f2eede57a24fa0b30a44b12e38d3ca1ca1268a4df2b6475b/opentelemetry_api-1.46.2-py3-none-any.whl",
+      "bytes": 66146,
+      "sha256": "fabde235081afc2c5a5203d5df75e15297720295c423a6258ac729b60d6ac15e"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/opentelemetry_sdk-1.46.2-py3-none-any.whl",
+      "version": "1.46.2",
+      "license": "Apache-2.0",
+      "url": "https://files.pythonhosted.org/packages/d6/c7/68a49e841ce753490b6ce27f3d7ff4d7826cbf720bc41207d5e6c6f097c9/opentelemetry_sdk-1.46.2-py3-none-any.whl",
+      "bytes": 143543,
+      "sha256": "97eb8db96090b74ef5532ffff5fa3af44ab2ff1bdf5406dca74940b499860af6"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/opentelemetry_semantic_conventions-0.67b2-py3-none-any.whl",
+      "version": "0.67b2",
+      "license": "Apache-2.0",
+      "url": "https://files.pythonhosted.org/packages/2b/49/509e73f2c0836283e7b10257b5d1bc700e932b0ed6cf260db4586509bc1d/opentelemetry_semantic_conventions-0.67b2-py3-none-any.whl",
+      "bytes": 223063,
+      "sha256": "aae493a3c8c5947a905bc4ed4983b2a38d149f312e5cf43098bb697abcb3d8c5"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/pillow-13.0.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "version": "13.0.0",
+      "license": "MIT-CMU",
+      "url": "https://files.pythonhosted.org/packages/39/4b/f2ed53d83aa44ac19599ac0a54897f867fafb95f406980d1e24083f8cbe3/pillow-13.0.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "bytes": 4852329,
+      "sha256": "fc481f742ccda20e9ed760b8f978dff50f2a4e9bc253ac167fb0a05b0783ef52"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/pillow_heif-1.9.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "version": "1.9.0",
+      "license": "BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/25/21/2fc3804b4833d5b60ff2df6e73727c5a3b8e46110a1b9dc9e659f90cd1d7/pillow_heif-1.9.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "bytes": 4329195,
+      "sha256": "200145e0b4c88e4a56ed941302d90d24575bdcbd591cd9c71d5ee0ee5c5adbd9"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/protobuf-7.37.1-cp310-abi3-macosx_10_9_universal2.whl",
+      "version": "7.37.1",
+      "license": "BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/ec/5e/92e4f253cdc5a3c5ff1ddddef8342294480e75d7fd36cf3b0329ee21fa67/protobuf-7.37.1-cp310-abi3-macosx_10_9_universal2.whl",
+      "bytes": 486514,
+      "sha256": "e68478a816f168492354ee05fea56fd114ecf3d19014a9e8bd2afb15ecb82713"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/psycopg-3.3.11-py3-none-any.whl",
+      "version": "3.3.11",
+      "license": "LGPL-3.0-only",
+      "url": "https://files.pythonhosted.org/packages/fb/b2/6d06a808607fd17bd53f2ea5af1f743b59ec798b3619d4fec29e6804f826/psycopg-3.3.11-py3-none-any.whl",
+      "bytes": 229589,
+      "sha256": "df7bcaeacddfe33dd05bf8d83b1ea575af3a1f79346f6a675f5f78d32eccc94e"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/psycopg_binary-3.3.11-cp312-cp312-macosx_11_0_arm64.whl",
+      "version": "3.3.11",
+      "license": "LGPL-3.0-only",
+      "url": "https://files.pythonhosted.org/packages/bc/cf/b4e83a8e202893713b2162b3c380dfa9a9a94aeb093704f2a62aa0875f48/psycopg_binary-3.3.11-cp312-cp312-macosx_11_0_arm64.whl",
+      "bytes": 4124471,
+      "sha256": "b0e91166c8d5a4eae2a217b6c3187cf65bc10142373d16f7c281def12b352d2d"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/pywavelets-1.10.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "version": "1.10.0",
+      "license": "MIT AND BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/b6/b3/5af6d72915bc5fb4bf162a6db1b8b78670727c10e7eb9e6b07dca76aa587/pywavelets-1.10.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "bytes": 4286953,
+      "sha256": "ba9e246d5f6e03ce051f07d448d1ba89691ea4815cf8df4f4a5831832a43c0b0"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/pyyaml-6.0.5-cp312-cp312-macosx_11_0_arm64.whl",
+      "version": "6.0.5",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/b1/7a/7f92e1d4288a0b20e2657a2438b3d1df8a07bc3c65dc16eed469a0e7bf7e/pyyaml-6.0.5-cp312-cp312-macosx_11_0_arm64.whl",
+      "bytes": 180072,
+      "sha256": "33484b3c959ab405a3b120f664b0d8eb6aeae302b4e3fe3eab0e558d9eac7b5c"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/reportlab-5.2.0-py3-none-any.whl",
+      "version": "5.2.0",
+      "license": "BSD license (see license.txt for details), Copyright (c) 2000-2025, ReportLab Inc.",
+      "url": "https://files.pythonhosted.org/packages/41/aa/4816e6962bf88ec5c73185a5bd2b5185cfe76c1768c26ab2977e46950064/reportlab-5.2.0-py3-none-any.whl",
+      "bytes": 2018195,
+      "sha256": "f4a845887546f3df3fe67b5efc48742daa3bf5540a756921e1e3253f0cd70629"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/scipy-1.18.1-cp312-cp312-macosx_14_0_arm64.whl",
+      "version": "1.18.1",
+      "license": "review wheel notices",
+      "url": "https://files.pythonhosted.org/packages/a5/f6/a5b82f8abbe14d134691b8b903696f701d25a081353a29dc655c364d9e62/scipy-1.18.1-cp312-cp312-macosx_14_0_arm64.whl",
+      "bytes": 20475078,
+      "sha256": "7bbf207c4453ce1ad2e00b17313852b33310b83090c2311bdaf97f93c0380d12"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/sqlalchemy-2.1.10-cp312-cp312-macosx_11_0_arm64.whl",
+      "version": "2.1.10",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/63/8a/d364e896ba0ae63f43cd560da9277027fa588e732b98ba7751c4c63b5df2/sqlalchemy-2.1.10-cp312-cp312-macosx_11_0_arm64.whl",
+      "bytes": 2490054,
+      "sha256": "6db111e4c7493793a60293b8cb13040837f04a64d474b72d1f29d17712f4e5b9"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/temporalio-1.38.0-cp311-abi3-macosx_11_0_arm64.whl",
+      "version": "1.38.0",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/22/02/19abd76853694d8d1f67d7e18a104822fcd9970ba45985ae3f2dff24ebdb/temporalio-1.38.0-cp311-abi3-macosx_11_0_arm64.whl",
+      "bytes": 12300948,
+      "sha256": "616dcfcf7da8d3a188a9e86ba6cffe6f7570e75711d8f351c34bb8674ea5d579"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/types_protobuf-7.37.0.20261227-py3-none-any.whl",
+      "version": "7.37.0.20261227",
+      "license": "Apache-2.0",
+      "url": "https://files.pythonhosted.org/packages/ff/9e/2ef8f0dbb720feb8878b72694b097822bc49213348ee2956e637c891e3d7/types_protobuf-7.37.0.20261227-py3-none-any.whl",
+      "bytes": 90448,
+      "sha256": "1ee0f0ff11c320ee7427c581fd06fed15f88068518e6ec247f74524e47f36fb6"
+    },
+    {
+      "role": "wheel",
+      "path": "macos-arm64/typing_extensions-4.16.0-py3-none-any.whl",
+      "version": "4.16.0",
+      "license": "PSF-2.0",
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+      "bytes": 45571,
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    }
+  ]
+}

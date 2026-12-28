@@ -1,8 +1,10 @@
 # R1 implementation plan
 
+[Checkpoint A results](R1_CHECKPOINT_A.md) · Local review hold before C03. Linux execution remains unverified.
+
 [Consolidated design](R1_LOCAL_FOUNDATIONS.md) · [22 acceptance cases](R1_LOCAL_FOUNDATIONS.md#acceptance-matrix) · [Qualification procedure](R1_QUALIFICATION.md)
 
-**Approved plan.** The maintainer accepted all 40 requirements and the 19-commit sequence. Implement C01 and C02, then pause for Checkpoint A review before C03. They start after design review and a separate documentation check-in. R0 at `55af2a5` remains the compatibility reference. Preserve the existing CLI, skill, YAML support and media pipeline. No frontend, mandatory cloud, production workflow migration or disaster recovery work is included.
+**Approved plan.** The maintainer accepted all 40 requirements and the 19-commit sequence. Implement C01 and C02, then pause for Checkpoint A review before C03. R0 at `55af2a5` remains the compatibility reference. Preserve the existing CLI, skill, YAML support and media pipeline. No frontend, mandatory cloud, production workflow migration or disaster recovery work is included.
 
 ## Dependency graph
 

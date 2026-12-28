@@ -1,0 +1,16 @@
+{
+  "macos-arm64": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "proposed_floor": "macOS 14",
+    "python": "3.12.16",
+    "lock": "locks/macos-arm64.json"
+  },
+  "linux-x86_64": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "proposed_floor": "glibc 2.35",
+    "python": "3.12.16",
+    "lock": "locks/linux-x86_64.json"
+  }
+}

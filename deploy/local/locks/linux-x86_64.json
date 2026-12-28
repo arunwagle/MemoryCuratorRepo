@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "target": "linux-x86_64",
+  "artifacts": [
+    {
+      "role": "python",
+      "path": "cpython-3.12.16+20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "version": "3.12.16+20261215",
+      "license": "PSF-2.0 and bundled notices",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "bytes": 31010528,
+      "sha256": "482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad"
+    },
+    {
+      "role": "temporal",
+      "path": "temporal_1.33.0_linux_amd64.tar.gz",
+      "version": "1.33.0",
+      "license": "MIT and bundled dependencies",
+      "url": "https://github.com/temporalio/temporal/releases/download/v1.33.0/temporal_1.33.0_linux_amd64.tar.gz",
+      "bytes": 89010764,
+      "sha256": "71914205fa84166d34900eba3d7a4f0769051aef30578acfefb5e9a4676e89ff"
+    },
+    {
+      "role": "schemas",
+      "path": "schemas.tar.gz",
+      "version": "1.33.0",
+      "license": "MIT",
+      "url": "https://codeload.github.com/temporalio/temporal/tar.gz/refs/tags/v1.33.0",
+      "bytes": 8633436,
+      "sha256": "dda7c1032bbf25b92d4b351b124399106ed275004ea5638e6f163c90fb419d2a"
+    },
+    {
+      "role": "postgres",
+      "path": "embedded-postgres-binaries-linux-amd64.jar",
+      "version": "16.16",
+      "license": "PostgreSQL; Apache-2.0 wrapper; bundled libraries pending review",
+      "url": "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-amd64/16.16.0/embedded-postgres-binaries-linux-amd64-16.16.0.jar",
+      "bytes": 14723129,
+      "sha256": "585c1697098e5fbc8716b26901cdb3a829e6f3be5b5efa13dfe87b7e5cc55f5b"
+    },
+    {
+      "role": "vector",
+      "path": "pgserver-0.1.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "0.6.2",
+      "license": "PostgreSQL; pgserver 0.1.4 Apache-2.0 wrapper",
+      "url": "https://files.pythonhosted.org/packages/cf/f1/c9d717f66d2e4a27801577e1ae233c25aa88db875c586ac3ebe7d73b6b75/pgserver-0.1.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "bytes": 11266316,
+      "sha256": "1a5d07c61d51f2abfef4ef61e2ef5cd014b994f7e09de8d3c140d2cf370e84a8"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/alembic-1.20.1-py3-none-any.whl",
+      "version": "1.20.1",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/11/3c/8740f5b4e1bd57333e4f84265b9b6363da4f7cf70f5622dd1e2fde7a0bd5/alembic-1.20.1-py3-none-any.whl",
+      "bytes": 270355,
+      "sha256": "9970712cfb81ea26c8658d378aaa5b8f6ff9146e5bb111d70497c164016cf598"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/av-19.1.0-cp312-abi3-manylinux_2_28_x86_64.whl",
+      "version": "19.1.0",
+      "license": "BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/ce/11/93c598ed5b6add25853444c65f0a7a74186d4f919d272ec20f27f28a9af4/av-19.1.0-cp312-abi3-manylinux_2_28_x86_64.whl",
+      "bytes": 29627860,
+      "sha256": "11b038fd6a842030fb7d2bc9bb43c1fe3fe57009f98fe7c9ac9a5c26e1c4c190"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "version": "3.5.3",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/67/92/6db11254f4009dd980e17473a0ee4a4b54945df4d8346af4bef8999ab85a/charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "bytes": 257134,
+      "sha256": "e5e4785d8a0adeadfbdf75f4efc357911842674651cbafd7e97f69b11ec3cbc6"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/imagehash-5.0.3-py2.py3-none-any.whl",
+      "version": "5.0.3",
+      "license": "BSD-2-Clause",
+      "url": "https://files.pythonhosted.org/packages/9a/9d/2adf8289d774cabec50f19994bf5a5662c227c74c6f408176cfd20be94f6/imagehash-5.0.3-py2.py3-none-any.whl",
+      "bytes": 298690,
+      "sha256": "cd6ccb08e7fb16759444ec6071e468028be82e8c50f01d980ccc5f5f6acac568"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/imageio_ffmpeg-0.8.2-py3-none-manylinux_2_28_x86_64.whl",
+      "version": "0.8.2",
+      "license": "BSD-2-Clause",
+      "url": "https://files.pythonhosted.org/packages/5d/14/3b70aad546d18016d41ab45f41046ea0ab857a9b353fdf12f3f07a7a6f15/imageio_ffmpeg-0.8.2-py3-none-manylinux_2_28_x86_64.whl",
+      "bytes": 67998765,
+      "sha256": "4749aa8d7c46c0c194373e97d0dba0b8cee66cd1c4fcea84a91ac37d46f79dc1"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/mako-1.4.3-py3-none-any.whl",
+      "version": "1.4.3",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/6d/a0/053d6af3e8f871e0073b4a36732d9e65be77a72e5434c31b94f6af78a6bb/mako-1.4.3-py3-none-any.whl",
+      "bytes": 80164,
+      "sha256": "723296007c870bfd6b3f0c3230dba7198096e5269297ebf5e4eff9e7ffa39d4f"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "3.0.4",
+      "license": "BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/4f/a7/aeedb5140afa41fc74c225e9184ab96723a6e873b6ee1c9fede7283456d8/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 22985,
+      "sha256": "8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/nexus_rpc-1.6.0-py3-none-any.whl",
+      "version": "1.6.0",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/cf/d9/c0f4df94d0f0b0c69243aafaa79144d13e8f35953c4236ba213991864a73/nexus_rpc-1.6.0-py3-none-any.whl",
+      "bytes": 31563,
+      "sha256": "a8220f62bd7cccdb9ab60a01bc2c095d1a9cc6a0ec65075efbad557554e339f6"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "2.5.5",
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "url": "https://files.pythonhosted.org/packages/99/61/522b973ba38987b22a4a71beaed2ea6ac9fd4f687baaa2bc9a45100625e0/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 15720599,
+      "sha256": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/opencv_python_headless-5.1.0.95-cp37-abi3-manylinux_2_28_x86_64.whl",
+      "version": "5.1.0.95",
+      "license": "Apache 2.0",
+      "url": "https://files.pythonhosted.org/packages/c2/be/cdf44e32b580af6c0e8f237665c538e6a5a37872f865e92e08fb854d5fd9/opencv_python_headless-5.1.0.95-cp37-abi3-manylinux_2_28_x86_64.whl",
+      "bytes": 63704594,
+      "sha256": "7d387d4a64abe0c737440d38b5a90822f9bbcc10c8ce06a35904d6ecf7a2fb30"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/opentelemetry_api-1.46.2-py3-none-any.whl",
+      "version": "1.46.2",
+      "license": "Apache-2.0",
+      "url": "https://files.pythonhosted.org/packages/df/7a/5fb1f2575720f2eede57a24fa0b30a44b12e38d3ca1ca1268a4df2b6475b/opentelemetry_api-1.46.2-py3-none-any.whl",
+      "bytes": 66146,
+      "sha256": "fabde235081afc2c5a5203d5df75e15297720295c423a6258ac729b60d6ac15e"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/opentelemetry_sdk-1.46.2-py3-none-any.whl",
+      "version": "1.46.2",
+      "license": "Apache-2.0",
+      "url": "https://files.pythonhosted.org/packages/d6/c7/68a49e841ce753490b6ce27f3d7ff4d7826cbf720bc41207d5e6c6f097c9/opentelemetry_sdk-1.46.2-py3-none-any.whl",
+      "bytes": 143543,
+      "sha256": "97eb8db96090b74ef5532ffff5fa3af44ab2ff1bdf5406dca74940b499860af6"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/opentelemetry_semantic_conventions-0.67b2-py3-none-any.whl",
+      "version": "0.67b2",
+      "license": "Apache-2.0",
+      "url": "https://files.pythonhosted.org/packages/2b/49/509e73f2c0836283e7b10257b5d1bc700e932b0ed6cf260db4586509bc1d/opentelemetry_semantic_conventions-0.67b2-py3-none-any.whl",
+      "bytes": 223063,
+      "sha256": "aae493a3c8c5947a905bc4ed4983b2a38d149f312e5cf43098bb697abcb3d8c5"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "13.0.0",
+      "license": "MIT-CMU",
+      "url": "https://files.pythonhosted.org/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 7144542,
+      "sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/pillow_heif-1.9.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "1.9.0",
+      "license": "BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/f7/65/e97b795e5c4de189ac5765b6ebbf79c3c8a4a9489ebe7bc404ca07e03b46/pillow_heif-1.9.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 5745006,
+      "sha256": "248e6b492e9e31489739d0d63a4ff4fa4361c1346ff9db4034db12e8f6085052"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl",
+      "version": "7.37.1",
+      "license": "BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/75/4d/b7a3fe939b2401acba4492e7b19881c001cc3de7a2e500147cb7832b880c/protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl",
+      "bytes": 360691,
+      "sha256": "bd78ca54d30a0569dafd4230d20891906145c06a98343e83bf71b186fca81417"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/psycopg-3.3.11-py3-none-any.whl",
+      "version": "3.3.11",
+      "license": "LGPL-3.0-only",
+      "url": "https://files.pythonhosted.org/packages/fb/b2/6d06a808607fd17bd53f2ea5af1f743b59ec798b3619d4fec29e6804f826/psycopg-3.3.11-py3-none-any.whl",
+      "bytes": 229589,
+      "sha256": "df7bcaeacddfe33dd05bf8d83b1ea575af3a1f79346f6a675f5f78d32eccc94e"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/psycopg_binary-3.3.11-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "version": "3.3.11",
+      "license": "LGPL-3.0-only",
+      "url": "https://files.pythonhosted.org/packages/a8/fb/9fe5e560343e114e97251cef49a8a63e99bac98d46960ef0c60bec991208/psycopg_binary-3.3.11-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "bytes": 3925286,
+      "sha256": "c90031a8381eab3f9229cf1a2e1926a009c646b8af234789542e994e8473b6e4"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/pywavelets-1.10.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "1.10.0",
+      "license": "MIT AND BSD-3-Clause",
+      "url": "https://files.pythonhosted.org/packages/c3/93/e0c4cc749feda5984af84e510179dc9c37c89a5af62d2ce20c7d2414b85e/pywavelets-1.10.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 4466610,
+      "sha256": "262d11406c57a5ffba1fa531d8ecbb270c85208612e9d1f4fc98897ccf536722"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "6.0.5",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/04/ab/fceba584a2f90d2a598200c932c94f1c2ce6f01290a0b0a4971097e46004/pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 848765,
+      "sha256": "16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/reportlab-5.2.0-py3-none-any.whl",
+      "version": "5.2.0",
+      "license": "BSD license (see license.txt for details), Copyright (c) 2000-2025, ReportLab Inc.",
+      "url": "https://files.pythonhosted.org/packages/41/aa/4816e6962bf88ec5c73185a5bd2b5185cfe76c1768c26ab2977e46950064/reportlab-5.2.0-py3-none-any.whl",
+      "bytes": 2018195,
+      "sha256": "f4a845887546f3df3fe67b5efc48742daa3bf5540a756921e1e3253f0cd70629"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "1.18.1",
+      "license": "review wheel notices",
+      "url": "https://files.pythonhosted.org/packages/df/64/ff35eb9e54894cf471ff4716abd3c81eb0a0626869217ce3e6ba4ccf17d7/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 35344199,
+      "sha256": "f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "version": "2.1.10",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/50/1a/5f305bd94576eefcfaafbe584cb408291170338c6fa480e9e45590e21b26/sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "bytes": 4753797,
+      "sha256": "e2a8b2602a100a9c57ce82e9f346360f26348f4da1ec288f7c72b1b08c4e3ca0"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/temporalio-1.38.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "1.38.0",
+      "license": "MIT",
+      "url": "https://files.pythonhosted.org/packages/8a/10/0a1f9c27ec1858d01407c0b0f56a3b836f01db6ccb3fa910e6a7b47dc39c/temporalio-1.38.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "bytes": 13149013,
+      "sha256": "699b5037cb0d75c87af0069f5a7ec562dd75ddde2554d8826145bdcef3d625e8"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/types_protobuf-7.37.0.20261227-py3-none-any.whl",
+      "version": "7.37.0.20261227",
+      "license": "Apache-2.0",
+      "url": "https://files.pythonhosted.org/packages/ff/9e/2ef8f0dbb720feb8878b72694b097822bc49213348ee2956e637c891e3d7/types_protobuf-7.37.0.20261227-py3-none-any.whl",
+      "bytes": 90448,
+      "sha256": "1ee0f0ff11c320ee7427c581fd06fed15f88068518e6ec247f74524e47f36fb6"
+    },
+    {
+      "role": "wheel",
+      "path": "linux-x86_64/typing_extensions-4.16.0-py3-none-any.whl",
+      "version": "4.16.0",
+      "license": "PSF-2.0",
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+      "bytes": 45571,
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    }
+  ]
+}
