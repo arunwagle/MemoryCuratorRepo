@@ -1,5 +1,7 @@
 # R1 · Local foundations
 
+[End-to-end development review](IMPLEMENTATION_REVIEW.md) · [Editable managed service diagram](r1_services_lab.drawio)
+
 [Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results).
 
 **Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. [C05](C05_INSTALLATION.md) stages a private candidate without activating it. [C06](C06_MODELS_AND_COSTS.md) provisions synthetic models and previews simulated costs. [C07](C07_POSTGRES.md) provisions isolated PostgreSQL stores on Apple Silicon. R1 qualification is pending. Proposed commands and paths below describe the target.

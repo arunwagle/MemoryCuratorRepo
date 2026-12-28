@@ -1,10 +1,12 @@
 # R1 qualification procedure
 
+[End-to-end development review](IMPLEMENTATION_REVIEW.md) · [Editable managed service diagram](r1_services_lab.drawio)
+
 [Accepted controls](R1_LOCAL_FOUNDATIONS.md#r17--qualification-and-governance) · [Case definitions](R1_LOCAL_FOUNDATIONS.md#acceptance-matrix) · [Implementation plan](R1_IMPLEMENTATION_PLAN.md)
 
-**C01 implemented locally.** No R1 candidate has been qualified. The [registry](../../tests/qualification/cases.json) defines the two required targets and expected tests. Run `python -m unittest discover -s tests/qualification` for the isolated runner checks and `python scripts/check_r1.py --registry-only` for metadata validation. Without that option the [inventory](../../scripts/check_r1.py) returns a nonzero status and reports each case as unverified. Finding a method never proves it passed.
+**Development checks implemented locally.** No R1 candidate has been qualified. The [registry](../../tests/qualification/cases.json) defines the two required targets and expected tests. Run `python -m unittest discover -s tests/qualification` for the isolated runner checks and `python scripts/check_r1.py --registry-only` for metadata validation. Without that option the [inventory](../../scripts/check_r1.py) returns a nonzero status and reports each case as unverified. Finding a method never proves it passed.
 
-**Remaining design.** This is the specification for C01 and C17–C19. Existing [R0 evidence](R0_BASELINE.md) remains separate. A phase pass requires all 22 cases and the controls below, including the required target and subcase combinations.
+**Qualification requirements.** This is the specification for C01 and C17–C19. Existing [R0 evidence](R0_BASELINE.md) remains separate. A phase pass requires all 22 cases and the controls below, including the required target and subcase combinations.
 
 ![Evidence from R0, real services and clean hosts converges before maintainer review](../V2_r1_qualification.png)
 
@@ -57,7 +59,7 @@ Pin the workload, deadlines and budget policy with the candidate. A scheduled ru
 
 ## Evidence contract
 
-Proposed `scripts/check_r1.py` modes are `focused`, `collect` and `verify`. Only `verify` can pass the engineering gate. `scripts/qualify_local.py` runs the same registered cases on authorized disposable hosts. Both tools are proposed development utilities. The supported application interfaces remain the CLI and skill.
+Run `python scripts/check_r1.py --verify REPORT_DIRECTORY` to verify a signed lab report and its referenced evidence. The [controller](../../scripts/qualify_local.py) accepts only a pinned driver. Its allowlist is empty until independent lab provisioning. The verifier holds when the public key or any mandatory observation is unavailable. The CI candidate job uses the manually supplied evidence run ID. Skipped jobs never qualify a release.
 
 | Record            | Required fields                                                                                                                                       |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -79,4 +81,4 @@ Compare the required set of case, subcase and target keys with validated observa
 
 **Negative controls.** Remove a target result, duplicate a row, replace a digest, skip a required job, supply stale evidence, corrupt totals and submit a false pass after a failed attempt. Each must prevent acceptance. Disconnect telemetry and verify the gate still enforces privacy and safety. Agents may reproduce and explain failures and make authorized fixes. They cannot edit the expected set to clear a failure or authorize their own baseline changes.
 
-**Handoff.** Store sanitized evidence outside the source tree, linked to the exact revision. The [release checklist](../OPEN_SOURCE_CHECKLIST.md) will be extended at C19. Record engineering status, R1 acceptance and any later software release separately. No gate authorizes external publication.
+**Handoff.** Store sanitized evidence outside the source tree, linked to the exact revision. The [release checklist](../OPEN_SOURCE_CHECKLIST.md) includes the candidate gate. Record engineering status, R1 acceptance and any later software release separately. No gate authorizes external publication.
