@@ -1,0 +1,11 @@
+[req]
+distinguished_name = identity
+prompt = no
+x509_extensions = rpc
+[identity]
+CN = localhost
+[rpc]
+subjectAltName = DNS:localhost,IP:127.0.0.1
+basicConstraints = critical,CA:FALSE
+extendedKeyUsage = serverAuth,clientAuth
+keyUsage = critical,digitalSignature,keyEncipherment

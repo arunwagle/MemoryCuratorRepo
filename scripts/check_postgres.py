@@ -1,4 +1,4 @@
-"""Reproduce the C07 and C08 macOS lab from a reviewed C02 probe archive, offline."""
+"""Exercise local services and synthetic V2 media production from a reviewed C02 probe archive, offline."""
 
 import argparse
 import platform
@@ -18,7 +18,7 @@ def main():
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         parser.error("Storage qualification requires an Apple Silicon development host")
     raw, items = load_lock("macos-arm64")
-    with tempfile.TemporaryDirectory(prefix="mc-c07-") as work:
+    with tempfile.TemporaryDirectory(prefix="mc-studio-") as work:
         root = Path(work).resolve()
         # Pin the verified input between verification and extraction.
         copy = root / "probe.zip"
@@ -46,6 +46,7 @@ def main():
             check=True,
             timeout=120,
         )
+        shutil.copy(LOCAL / "temporal/identity.cnf", root / "identity.cnf")
         # Never access login Keychain or inherit libpq environment overrides.
         subprocess.run(
             [
