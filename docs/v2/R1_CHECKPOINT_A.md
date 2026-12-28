@@ -2,7 +2,7 @@
 
 [Implementation sequence](R1_IMPLEMENTATION_PLAN.md) · [Qualification rules](R1_QUALIFICATION.md) · [Design pushed to main](https://github.com/arunwagle/MemoryCuratorRepo/commit/bd5ce2079a03417b8aba7dc3b6dd3834006488d8)
 
-**HOLD before C03.** C01 and C02 are local review work. The Apple Silicon probe passed. Linux execution is unverified by maintainer direction. Distribution clearance and minimum host versions remain open. No installer, production worker or user database was provisioned.
+**Accepted for macOS arm64 feasibility only.** The maintainer accepted C01 and C02 through `39f249f` on the local branch. The Apple Silicon probe passed. Linux execution is unverified by maintainer direction. Distribution clearance and minimum host versions remain open. No installer, production worker or user database was provisioned.
 
 ## Local evidence
 
@@ -61,4 +61,4 @@ Append `--probe` only for an authorized disposable native run, selecting a fresh
 
 ## Review disposition
 
-Keep both targets in the registry. Record a separate decision on Linux execution, package clearance and toolchain selection before C03. Test signing does not grant release authority. No automatic fallback to a container, cloud host or alternate product scope.
+Keep both targets in the registry. Linux execution remains required for full R1 qualification. The [C03 technology and distribution choices](C03_BOOTSTRAP_REVIEW.md) are accepted. Test signing does not grant release authority. No automatic fallback to a container, cloud host or alternate product scope.

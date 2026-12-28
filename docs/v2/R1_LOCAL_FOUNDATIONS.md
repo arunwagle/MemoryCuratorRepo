@@ -1,8 +1,8 @@
 # R1 · Local foundations
 
-[Checkpoint A results](R1_CHECKPOINT_A.md) · Local review hold before C03. Linux execution remains unverified.
+[Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results).
 
-**Design and implementation plan accepted.** R1 has 40 accepted requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. R1 qualification is pending. Proposed commands and paths below describe the target.
+**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. R1 qualification is pending. Proposed commands and paths below describe the target.
 
 [Review the 19 commits](R1_IMPLEMENTATION_PLAN.md) · [Qualification procedure](R1_QUALIFICATION.md) · [Dependency graph](#dependency-order-and-change-sets) · [Case matrix](#acceptance-matrix) · [V2 architecture](../V2_DESIGN.md)
 
@@ -20,7 +20,7 @@ A trusted launcher provisions a private local stack on demand. A short synthetic
 
 ## Accepted installation requirements
 
-![Native launcher chooses a verified installation, local bundle or approved download](../V2_r1_bootstrap.png)
+![Go probe reports host compatibility without installing anything](../V2_r1_bootstrap.png)
 
 [Editable draw.io source](r1_bootstrap.drawio) · [Full-size PNG](../V2_r1_bootstrap.png)
 
@@ -36,6 +36,29 @@ A trusted launcher provisions a private local stack on demand. A short synthetic
 **What the user supplies.** After obtaining the trusted launcher through the distribution channel, the user supplies a folder to the skill or CLI. The launcher owns installation before Python is available. The agent never constructs shell installation commands. Defaults cover ports, database names, credentials, resource limits and service startup. An exceptional permission request names the action, purpose and scope. Unattended execution returns a safe hold. No mandatory UI, cloud account, Docker, YAML or system package manager.
 
 **Rollout boundary.** R1 proves the launcher through a synthetic lifecycle request. Existing R0 media commands remain service-free during qualification. When production adopts the V2 path, the same `ensure_ready` operation will run automatically before processing a folder. Help and diagnostics remain read-only. The launcher's built-in status can report an absent runtime without installing Python.
+
+## Accepted bootstrap decisions
+
+The [technology comparison and signing design](C03_BOOTSTRAP_REVIEW.md) records the rationale. Acceptance authorizes the C03 probe. Later work retains its own checks and permissions.
+
+| ID        | Decision                                                                                                     | Boundary                            |
+| --------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| R1-C03-01 | Use Go for the standalone native launcher.                                                                   | C03                                 |
+| R1-C03-02 | Retain Python for application logic and reasoning.                                                           | C14 handoff                         |
+| R1-C03-03 | Keep bootstrap separate from service, editorial and production logic.                                        | C03–C14                             |
+| R1-C03-04 | Version the launcher, managed runtime and optional models separately.                                        | C04–C06                             |
+| R1-C03-05 | Select a curated, pinned runtime using target metadata.                                                      | C03 selection, C04 verification     |
+| R1-C03-06 | Use authorized GitHub Releases and offline kits with identical runtime artifacts.                            | C04, subject to distribution rights |
+| R1-C03-07 | Require Developer ID signing and notarization for public Mac distribution. Test offline ticket availability. | C17–C19 and R6                      |
+| R1-C03-08 | Evaluate TUF before adopting an update verification implementation.                                          | C04 feasibility decision            |
+| R1-C03-09 | Separate test, production release and root signing authority.                                                | C04 and release gates               |
+| R1-C03-10 | Stage immutable versions and permit rollback only when compatible with live state.                           | C05, C12, C15                       |
+| R1-C03-11 | Require read-only host assessment with no system Python, network or service dependency.                      | C03, L10                            |
+| R1-C03-12 | Target Apple Silicon first. Keep Linux execution unverified until separately qualified.                      | C03, C17                            |
+
+![Distribution units, signing authorities and offline and connected delivery](../V2_r1_distribution.png)
+
+[Editable draw.io source](r1_distribution.drawio) · [Full-size PNG](../V2_r1_distribution.png)
 
 ## Accepted storage and orchestration decisions
 
@@ -54,11 +77,11 @@ A trusted launcher provisions a private local stack on demand. A short synthetic
 
 ## Implementation choices and constraints
 
-| Approach                                                                                                            | Why choose it                                                                                                        | Cost and constraint                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start with native, per-user bundles for Apple Silicon macOS and x86-64 Linux.                                       | No mandatory container runtime, administrator account, cloud or web interface. Native workers can use local devices. | Separate builds, signatures and redistribution review for each platform. Prove both targets in R1.1 before committing to packaging. Keep the R0 compatibility matrix. |
-| Accepted · Use one managed PostgreSQL cluster with three databases and one persistent self-hosted Temporal Service. | One lifecycle and shared local administration. Separate application and service credentials.                         | One host is a shared failure domain. Keep SQL connections and storage bounded. No high availability claim.                                                            |
-| Expose additive lifecycle operations in the existing CLI and skill. Exercise a synthetic worker first.              | Users keep the folder-only workflow. R1 can prove durable execution without moving a single production.              | Existing media commands remain on R0 during R1. Reuse the same startup function on demand when a production path adopts V2.                                           |
+| Approach                                                                                                            | Why choose it                                                                                                        | Cost and constraint                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start with native, per-user bundles for Apple Silicon macOS and x86-64 Linux.                                       | No mandatory container runtime, administrator account, cloud or web interface. Native workers can use local devices. | Separate builds, signatures and redistribution review for each platform. Full R1 qualification still requires both targets. Keep the R0 compatibility matrix. |
+| Accepted · Use one managed PostgreSQL cluster with three databases and one persistent self-hosted Temporal Service. | One lifecycle and shared local administration. Separate application and service credentials.                         | One host is a shared failure domain. Keep SQL connections and storage bounded. No high availability claim.                                                    |
+| Expose additive lifecycle operations in the existing CLI and skill. Exercise a synthetic worker first.              | Users keep the folder-only workflow. R1 can prove durable execution without moving a single production.              | Existing media commands remain on R0 during R1. Reuse the same startup function on demand when a production path adopts V2.                                   |
 
 **Open implementation choices.** Host coverage and the staging boundary still require qualification. If native packaging fails on either target, bring evidence and a separately costed service-container option back for review. Never install an alternate runtime silently.
 

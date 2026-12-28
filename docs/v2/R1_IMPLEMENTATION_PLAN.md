@@ -1,10 +1,10 @@
 # R1 implementation plan
 
-[Checkpoint A results](R1_CHECKPOINT_A.md) · Local review hold before C03. Linux execution remains unverified.
+[Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results).
 
 [Consolidated design](R1_LOCAL_FOUNDATIONS.md) · [22 acceptance cases](R1_LOCAL_FOUNDATIONS.md#acceptance-matrix) · [Qualification procedure](R1_QUALIFICATION.md)
 
-**Approved plan.** The maintainer accepted all 40 requirements and the 19-commit sequence. Implement C01 and C02, then pause for Checkpoint A review before C03. R0 at `55af2a5` remains the compatibility reference. Preserve the existing CLI, skill, YAML support and media pipeline. No frontend, mandatory cloud, production workflow migration or disaster recovery work is included.
+**Approved plan.** The maintainer accepted all 40 requirements and the 19-commit sequence. C01 and C02 are local commits. Checkpoint A is accepted for macOS only. R0 at `55af2a5` remains the compatibility reference. Preserve the existing CLI, skill, YAML support and media pipeline. No frontend, mandatory cloud, production workflow migration or disaster recovery work is included.
 
 ## Dependency graph
 
@@ -27,10 +27,10 @@ Read the arrows as immediate prerequisites. C06 → C11 establishes model and re
 | ------------------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | C01 · Register cases and isolate discovery | —     | R1-Q01, Q02, Q11, Q14. Add `tests/qualification/cases.json`, `scripts/check_r1.py` and runner tests. Register all 22 cases, target applicability, owners, fixtures, outcomes and expected test IDs. Separate service suites from [R0 discovery](../../scripts/check_r0.py).                           | Compare exact R0 test IDs before and after. Preserve skip rejection. A missing service suite is unverified. Duplicate IDs fail. Run the base install without optional imports.                                                                                 |
 | C02 · Prove both native builds             | C01   | R1-Z01, Z02, Q03. Add `deploy/local/targets.json`, per-target locks, `scripts/build_local_bundle.py`, optional dependencies in [pyproject.toml](../../pyproject.toml) and a disposable build probe. Inventory licenses, OS floors, interpreter, native libraries, binaries, schemas and wheel hashes. | Build and verify test-signed packages for macOS arm64 and Linux x86-64. Start real PostgreSQL with pgvector and Temporal with both SQL stores in a disposable harness. Record size, versions and blockers. This is feasibility evidence ahead of the launcher. |
-| C03 · Resolve the host before Python       | C02   | R1-Z01, Z02. Add a native entry point in `bootstrap/` and a versioned host report. Detect architecture, OS, capacity, permissions, existing state and compatible manifest. Return status before runtime imports.                                                                                      | L10. Test an ordinary user with no system interpreter or container runtime on the launch path. Unsupported targets fail before writes. Record the chosen toolchain and build instructions.                                                                     |
+| C03 · Resolve the host before Python       | C02   | R1-Z01, Z02. Add a read-only Go entry point in `bootstrap/` and a versioned host report. Detect architecture, OS, capacity, permissions, existing state and compatible manifest. Return status before runtime imports.                                                                                | L10. Test an ordinary user with no system interpreter or container runtime on the launch path. Unsupported targets fail before writes. Record the chosen toolchain and build instructions.                                                                     |
 | C04 · Verify package acquisition           | C03   | R1-Z03. Add `bootstrap/` acquisition, trust policy and manifest validation. Prefer a compatible local copy. Restrict connected requests to an authorized locked target.                                                                                                                               | L01, L11. Exercise offline denial including DNS, wrong target, tamper, interrupted transfer, redirect and cache reuse. Reject unsafe extraction paths and invalid signatures before execution.                                                                 |
 
-**Checkpoint A after C02.** If either native build cannot be distributed or run safely, bring the failed dependency, license or platform evidence back for review. Keep both target requirements intact. No automatic switch to Docker. The native launcher language and signing channel are implementation choices to settle with this evidence.
+**Checkpoint A after C02.** If either native build cannot be distributed or run safely, bring the failed dependency, license or platform evidence back for review. Keep both target requirements intact. No automatic switch to Docker. Use Go for C03. Keep production signing and distribution out of the probe.
 
 ## 2 · Stage private services and prove durability
 
@@ -70,7 +70,7 @@ Read the arrows as immediate prerequisites. C06 → C11 establishes model and re
 
 ## Review before implementation
 
-1. Check the native feasibility stop at C02 and the planned Apple Silicon macOS and x86-64 Linux targets.
+1. Implement the accepted macOS-first Go probe and retain the Linux execution requirement for R1 qualification.
 2. Review the launcher handoff and service ownership at C05 and C12. The lock, activation point and retry deadline must have one owner at a time.
 3. Confirm access to disposable qualification hosts before scheduling C17. Missing access leaves the affected evidence unverified.
 4. Confirm the [proposed measurements and CI budget policy](R1_QUALIFICATION.md#measurement-and-budget-policy). No performance number is an approved release limit yet.

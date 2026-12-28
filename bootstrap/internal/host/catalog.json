@@ -1,0 +1,20 @@
+{
+  "macos-arm64": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "proposed_floor": "macOS 14",
+    "python": "3.12.16",
+    "lock": "locks/macos-arm64.json",
+    "lock_sha256": "51159dc63493b435a885fe1751a731bc2180296472ba82af99fb913f5fb44b0c",
+    "input_bytes": 342862681
+  },
+  "linux-x86_64": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "proposed_floor": "glibc 2.35",
+    "python": "3.12.16",
+    "lock": "locks/linux-x86_64.json",
+    "lock_sha256": "6a5f1c2c12d04f88c5dd5a67727dfeea60100b927a15c4bf93f3c7c5a0833620",
+    "input_bytes": 411211346
+  }
+}
