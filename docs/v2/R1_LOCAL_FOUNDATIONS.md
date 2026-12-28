@@ -2,7 +2,7 @@
 
 [Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results).
 
-**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. [C05](C05_INSTALLATION.md) stages a private candidate without activating it. R1 qualification is pending. Proposed commands and paths below describe the target.
+**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. [C05](C05_INSTALLATION.md) stages a private candidate without activating it. [C06](C06_MODELS_AND_COSTS.md) provisions synthetic models and previews simulated costs. R1 qualification is pending. Proposed commands and paths below describe the target.
 
 [Review the 19 commits](R1_IMPLEMENTATION_PLAN.md) · [Qualification procedure](R1_QUALIFICATION.md) · [Dependency graph](#dependency-order-and-change-sets) · [Case matrix](#acceptance-matrix) · [V2 architecture](../V2_DESIGN.md)
 
@@ -114,6 +114,41 @@ These fourteen refinements of R1-Z03 retain the 19-commit plan. [C04 evaluation 
 ![Reconciliation and rollback boundaries](../V2_r1_reconcile.png)
 
 [Editable recovery diagram](r1_reconcile.drawio) · [Full size](../V2_r1_reconcile.png)
+
+## Accepted model and spending decisions
+
+[Capability and forecast contracts](C06_MODELS_AND_COSTS.md) · R1-Z06 · L13
+
+| ID        | Decision                                                                                         | Owner         |
+| --------- | ------------------------------------------------------------------------------------------------ | ------------- |
+| R1-C06-01 | Use V2 capability contracts without inheriting V1 model choices or performance assumptions.      | C06           |
+| R1-C06-02 | Target OpenAI first for commercial inference. Use synthetic offers only during R1.               | C06, R4B      |
+| R1-C06-03 | Keep provider-independent capability, resource and price contracts.                              | C06           |
+| R1-C06-04 | Offer hybrid operation after explicit authorization. Keep the unconfigured default local.        | R2, R4B       |
+| R1-C06-05 | Keep media processing, rendering, storage and orchestration local.                               | R1–R4B        |
+| R1-C06-06 | Require no model for installation or core readiness.                                             | C06, C12      |
+| R1-C06-07 | Acquire only requested, licensed local models under a separate grant.                            | C06           |
+| R1-C06-08 | Select eligible models by capability, quality, privacy, capacity and cost.                       | C06, C11, R4B |
+| R1-C06-09 | Analyze progressively and minimize approved external payloads.                                   | R2, R4B       |
+| R1-C06-10 | Reuse valid evidence across products and reprice only remaining work.                            | C06, R4A      |
+| R1-C06-11 | Reserve hierarchically across period, experience, product, agent and request in one transaction. | R2–R3         |
+| R1-C06-12 | Never escalate to paid inference, switch provider or buy credits automatically.                  | C06, R2–R4B   |
+| R1-C06-13 | Adapt Mac concurrency to pressure without silently lowering quality.                             | C11, R4B      |
+| R1-C06-14 | Allow labeled local fallback, preserve work and hold required checks offline.                    | C06, R3, R5   |
+| R1-C06-15 | Protect initial provider authorization and reuse within scope. Require no routine setup.         | R2, R4B       |
+| R1-C06-16 | Estimate costs before any paid work, including mandatory evaluation and retries.                 | C06, R2–R3    |
+| R1-C06-17 | Separate the estimated range and bounded maximum from an approved spending ceiling.              | C06, R2       |
+| R1-C06-18 | Require renewed approval for higher spending or a changed scope.                                 | R2–R3         |
+| R1-C06-19 | Report estimated, reserved, actual and unresolved spending by production stage.                  | R3–R4B        |
+| R1-C06-20 | Measure forecast accuracy and calibrate estimates against reconciled usage.                      | R5            |
+
+![Local model selection, verification and fallback](../V2_r1_models.png)
+
+[Editable provisioning diagram](r1_models.drawio) · [Full size](../V2_r1_models.png)
+
+![Cost estimation and later spending controls](../V2_r1_cost.png)
+
+[Editable spending diagram](r1_cost.drawio) · [Full size](../V2_r1_cost.png)
 
 ## Accepted storage and orchestration decisions
 

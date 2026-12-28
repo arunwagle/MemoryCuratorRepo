@@ -10,6 +10,8 @@
 
 [Editable draw.io source](r1_qualification.drawio) · [Full-size PNG](../V2_r1_qualification.png)
 
+The [C06 L13 method](../../tests/integration/test_model_provisioning.py) now exercises signed synthetic model provisioning on Apple Silicon. [Cost previews](../../tests/integration/test_cost_previews.py) use simulated rates. Neither test suite issues a release pass.
+
 ## Run sequence
 
 1. **Freeze inputs.** Record candidate Git SHA, registry version and digest, fixture versions, dependency locks and the trusted build identity. Build one signed bundle per target. Use the same target-specific bytes for all candidate installation and lab runs. Tie the base installation and R0 wheel to their own artifact identities on the same SHA.

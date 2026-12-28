@@ -578,6 +578,8 @@ Partition queues for control, I/O, CPU, accelerator, AI, review and release. Sta
 
 ### AI provider profiles
 
+The [twenty model and budget decisions](v2/R1_LOCAL_FOUNDATIONS.md#accepted-model-and-spending-decisions) select OpenAI as the first commercial adapter after opt-in. C06 provides local provisioning and synthetic cost previews. Before paid work, present stage estimates separately from a scoped ceiling. R2 and R3 enforce reservations and reconciliation. R4A reuses evidence, R4B qualifies real routing and R5 evaluates forecast accuracy. No provider grant implies permission to transmit media or spend money.
+
 | Profile                 | Routing and failure behavior                                                                                                                                                                                                                               |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local (default)         | Analyze, reason and render locally using available on-device models, local editorial input or labeled heuristics. No hosted agent, remote inference, cloud storage, remote tracing or cloud account required. Missing mandatory QA holds release.          |
