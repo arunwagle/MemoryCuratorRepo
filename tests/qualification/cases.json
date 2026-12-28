@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "L01",
+      "owner": "installation",
+      "test_id": "test_local_bundle.Contracts.test_l01",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Fresh offline host per target, deny outbound traffic at host level, install twice, corrupt one file and use wrong target",
+      "expected": "Zero external connections or manual DB steps. Same cluster and namespace on repeat. Invalid inputs never execute."
+    },
+    {
+      "id": "L02",
+      "owner": "lifecycle",
+      "test_id": "test_local_lifecycle.Contracts.test_l02",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Race two clients, interrupt each setup boundary, seed a foreign listener and stale PID",
+      "expected": "One owned stack, no leaked worker, no foreign process changed, retry converges or returns a specific hold."
+    },
+    {
+      "id": "L03",
+      "owner": "services",
+      "test_id": "test_local_storage.Contracts.test_l03",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Check pgvector, text search, migration replay, denied role access and incompatible schemas",
+      "expected": "Expected synthetic matches, one migration per version, zero unauthorized writes and no destructive fallback."
+    },
+    {
+      "id": "L04",
+      "owner": "lifecycle",
+      "test_id": "test_local_lifecycle.Contracts.test_l04",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Crash worker, restart SQL and Temporal, reboot a real disposable host, then resume the waiting probe",
+      "expected": "Same run and row digest, one completed operation, zero lost histories. A simulated restart alone cannot pass reboot."
+    },
+    {
+      "id": "L05",
+      "owner": "lifecycle",
+      "test_id": "test_local_health.Contracts.test_l05",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Remove optional models and GPU, stall worker, exhaust space, deny namespace access and expire a certificate",
+      "expected": "CPU probe passes when eligible. Each mandatory failure returns a distinct blocked result within deadline."
+    },
+    {
+      "id": "L06",
+      "owner": "lifecycle",
+      "test_id": "test_local_lifecycle.Contracts.test_l06",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Stop twice, drain timeout, CLI exit and subsequent restart",
+      "expected": "Retained volumes and state, reverse stop order, zero unrelated processes signalled."
+    },
+    {
+      "id": "L07",
+      "owner": "installation",
+      "test_id": "test_local_lifecycle.Contracts.test_l07",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Start with a clean user profile and synthetic media, then compare with a known installation missing its database.",
+      "expected": "Fresh setup requires no previous state. Unexpected loss in a known installation blocks automatic reset."
+    },
+    {
+      "id": "L08",
+      "owner": "diagnostics",
+      "test_id": "test_observability.Contracts.test_l08",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Inject canaries and disconnect local telemetry",
+      "expected": "No sensitive values or unapproved export. Diagnostics identify the failing component."
+    },
+    {
+      "id": "L09",
+      "owner": "compatibility",
+      "test_id": "test_cli_states.Contracts.test_l09",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Run the complete R0 matrix and both entry points with services absent, healthy and unavailable",
+      "expected": "Existing commands and skill retain behavior. No lifecycle side effects from help, status or existing media workflows."
+    },
+    {
+      "id": "L10",
+      "owner": "installation",
+      "test_id": "test_bootstrap.Contracts.test_l10",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Start on both clean targets as an ordinary user without Python, Docker, PostgreSQL, Temporal or models. Exercise an unsupported host too.",
+      "expected": "Correct locked release, zero manual configuration, no privilege escalation or system modifications. Unsupported host stops before activation."
+    },
+    {
+      "id": "L11",
+      "owner": "installation",
+      "test_id": "test_acquisition.Contracts.test_l11",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Exercise approved download via a controlled distribution fixture, denied origin, unsafe redirect, interruption, tamper and cached reuse.",
+      "expected": "Only approved requests, no personal data sent, zero network traffic offline and no activation of incomplete or invalid bytes."
+    },
+    {
+      "id": "L12",
+      "owner": "lifecycle",
+      "test_id": "test_local_repair.Contracts.test_l12",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Stop a managed service, remove a runtime file, repeat failure and inject unknown data identity.",
+      "expected": "Bounded repair and retest, cooldown on repeat, zero cluster resets and unchanged data identity."
+    },
+    {
+      "id": "L13",
+      "owner": "installation",
+      "test_id": "test_model_provisioning.Contracts.test_l13",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Exercise unused, allowed, cached, denied, oversized and offline model fixtures.",
+      "expected": "No eager model fetch, one verified installation when allowed, clear fallback or hold, zero implicit cloud calls."
+    },
+    {
+      "id": "L14",
+      "owner": "services",
+      "test_id": "test_probe_recovery.Contracts.test_l14",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Lose start reply, crash after SQL commit, retry with matching and conflicting inputs, delay visibility.",
+      "expected": "Attach without duplicate start, one SQL result, conflict held, no resubmission due to search lag."
+    },
+    {
+      "id": "L15",
+      "owner": "resources",
+      "test_id": "test_local_resources.Contracts.test_l15",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Race reservations, constrain RAM, SQL connections, CPU and scratch space, then lose a worker.",
+      "expected": "No overcommit of declared budgets. Preserve recovery headroom, reduce concurrency or defer, and reclaim each confirmed reservation once."
+    },
+    {
+      "id": "L16",
+      "owner": "services",
+      "test_id": "test_local_compatibility.Contracts.test_l16",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Rehearse a supported upgrade and inject schema skew, incompatible payloads and divergent workflow replay.",
+      "expected": "Old histories resume with one committed result. Unsafe builds never activate. Existing data and the compatible generation survive."
+    },
+    {
+      "id": "L17",
+      "owner": "services",
+      "test_id": "test_local_storage.Contracts.test_l17",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Register synthetic original and rendered files. Inspect application rows, workflow payloads and artifact manifest.",
+      "expected": "References and digests match. No media bytes in SQL, history or manifest. Originals stay unchanged."
+    },
+    {
+      "id": "L18",
+      "owner": "services",
+      "test_id": "test_local_health.Contracts.test_l18",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Leave the recovery fixture waiting. Start the short probe independently. Expire its evidence and query status repeatedly.",
+      "expected": "Startup completes without signalling the waiting fixture. Stale readiness becomes unknown. Observation launches zero workflows."
+    },
+    {
+      "id": "L19",
+      "owner": "lifecycle",
+      "test_id": "test_local_lifecycle.Contracts.test_l19",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Race stop with start, exhaust drain deadline, sleep and resume, then retry stop.",
+      "expected": "No admission during drain, no stale process control or dependency loss. Recheck health before reopening intake."
+    },
+    {
+      "id": "L20",
+      "owner": "resources",
+      "test_id": "test_local_resources.Contracts.test_l20",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Omit a profile, then request Background and Performance under load.",
+      "expected": "Balanced is automatic. Each profile respects recovery reserves and reports effective limits."
+    },
+    {
+      "id": "L21",
+      "owner": "lifecycle",
+      "test_id": "test_local_lifecycle.Contracts.test_l21",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Stop and restart services with a pending probe, then cancel one synthetic run among siblings.",
+      "expected": "Stop never cancels the probe. Cancellation leaves siblings, store and services intact."
+    },
+    {
+      "id": "L22",
+      "owner": "diagnostics",
+      "test_id": "test_observability.Contracts.test_l22",
+      "targets": [
+        "macos-arm64",
+        "linux-x86_64"
+      ],
+      "fixture": "Inject each failure class, restart during cooldown and disconnect the local sink.",
+      "expected": "Consistent redacted reasons and retry semantics, persistent cooldown, no hidden success or unauthorized export."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # R1 · Local foundations
 
-**Design and implementation plan accepted.** R1 has 40 accepted requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. R1 has no implementation or test results yet. Proposed commands and paths below describe the target.
+**Design and implementation plan accepted.** R1 has 40 accepted requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 registers the acceptance cases and isolates R0 tests. R1 qualification is pending. Proposed commands and paths below describe the target.
 
 [Review the 19 commits](R1_IMPLEMENTATION_PLAN.md) · [Qualification procedure](R1_QUALIFICATION.md) · [Dependency graph](#dependency-order-and-change-sets) · [Case matrix](#acceptance-matrix) · [V2 architecture](../V2_DESIGN.md)
 

@@ -2,7 +2,9 @@
 
 [Accepted controls](R1_LOCAL_FOUNDATIONS.md#r17--qualification-and-governance) · [Case definitions](R1_LOCAL_FOUNDATIONS.md#acceptance-matrix) · [Implementation plan](R1_IMPLEMENTATION_PLAN.md)
 
-**Design only.** No R1 candidate has been tested. This is the specification for C01 and C17–C19. Existing [R0 evidence](R0_BASELINE.md) remains separate. A phase pass requires all 22 cases and the controls below, including the required target and subcase combinations.
+**C01 implemented locally.** No R1 candidate has been qualified. The [registry](../../tests/qualification/cases.json) defines the two required targets and expected tests. Run `python -m unittest discover -s tests/qualification` for the isolated runner checks and `python scripts/check_r1.py --registry-only` for metadata validation. Without that option the [inventory](../../scripts/check_r1.py) returns a nonzero status and reports each case as unverified. Finding a method never proves it passed.
+
+**Remaining design.** This is the specification for C01 and C17–C19. Existing [R0 evidence](R0_BASELINE.md) remains separate. A phase pass requires all 22 cases and the controls below, including the required target and subcase combinations.
 
 ![Evidence from R0, real services and clean hosts converges before maintainer review](../V2_r1_qualification.png)
 
@@ -11,7 +13,7 @@
 ## Run sequence
 
 1. **Freeze inputs.** Record candidate Git SHA, registry version and digest, fixture versions, dependency locks and the trusted build identity. Build one signed bundle per target. Use the same target-specific bytes for all candidate installation and lab runs. Tie the base installation and R0 wheel to their own artifact identities on the same SHA.
-2. **Verify compatibility.** Preserve the Linux and macOS base matrix on Python 3.10–3.12, Linux release packaging, wheel execution outside checkout and repeated smoke checks on Linux release and macOS 3.12. Inspect the [existing runner](../../scripts/check_r0.py). Its recursive discovery and strict skip policy make a service-dependent skipped test a failure. Keep service suites outside default discovery via explicit collection boundaries. Assert the original test IDs remain selected. Never suppress failures to achieve separation.
+2. **Verify compatibility.** Preserve the Linux and macOS base matrix on Python 3.10–3.12, Linux release packaging, wheel execution outside checkout and repeated smoke checks on Linux release and macOS 3.12. Inspect the [existing runner](../../scripts/check_r0.py). The runner explicitly excludes the integration, resilience, performance and qualification directories. It continues to reject skips. Keep service suites outside default discovery via explicit collection boundaries. Assert the original test IDs remain selected. Never suppress failures to achieve separation.
 3. **Exercise the actual stack.** Run the packaged launcher and real PostgreSQL, pgvector and persistent Temporal on both target architectures. Separate installed-package imports from checkout-only skill checks. Use synthetic images, videos, model fixtures, operation keys and worker histories. Disable publication and live inference. Simulated services count only for unit and contract tests.
 4. **Collect host evidence.** Run the same case definitions through a disposable-host controller when hosted CI lacks the required capabilities. Confirm assigned test identity, isolation, allowed operations and a cleanup deadline first. Refuse to run power, disk, network or process fault tests against an ordinary developer machine. Use a bounded test volume and signal only owned processes.
 5. **Validate and decide.** Match rows to the frozen expected set, verify provenance and retain all attempts. Render a readable summary and JSON from the same results. The engineering gate can only recommend acceptance. Record a separate maintainer disposition on the exact candidate. Production release remains at R6.

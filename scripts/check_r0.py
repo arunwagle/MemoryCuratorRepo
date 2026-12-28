@@ -5,6 +5,7 @@ import json
 import os
 import platform
 import subprocess
+import sys
 import time
 import unittest
 from importlib.metadata import version
@@ -34,6 +35,28 @@ def case_names(suite):
             yield from case_names(test)
         else:
             yield test.id()
+
+
+def discover_base(directory):
+    """Keep optional host suites out of the installed-package test process."""
+    directory = directory.resolve()
+    loader = unittest.TestLoader()
+    suite = unittest.TestSuite()
+    sys.path.insert(0, str(directory))
+    try:
+        for path in sorted(directory.iterdir()):
+            if path.is_file() and path.match("test*.py"):
+                suite.addTests(loader.loadTestsFromName(path.stem))
+            elif (path / "__init__.py").is_file() and path.name not in {
+                "integration",
+                "performance",
+                "qualification",
+                "resilience",
+            }:
+                suite.addTests(loader.discover(str(path), top_level_dir=str(directory)))
+    finally:
+        sys.path.remove(str(directory))
+    return suite
 
 
 class EvidenceResult(unittest.TextTestResult):
@@ -86,7 +109,7 @@ def main():
     }
     start = time.monotonic()
     try:
-        tests = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
+        tests = discover_base(ROOT / "tests")
         ids = list(case_names(tests))
         present = {name.split(".")[-1] for name in ids if name.startswith("contracts.")}
         if missing := REQUIRED - present:
