@@ -35,6 +35,7 @@ def validate_report(data, sha, now):
         )
     counts = Counter()
     seen = set()
+    receipts = set()
     for row in data["observations"]:
         key = row["target"], row["case"], row["subcase"]
         require(key in required and key not in seen and row["test"] == required[key])
@@ -46,14 +47,11 @@ def validate_report(data, sha, now):
         )
         require(row["bundle"] == data["targets"][key[0]]["bundle"])
         require(row["sha"] == sha and re.fullmatch("[a-f0-9]{64}", row["digest"]))
+        require(row["digest"] not in receipts)
+        receipts.add(row["digest"])
         require(type(row["elapsed_ms"]) is int and row["elapsed_ms"] > 0)
-        require(
-            row["egress"]
-            == row["duplicate_effects"]
-            == row["original_changes"]
-            == row["leaks"]
-            == 0
-        )
+        for name in ("egress", "duplicate_effects", "original_changes", "leaks"):
+            require(type(row[name]) is int and row[name] == 0)
         if key[2] == "reboot":
             require(row["boot_changed"] is True)
         counts[key[0]] += 1

@@ -12,7 +12,7 @@
 
 [Editable draw.io source](r1_qualification.drawio) · [Full-size PNG](../V2_r1_qualification.png)
 
-The [C06 L13 method](../../tests/integration/test_model_provisioning.py) now exercises signed synthetic model provisioning on Apple Silicon. [Cost previews](../../tests/integration/test_cost_previews.py) use simulated rates. The [C07 lab](C07_POSTGRES.md#apple-silicon-development-evidence) contributes the database portion of L03. The [C08 lab](C08_PERSISTENCE.md) adds application migrations and the SQL portions of L14 and L17. These development checks do not issue a release pass.
+The [native Mac exercise](MAC_RELEASE.md) covers development versions of L01, L10 and L11. The [C06 L13 method](../../tests/integration/test_model_provisioning.py) now exercises signed synthetic model provisioning on Apple Silicon. [Cost previews](../../tests/integration/test_cost_previews.py) use simulated rates. The [C07 lab](C07_POSTGRES.md#apple-silicon-development-evidence) contributes the database portion of L03. The [C08 lab](C08_PERSISTENCE.md) adds application migrations and the SQL portions of L14 and L17. These development checks do not issue a release pass.
 
 ## Run sequence
 

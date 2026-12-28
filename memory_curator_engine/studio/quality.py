@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from math import isfinite
 from zipfile import ZipFile
 
-from .storage import Hold
+from ..operations.postgres_identity import Hold
 
 DIMENSIONS = ("narrative", "visual", "audio", "authenticity", "technical")
 

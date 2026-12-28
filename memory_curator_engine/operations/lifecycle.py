@@ -57,6 +57,14 @@ def request_stop(root, timeout=90):
         return current
     if not os.path.lexists(state / "supervisor.lock"):
         return report("installation_incomplete")
+    # A failed start may have exited without a supervisor. Never leave a
+    # delayed stop request that would drain a later healthy generation.
+    try:
+        with service_lease(state):
+            return report("installation_incomplete")
+    except Hold as error:
+        if str(error) != "supervisor_busy":
+            raise
     atomic(state / "stop", b"drain")
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -166,24 +174,26 @@ def main():
             print(json.dumps(event), flush=True)
             sent = True
 
-    try:
+    async def run():
+        # ContextVar tokens must be released in the task that acquired them.
         with ExitStack() as lease:
             lease.enter_context(coordinator(3, 4, installation, int(revision)))
             pg = Postgres(root)
             state = root / "state"
             with service_lease(state):
                 previous = observe(root)
-                if previous["state"] not in (
+                if previous["reason_code"] not in (
                     "stopped",
                     "absent",
                     "installation_incomplete",
                 ):
                     repair.begin(state)
-                asyncio.run(
-                    supervise(
-                        pg, manifest, pg.runtime.parent / "temporal", lease.close, reply
-                    )
+                await supervise(
+                    pg, manifest, pg.runtime.parent / "temporal", lease.close, reply
                 )
+
+    try:
+        asyncio.run(run())
     except Hold as error:
         reply(observe(root) if str(error) == "supervisor_busy" else report(str(error)))
     except Exception:  # noqa: BLE001 - never print dependency errors across the process boundary

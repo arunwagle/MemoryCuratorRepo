@@ -43,7 +43,7 @@ class Evidence(unittest.TestCase):
                     "attempt": 1,
                     "sha": sha,
                     "bundle": "2" * 64,
-                    "digest": "3" * 64,
+                    "digest": format(len(data["observations"]), "064x"),
                     "elapsed_ms": 10,
                     "egress": 0,
                     "duplicate_effects": 0,
@@ -59,6 +59,10 @@ class Evidence(unittest.TestCase):
             lambda d: d["observations"].pop(),
             lambda d: d["observations"].append(d["observations"][0]),
             lambda d: d.update(counts={}),
+            lambda d: d["observations"][1].update(
+                digest=d["observations"][0]["digest"]
+            ),
+            lambda d: d["observations"][1].update(leaks=False),
             lambda d: d.update(sha="b" * 40),
             lambda d: d["observations"][0].update(status="SKIP"),
             lambda d: d["observations"][0].update(attempt=2),

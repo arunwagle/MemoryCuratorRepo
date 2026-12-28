@@ -46,6 +46,8 @@ def inventory(cases, directory):
     for case in cases:
         module, cls, method = case["test_id"].split(".")
         path = directory / (module + ".py")
+        if directory == ROOT / "tests/integration" and not path.is_file():
+            path = ROOT / "tests/resilience" / (module + ".py")
         found = path.is_file() and any(
             isinstance(node, ast.ClassDef)
             and node.name == cls

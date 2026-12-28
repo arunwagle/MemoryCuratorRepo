@@ -20,6 +20,8 @@ Read [the production fixture](../../tests/integration/test_studio.py) alongside 
 
 ## Local runtime
 
+See the [Mac build, installer test and release boundaries](MAC_RELEASE.md).
+
 ![Coordinator startup, recovery and shutdown](../V2_r1_services_lab.png)
 
 [Edit the service diagram](r1_services_lab.drawio)
@@ -56,13 +58,15 @@ The independent lab must still demonstrate clean installation, network denial, r
 
 ## Local results and open evidence
 
-| Check                    | Apple Silicon result                                                                                                         |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Offline integration      | 41 passed, including restart and replay, both albums, reels, timeline, documentary, archive and interrupted receipt recovery |
-| Qualification unit tests | 18 passed, including incomplete and inconsistent report rejection                                                            |
-| Native launcher          | Four Go packages passed with loopback access and offline dependencies                                                        |
-| R0 compatibility         | 71 tests, 11 repeats and two decoded media smoke checks passed with zero skips                                               |
-| Packaging                | Built the source distribution and wheel, checked 99 Python modules and exercised both entry points outside the repository    |
-| Release evidence         | Blocked as expected without a signed report                                                                                  |
+| Check                    | Apple Silicon result                                                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Offline integration      | 41 passed, including restart and replay, both albums, reels, timeline, documentary, archive and interrupted receipt recovery                          |
+| Qualification unit tests | 21 passed, including incomplete and inconsistent report rejection                                                                                     |
+| Native launcher          | Four Go packages passed with loopback access and offline dependencies                                                                                 |
+| R0 compatibility         | 71 tests, 11 repeats and two decoded media smoke checks passed with zero skips                                                                        |
+| Packaging                | Built the source distribution and wheel, checked 100 Python modules and exercised both entry points outside the repository                            |
+| Release evidence         | Blocked as expected without a signed report                                                                                                           |
+| Mac installer            | Three native tests passed with temporary test keys and a synthetic credential broker. Both studio tests passed again under the installed interpreter. |
+| Offline speech           | Language detection passed for three synthetic clips. Both Spanish samples exceeded the provisional word error threshold. All clips held for review.   |
 
-The registry still lacks the independent host cases for L01, L10 and L11. Go tests cover local staging, acquisition and preflight contracts. They do not establish clean-host qualification. The remaining registry entries have varying development coverage. None confers a release pass. A real signed kit, lab driver, protected key and both target reports remain prerequisites. Keep the original commands as the user-facing media path until all gates pass.
+All 22 case methods are discoverable across integration and resilience suites. Development tests do not establish clean-host qualification. A production-signed kit, independent lab driver, protected key and both target reports remain prerequisites. Keep the original commands as the user-facing media path until all gates pass.

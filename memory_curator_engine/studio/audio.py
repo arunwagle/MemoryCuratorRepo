@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Protocol
 
 from ..discovery.index import fingerprint
+from ..operations.postgres_identity import Hold
 from .quality import Segment, redactions
-from .storage import Hold
 
 
 @dataclass(frozen=True)
