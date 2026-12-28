@@ -15,11 +15,10 @@ python -m pip check
 ruff check .
 git ls-files -z '*.md' | xargs -0 python -m mdformat --check --number
 python scripts/check_release.py
-python -m unittest discover -s tests
-python scripts/smoke_trip.py
+python scripts/check_r0.py --smoke
 ```
 
-The smoke test uses disposable media and a local model fallback. See the [release checklist](docs/OPEN_SOURCE_CHECKLIST.md) for packaging. For a Databricks proxy, see the [installation notes](docs/TECHNICAL_DESIGN.md#installation).
+The [R0 runner](docs/v2/R0_BASELINE.md) runs the full suite. With `--smoke` it also repeats the contract tests and compares two disposable two-day productions. Use `python -m unittest discover -s tests/contracts -t tests -v` for a focused pass. See the [release checklist](docs/OPEN_SOURCE_CHECKLIST.md) for packaging. For a Databricks proxy, see the [installation notes](docs/TECHNICAL_DESIGN.md#installation).
 
 ## Contribution guidelines
 

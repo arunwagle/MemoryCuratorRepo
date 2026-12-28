@@ -12,7 +12,9 @@ MemoryCurator uses the [MIT license](../LICENSE). Review these items before each
 ## Installation and testing
 
 - [ ] Follow the [development setup](../CONTRIBUTING.md#development-setup) in a clean environment.
-- [ ] Verify the console command and run the test suite.
+- [ ] Verify the console command and run `python scripts/check_r0.py --smoke`.
+- [ ] Require the **R0 release checks** job on the candidate SHA. Inspect all six base jobs and the release build. Missing, skipped or cancelled evidence blocks approval.
+- [ ] Record the reviewer, SHA, fixture version, job links, expectation changes and disposition per the [baseline review](v2/R0_BASELINE.md#maintainer-decision). Review expectation changes independently of generated results.
 - [ ] Check public dependencies separately from the Databricks proxy configuration.
 - [ ] Run `$memory-curator` on an isolated collection without YAML. Review plans, drafts, the archive and the numbered delivery.
 - [ ] Confirm that a second delivery preserves earlier editions and originals.

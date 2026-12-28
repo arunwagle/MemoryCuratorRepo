@@ -1,6 +1,6 @@
 # MemoryCurator V2 detailed design
 
-Use the [architecture and ADR register](../V2_DESIGN.md) for approved decisions and the [R0 plan](../R0_COMPATIBILITY_PLAN.md) for the current work order. These diagrams explain how the decisions fit together. Only the current path in the R0 guide describes existing code. V2 diagrams describe the target and proposed implementation details.
+Use the [architecture and ADR register](../V2_DESIGN.md) for approved decisions and the [R0 plan](../R0_COMPATIBILITY_PLAN.md) for the current work order. These diagrams explain how the decisions fit together. The R0 guide covers existing execution, automated checks and [measured baseline results](R0_BASELINE.md). V2 diagrams describe the target and proposed implementation details.
 
 Start with [experience and event design](06-experiences.md) for examples across hikes, weddings, vacations, birthdays and unclassified gatherings.
 

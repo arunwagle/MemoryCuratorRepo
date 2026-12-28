@@ -1,6 +1,6 @@
 # MemoryCurator V2 architecture and implementation roadmap
 
-**Status** — **All five ADRs and the V2 architecture are approved.** The current work is the [detailed R0 compatibility and regression plan](R0_COMPATIBILITY_PLAN.md). P0.1–P0.5 remain mandatory release prerequisites. This document proposes changes to the [current design](TECHNICAL_DESIGN.md) at commit `acebf7f`. It does not change runtime behavior.
+**Status** — **All five ADRs and the V2 architecture are approved.** The [R0 baseline](v2/R0_BASELINE.md) is ready for evidence review under the [compatibility plan](R0_COMPATIBILITY_PLAN.md). P0.1–P0.5 remain mandatory release prerequisites. This document proposes changes to the [current design](TECHNICAL_DESIGN.md) at commit `acebf7f`. It does not change runtime behavior.
 
 **Goal** — A user can ask the [MemoryCurator skill](../.agents/skills/memory-curator/SKILL.md) to curate an experience without providing configuration, a shot list or day markers. The editor can explain why it chose a story. The engine can prove which files it delivered and recover interrupted work.
 
@@ -712,4 +712,4 @@ Preserve the existing [editorial tests](../tests/test_editorial.py), [safeguards
 
 ### Current checkpoint
 
-The five ADRs and V2 architecture are approved. The [R0 compatibility and regression baseline plan](R0_COMPATIBILITY_PLAN.md) defines the proposed test work, evidence and exit criteria. Runtime implementation and service provisioning have not started.
+The five ADRs and V2 architecture are approved. The [R0 compatibility and regression baseline plan](R0_COMPATIBILITY_PLAN.md) defines the tests and exit criteria. The [implemented checks and evidence](v2/R0_BASELINE.md) require a maintainer decision on the tested commit before R1. Runtime implementation and service provisioning have not started.

@@ -39,8 +39,7 @@ jobs:
           python -m pip check
           cd "$RUNNER_TEMP"
           memory-curator --help
-          python -m unittest discover -s "$GITHUB_WORKSPACE/tests"
-          python "$GITHUB_WORKSPACE/scripts/smoke_trip.py"
+          python "$GITHUB_WORKSPACE/scripts/check_r0.py" --smoke
 
   base:
     strategy:
@@ -63,7 +62,22 @@ jobs:
           python -m pip check
           cd "$RUNNER_TEMP"
           memory-curator --help
-          python -m unittest discover -s "$GITHUB_WORKSPACE/tests"
-      - name: Exercise native macOS media libraries
-        if: matrix.os == 'macos-latest' && matrix.python == '3.12'
-        run: python scripts/smoke_trip.py
+          if [[ "$RUNNER_OS" == "macOS" && "${{ matrix.python }}" == "3.12" ]]; then
+            python "$GITHUB_WORKSPACE/scripts/check_r0.py" --smoke
+          else
+            python "$GITHUB_WORKSPACE/scripts/check_r0.py"
+          fi
+
+  r0-gate:
+    name: R0 release checks
+    if: always()
+    needs: [base, release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both the complete base matrix and release checks
+        env:
+          BASE: ${{ needs.base.result }}
+          RELEASE: ${{ needs.release.result }}
+        run: |
+          test "$BASE" = success
+          test "$RELEASE" = success

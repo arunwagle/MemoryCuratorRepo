@@ -125,6 +125,46 @@ def check_diagram():
             raise ValueError(f"Missing diagram phase {phase.title}")
 
 
+def check_v2_diagrams(files):
+    sources = {
+        Path(f).stem
+        for f in files
+        if f.startswith("docs/v2/") and f.endswith(".drawio")
+    }
+    previews = {
+        Path(f).stem[3:]
+        for f in files
+        if f.startswith("docs/V2_") and f.endswith(".png")
+    }
+    if not sources or sources != previews:
+        raise ValueError(f"Missing V2 diagram source or preview: {sources ^ previews}")
+    for name in sources:
+        model = ElementTree.parse(ROOT / "docs/v2" / (name + ".drawio")).find(
+            ".//mxGraphModel"
+        )
+        if model is None:
+            raise ValueError(f"Missing editable diagram: {name}")
+        cells = model.findall(".//mxCell")
+        ids = {cell.get("id") for cell in cells}
+        if (
+            not cells
+            or None in ids
+            or len(ids) != len(cells)
+            or any(
+                cell.get(key) not in ids
+                for cell in cells
+                for key in ("parent", "source", "target")
+                if key in cell.attrib
+            )
+        ):
+            raise ValueError(f"Broken V2 diagram references: {name}")
+        with Image.open(ROOT / "docs" / f"V2_{name}.png") as image:
+            if image.width * int(model.get("pageHeight")) != image.height * int(
+                model.get("pageWidth")
+            ):
+                raise ValueError(f"V2 diagram preview has wrong aspect ratio: {name}")
+
+
 def check_packages(dist):
     (wheel,) = dist.glob("*.whl")
     (source,) = dist.glob("*.tar.gz")
@@ -143,8 +183,19 @@ def check_packages(dist):
     ):
         if "memory_curator_engine/vision/" + file not in wheel_files & source_files:
             raise ValueError(f"Missing package asset {file}")
-    if ".agents/skills/memory-curator/SKILL.md" not in source_files:
-        raise ValueError("Source package missing repository skill")
+    required = {
+        ".agents/skills/memory-curator/SKILL.md",
+        ".agents/skills/memory-curator/agents/openai.yaml",
+        "scripts/check_r0.py",
+        "scripts/smoke_trip.py",
+        "tests/contracts/expected/v1.json",
+    }
+    required.update(
+        file.relative_to(ROOT).as_posix()
+        for file in (ROOT / "tests/contracts").glob("*.py")
+    )
+    if missing := required - source_files:
+        raise ValueError(f"Missing source assets: {sorted(missing)}")
 
 
 def main():
@@ -168,6 +219,7 @@ def main():
         elif path.suffix in {".yaml", ".yml"}:
             yaml.safe_load(path.read_text(encoding="utf8"))
     check_diagram()
+    check_v2_diagrams(files)
     if len(sys.argv) > 1:
         check_packages(Path(sys.argv[1]))
     print("Repository checks passed.")
