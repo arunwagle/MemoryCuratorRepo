@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 )
@@ -31,5 +32,19 @@ func TestProbeOutput(t *testing.T) {
 	}
 	if err.Len() != 0 || strings.Contains(out.String(), dir) || record["schema_version"] != float64(1) || record["reason_code"] == nil || (code == 0) != (record["status"] == "candidate") {
 		t.Fatal(out.String())
+	}
+}
+
+func TestNoEmbeddedAuthority(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	for _, action := range []string{"setup", "start"} {
+		var out, err bytes.Buffer
+		if run([]string{"local", action, "--json"}, &out, &err) != 3 || !strings.Contains(out.String(), "release_unavailable") {
+			t.Fatal("an unprovisioned build must hold")
+		}
+	}
+	if items, e := os.ReadDir(home); e != nil || len(items) != 0 {
+		t.Fatal("development startup mutated the home directory")
 	}
 }

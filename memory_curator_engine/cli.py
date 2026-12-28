@@ -122,6 +122,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     subparsers = parser.add_subparsers(dest="command")
+    local = subparsers.add_parser("local", help="Manage the private local runtime")
+    local.add_argument("local_action", choices=("setup", "start", "status", "doctor", "stop"))
+    local.add_argument("--json", action="store_true")
     discovery.configure(subparsers)
     create = subparsers.add_parser("create", help="Build albums, reels, a timeline, a documentary and a private Time Capsule from a folder")
     create.add_argument("folder", nargs="?", type=Path, default=Path.cwd())
@@ -577,6 +580,10 @@ def main() -> int:
         parser.print_help()
         return 0
     command = args.command
+    if command == "local":
+        from memory_curator_engine.operations.local import dispatch
+
+        return dispatch(args)
     project_root = Path.cwd().resolve()
 
     if command == "create" or (command == "run-all" and not args.config):

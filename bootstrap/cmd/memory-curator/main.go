@@ -1,4 +1,4 @@
-// C03 development entry point. The existing Python CLI remains unchanged.
+// Native preflight and signed installation dispatch.
 package main
 
 import (
@@ -10,9 +10,12 @@ import (
 	"github.com/arunwagle/MemoryCuratorRepo/bootstrap/internal/host"
 )
 
-const usage = "Usage: memory-curator probe [--json]"
+const usage = "Usage: memory-curator probe [--json] | local setup|start --json"
 
 func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 3 && args[0] == "local" && (args[1] == "setup" || args[1] == "start") && args[2] == "--json" {
+		return local(stdout)
+	}
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(stdout, usage)
 		return 0

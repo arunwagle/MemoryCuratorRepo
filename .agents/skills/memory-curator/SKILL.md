@@ -7,6 +7,10 @@ description: Use MemoryCurator to turn a local trip, hike or event into two phot
 
 Act as the editor. A bare invocation means produce every applicable edition. Honor narrower requests. No questionnaire, configuration, title, shot list, credits, soundtrack or day labels are required from the user.
 
+## Manage local services
+
+For an explicit service request use `memory-curator local status --json`, `memory-curator local doctor --json`, `memory-curator local setup --json`, `memory-curator local start --json` or `memory-curator local stop --json`. Return the reported state and next action. Stop here for a lifecycle request. Never reset a cluster or bypass a release hold. Ordinary media requests continue through the production commands below until V2 qualification and maintainer promotion.
+
 ## Find the trip
 
 Use the supplied or attached folder, the trip currently being discussed, or a single clear collection in the current directory. Ignore repository artwork, caches and prior exports. Never treat the code checkout itself as a trip. Use the common trip parent for separate camera and phone folders. Never combine unrelated trips or scan the entire home directory. If the source is genuinely missing or ambiguous, ask only which folder. Do not recut media when the user only asks for code or an explanation.
