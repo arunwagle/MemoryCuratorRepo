@@ -3,8 +3,30 @@
 import fcntl
 import os
 from contextlib import contextmanager
+from contextvars import ContextVar
+from threading import get_ident
 
 from .state import check_private, read_journal
+
+_ownership = ContextVar("installation_ownership", default=None)
+
+
+def require_coordinator(root):
+    held = _ownership.get()
+    if not held:
+        raise ValueError("installation_lock_required")
+    pid, thread, lock, state, journal = held
+    if (
+        pid != os.getpid()
+        or thread != get_ident()
+        or not os.path.samestat(os.fstat(state), (root / "state").lstat())
+        or not os.path.samestat(
+            os.fstat(lock), (root / "state/installation.lock").lstat()
+        )
+        or read_journal(state) != journal
+    ):
+        raise ValueError("installation_owner_changed")
+    return journal
 
 
 @contextmanager
@@ -27,7 +49,11 @@ def coordinator(lock_fd, state_fd, installation_id, revision):
             or journal.phase != "staged"
         ):
             raise ValueError("stale_installation_handoff")
-        yield journal
+        token = _ownership.set((os.getpid(), get_ident(), lock_fd, state_fd, journal))
+        try:
+            yield journal
+        finally:
+            _ownership.reset(token)
     finally:
         os.close(lock_fd)
         os.close(state_fd)

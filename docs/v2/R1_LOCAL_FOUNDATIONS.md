@@ -2,7 +2,7 @@
 
 [Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results).
 
-**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. [C05](C05_INSTALLATION.md) stages a private candidate without activating it. [C06](C06_MODELS_AND_COSTS.md) provisions synthetic models and previews simulated costs. R1 qualification is pending. Proposed commands and paths below describe the target.
+**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. [C05](C05_INSTALLATION.md) stages a private candidate without activating it. [C06](C06_MODELS_AND_COSTS.md) provisions synthetic models and previews simulated costs. [C07](C07_POSTGRES.md) provisions isolated PostgreSQL stores on Apple Silicon. R1 qualification is pending. Proposed commands and paths below describe the target.
 
 [Review the 19 commits](R1_IMPLEMENTATION_PLAN.md) · [Qualification procedure](R1_QUALIFICATION.md) · [Dependency graph](#dependency-order-and-change-sets) · [Case matrix](#acceptance-matrix) · [V2 architecture](../V2_DESIGN.md)
 
@@ -231,6 +231,35 @@ Separate the connected build from offline execution. The builder emits a signed 
 3. In `memorycurator`, install pgvector through the privileged setup path. Run the pinned Alembic revision with the application migrator. Use SQLAlchemy for application queries. Verify a known nearest vector and a full-text match on synthetic rows. Use a separate transaction to exercise a rollback. R2 and R4A own real tenancy and governed memory.
 4. Initialize both Temporal stores using matching server schema assets and tools before starting Temporal. Check each version independently. A second setup is a no-op at the expected revision. An incompatible or partially applied revision blocks activation and reports the affected store. Never run automatic destructive downgrade or silently create a replacement.
 5. `check_schema` returns the three revisions, extension availability and permission test results. Test that runtime roles cannot perform DDL, read another store or assume migration roles. Keep only opaque identifiers in evidence.
+
+### Accepted PostgreSQL decisions
+
+[C07 scope, contracts and evidence](C07_POSTGRES.md) · R1-D01 and D02 · Linux unverified
+
+| ID        | Decision                                                                                                   |
+| --------- | ---------------------------------------------------------------------------------------------------------- |
+| R1-C07-01 | Manage one private cluster per installation.                                                               |
+| R1-C07-02 | Separate application, persistence and visibility databases.                                                |
+| R1-C07-03 | Use the verified native PostgreSQL runtime only.                                                           |
+| R1-C07-04 | Derive routine settings without administrator access or user configuration.                                |
+| R1-C07-05 | Separate replaceable binaries from durable data.                                                           |
+| R1-C07-06 | Initialize only a confirmed fresh and empty private directory.                                             |
+| R1-C07-07 | Separate bootstrap, non-login owner, migration and runtime roles.                                          |
+| R1-C07-08 | Enforce least privilege and test denied operations across stores.                                          |
+| R1-C07-09 | Generate credentials through a broker. Qualify Keychain access under the signed macOS identity.            |
+| R1-C07-10 | Use automatic loopback endpoints with strict authentication. Evaluate authenticated TLS before production. |
+| R1-C07-11 | Check installation, cluster, directory, executable and process identity before reuse or stop.              |
+| R1-C07-12 | Provision approved extensions through privileged setup only.                                               |
+| R1-C07-13 | Keep durability enabled and initialize with data checksums.                                                |
+| R1-C07-14 | Support on-demand start, verified restart and controlled stop. C12 coordinates the stack.                  |
+| R1-C07-15 | Bound retries and preserve unknown state. Never reset or downgrade data automatically.                     |
+| R1-C07-16 | Derive initial settings and measure shared capacity at C11.                                                |
+| R1-C07-17 | Install fresh on replacement machines. Exclude disaster recovery.                                          |
+| R1-C07-18 | Exercise P01–P30 with isolated real databases and regressions.                                             |
+
+![Private PostgreSQL startup, verification and safe holds](../V2_r1_postgres.png)
+
+[Editable lifecycle diagram](r1_postgres.drawio) · [Full size](../V2_r1_postgres.png)
 
 ### Ownership and credentials
 

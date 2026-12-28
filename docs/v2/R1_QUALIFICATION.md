@@ -10,7 +10,7 @@
 
 [Editable draw.io source](r1_qualification.drawio) · [Full-size PNG](../V2_r1_qualification.png)
 
-The [C06 L13 method](../../tests/integration/test_model_provisioning.py) now exercises signed synthetic model provisioning on Apple Silicon. [Cost previews](../../tests/integration/test_cost_previews.py) use simulated rates. Neither test suite issues a release pass.
+The [C06 L13 method](../../tests/integration/test_model_provisioning.py) now exercises signed synthetic model provisioning on Apple Silicon. [Cost previews](../../tests/integration/test_cost_previews.py) use simulated rates. The [C07 lab](C07_POSTGRES.md#apple-silicon-development-evidence) contributes the database portion of L03. These development checks do not issue a release pass.
 
 ## Run sequence
 
