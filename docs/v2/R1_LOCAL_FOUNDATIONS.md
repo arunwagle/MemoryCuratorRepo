@@ -2,7 +2,7 @@
 
 [Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results).
 
-**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. R1 qualification is pending. Proposed commands and paths below describe the target.
+**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. R1 qualification is pending. Proposed commands and paths below describe the target.
 
 [Review the 19 commits](R1_IMPLEMENTATION_PLAN.md) · [Qualification procedure](R1_QUALIFICATION.md) · [Dependency graph](#dependency-order-and-change-sets) · [Case matrix](#acceptance-matrix) · [V2 architecture](../V2_DESIGN.md)
 
@@ -59,6 +59,31 @@ The [technology comparison and signing design](C03_BOOTSTRAP_REVIEW.md) records 
 ![Distribution units, signing authorities and offline and connected delivery](../V2_r1_distribution.png)
 
 [Editable draw.io source](r1_distribution.drawio) · [Full-size PNG](../V2_r1_distribution.png)
+
+## Accepted acquisition decisions
+
+These fourteen refinements of R1-Z03 retain the 19-commit plan. [C04 evaluation and acceptance evidence](C04_ACQUISITION.md) covers the client decision and test boundaries.
+
+| ID        | Decision                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| R1-C04-01 | Ship one immutable, curated runtime for each qualified platform.                                                               |
+| R1-C04-02 | Version the launcher, runtime and optional models independently.                                                               |
+| R1-C04-03 | Use authorized GitHub Releases for immutable assets after redistribution review. Maintain fresh metadata separately.           |
+| R1-C04-04 | Evaluate the Go TUF client before adoption. Require offline operation, rotation, rollback protection and restricted transport. |
+| R1-C04-05 | Embed the initial trusted root in the independently trusted launcher. Reject roots supplied solely by the kit.                 |
+| R1-C04-06 | Separate offline root, production release, timestamp, Apple and disposable test authorities.                                   |
+| R1-C04-07 | Require Developer ID signing, notarization and offline ticket validation for public Mac releases.                              |
+| R1-C04-08 | Authenticate a versioned manifest covering build identity, dependencies, compatibility, size and integrity.                    |
+| R1-C04-09 | Use identical runtime bytes offline. Accept refreshed signed metadata for an unchanged eligible package.                       |
+| R1-C04-10 | Keep private partial files and a verified digest cache. Serialize writers and recover interrupted transfers safely.            |
+| R1-C04-11 | Enforce network, archive, storage and privacy limits in the launcher independently of agent reasoning.                         |
+| R1-C04-12 | Allow authorized first acquisition and repair. Require explicit upgrades. Skip background checks.                              |
+| R1-C04-13 | Preserve healthy generations on failure. Enforce minimum safe versions and compatibility before any downgrade.                 |
+| R1-C04-14 | Use synthetic releases, isolated test keys and the A01–A24 matrix. Keep Linux unverified.                                      |
+
+![Acquisition channels and verification before handoff](../V2_r1_acquisition.png)
+
+[Editable draw.io source](r1_acquisition.drawio) · [Full-size PNG](../V2_r1_acquisition.png)
 
 ## Accepted storage and orchestration decisions
 

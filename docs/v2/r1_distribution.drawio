@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="tag" value="ACCEPTED DESIGN  /  C03–C06     •     RELEASE WORK DEFERRED" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+        <mxCell id="tag" value="C03–C06   /   C04 DECISIONS ACCEPTED     •     PUBLIC RELEASE GATED" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
           <mxGeometry x="30" y="10" width="1040" height="25" as="geometry" />
         </mxCell>
         <mxCell id="title" value="Distribution and signing boundaries" parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=32;fontColor=#153451;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
@@ -91,7 +91,7 @@
         <mxCell id="e13" parent="1" edge="1" source="test" target="block" style="edgeStyle=none;rounded=0;strokeColor=#a56421;strokeWidth=2;dashed=1;endArrow=block;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="foot" value="Evaluate TUF before adoption. C03 does not acquire packages, access signing credentials or replace the installed runtime." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
+        <mxCell id="foot" value="Separate offline root, release and timestamp authority. Verify Apple distribution independently of update metadata." parent="1" vertex="1" style="rounded=1;arcSize=12;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#425e70;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;">
           <mxGeometry x="30" y="757" width="1040" height="32" as="geometry" />
         </mxCell>
       </root>

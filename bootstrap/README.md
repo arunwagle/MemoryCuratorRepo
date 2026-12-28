@@ -4,11 +4,14 @@ C03 adds a standalone, read-only development launcher for Apple Silicon. The exi
 
 ## Build and check on macOS arm64
 
-Run from the repository root with Go 1.26.12 on the developer path. The module uses only the standard library. The resulting executable requires neither Go nor Python.
+Run from the repository root with Go 1.27.5 on the developer path. The C03 probe still uses only the standard library. The [C04 acquisition library](../docs/v2/C04_ACQUISITION.md) uses pinned Go modules. On a connected build host, populate the module cache first. Tests use a temporary loopback TLS listener. The resulting executable requires neither Go nor Python.
 
 ```sh
 cd bootstrap
-export CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off GOWORK=off
+export CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off
+go mod download
+go mod verify
+export GOPROXY=off
 go test ./...
 go vet ./...
 go build -trimpath -buildvcs=false -o build/memory-curator ./cmd/memory-curator
