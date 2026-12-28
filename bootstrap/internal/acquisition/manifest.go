@@ -25,13 +25,19 @@ type Compatibility struct {
 	Target, LockSHA256, MinOS, Launcher, Python, PostgreSQL, Extensions, Temporal, SDK, ApplicationSchema, TemporalSchema, VisibilitySchema, Worker, Workflow, PayloadReader string
 }
 
+type File struct {
+	Mode   string
+	Size   int64
+	SHA256 string
+}
+
 type Manifest struct {
 	Schema                              int
 	Release, MinimumSafe                int64
 	Build, Artifact, SHA256, SBOMDigest string
 	Bytes, Expanded                     int64
 	Requires                            Compatibility
-	Files                               map[string]string // Exact archive inventory and permitted modes.
+	Files                               map[string]File
 }
 
 func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
@@ -58,7 +64,14 @@ func (m Manifest) valid(p policy) bool {
 			return false
 		}
 	}
-	return m.Schema == 1 && m.Release == p.release && m.Build == p.build && m.MinimumSafe > 0 && m.MinimumSafe <= m.Release &&
+	var total int64
+	for _, file := range m.Files {
+		if file.Size < 0 || file.Size > maxExpanded-total || !hashOK(file.SHA256) {
+			return false
+		}
+		total += file.Size
+	}
+	return m.Schema == 2 && total == m.Expanded && m.Release == p.release && m.Build == p.build && m.MinimumSafe > 0 && m.MinimumSafe <= m.Release &&
 		c == p.compat && c.Target == "macos-arm64" && hashOK(c.LockSHA256) && hashOK(m.SBOMDigest) &&
 		m.Artifact == "runtime.zip" && hashOK(m.SHA256) && m.Bytes > 0 && m.Bytes <= maxPackage && m.Expanded > 0 && m.Expanded <= maxExpanded && len(m.Files) > 0 && len(m.Files) <= 10000
 }
@@ -92,7 +105,8 @@ func inspect(ctx context.Context, f *os.File, m Manifest) error {
 		if !fs.ValidPath(name) || name == "." || len(name) > 512 || !portable.MatchString(name) || seen[key] || !mode.IsRegular() || entry.Flags&1 != 0 {
 			return invalid
 		}
-		if !(mode == 0644 && m.Files[name] == "0644" || mode == 0755 && m.Files[name] == "0755") {
+		item := m.Files[name]
+		if uint64(item.Size) != entry.UncompressedSize64 || !(mode == 0644 && item.Mode == "0644" || mode == 0755 && item.Mode == "0755") {
 			return invalid
 		}
 		seen[key] = true
@@ -107,9 +121,10 @@ func inspect(ctx context.Context, f *os.File, m Manifest) error {
 		if e != nil {
 			return invalid
 		}
-		n, e := io.Copy(io.Discard, io.LimitReader(limitedReader{ctx, r}, int64(entry.UncompressedSize64)+1))
+		h := sha256.New()
+		n, e := io.Copy(h, io.LimitReader(limitedReader{ctx, r}, int64(entry.UncompressedSize64)+1))
 		r.Close()
-		if e != nil || uint64(n) != entry.UncompressedSize64 {
+		if e != nil || hex.EncodeToString(h.Sum(nil)) != item.SHA256 || uint64(n) != entry.UncompressedSize64 {
 			return invalid
 		}
 	}

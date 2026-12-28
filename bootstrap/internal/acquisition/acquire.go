@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"io"
 	"os"
 	"runtime"
@@ -36,6 +37,8 @@ type Request struct {
 }
 
 type Result struct {
+	seal     string
+	cache    *os.Root
 	Reused   bool
 	Digest   string
 	Manifest Manifest
@@ -124,7 +127,8 @@ func (c Controller) Acquire(ctx context.Context, q Request) (Result, error) {
 	if e != nil {
 		return Result{}, e
 	}
-	out := Result{Digest: m.SHA256, Manifest: m}
+	raw, _ := json.Marshal(m)
+	out := Result{Digest: m.SHA256, Manifest: m, seal: digest(raw), cache: dir}
 	f, e := (local{dir}).open(ctx, m.SHA256)
 	if e == nil {
 		defer f.Close()
@@ -214,4 +218,24 @@ func transfer(ctx context.Context, s source, dir *os.Root, m Manifest) error {
 		return storage
 	}
 	return syncDir(dir)
+}
+
+// OpenVerified rechecks the exact descriptor handed to staging after acquisition
+// released its lock. The caller keeps the cache root open and closes the file.
+func (r Result) OpenVerified(ctx context.Context) (*os.File, Manifest, error) {
+	raw, e := json.Marshal(r.Manifest)
+	var m Manifest
+	if e != nil || r.cache == nil || r.Reused || digest(raw) != r.seal || !decode(raw, &m) || m.SHA256 != r.Digest {
+		return nil, m, invalid
+	}
+	src, e := (local{r.cache}).open(ctx, m.SHA256)
+	if e != nil {
+		return nil, m, e
+	}
+	f := src.(*os.File)
+	if e = check(ctx, f, m); e != nil {
+		f.Close()
+		return nil, m, e
+	}
+	return f, m, nil
 }

@@ -2,7 +2,7 @@
 
 [Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results).
 
-**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. R1 qualification is pending. Proposed commands and paths below describe the target.
+**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. [C05](C05_INSTALLATION.md) stages a private candidate without activating it. R1 qualification is pending. Proposed commands and paths below describe the target.
 
 [Review the 19 commits](R1_IMPLEMENTATION_PLAN.md) · [Qualification procedure](R1_QUALIFICATION.md) · [Dependency graph](#dependency-order-and-change-sets) · [Case matrix](#acceptance-matrix) · [V2 architecture](../V2_DESIGN.md)
 
@@ -84,6 +84,36 @@ These fourteen refinements of R1-Z03 retain the 19-commit plan. [C04 evaluation 
 ![Acquisition channels and verification before handoff](../V2_r1_acquisition.png)
 
 [Editable draw.io source](r1_acquisition.drawio) · [Full-size PNG](../V2_r1_acquisition.png)
+
+## Accepted staging decisions
+
+[Installation contract and evidence](C05_INSTALLATION.md) · R1-Z04 · Linux unverified
+
+| ID        | Decision                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| R1-C05-01 | Resolve a private per-user root under macOS Application Support.                                                           |
+| R1-C05-02 | Derive routine settings. Require no administrator, YAML or system Python for staging.                                      |
+| R1-C05-03 | Create immutable native runtime generations.                                                                               |
+| R1-C05-04 | Separate releases, staging, acquisition history, persistent data, models, credential references and logs.                  |
+| R1-C05-05 | Use a versioned installation journal with synced atomic replacement.                                                       |
+| R1-C05-06 | Validate and seal a candidate before activation eligibility. C12 owns activation.                                          |
+| R1-C05-07 | Authenticate each file’s size, SHA-256 and mode in the release manifest.                                                   |
+| R1-C05-08 | Enforce safe extraction, ownership and containment at the destination.                                                     |
+| R1-C05-09 | Release the C04 cache lock before taking a bounded exclusive installation lock. Recheck state under lock.                  |
+| R1-C05-10 | Hand one inherited lock to the isolated Python coordinator. Prevent inheritance by services.                               |
+| R1-C05-11 | Reconcile disk state after interruption. Restart owned partial extraction from verified bytes.                             |
+| R1-C05-12 | Protect active and previous compatible generations. C12 and C15 own selection.                                             |
+| R1-C05-13 | Require release authorization and live compatibility evidence for rollback. Preserve TUF history.                          |
+| R1-C05-14 | Clean only positively identified obsolete resources. Defer retirement of installed generations until eligibility is known. |
+| R1-C05-15 | Exercise I01–I28 with fault injection, concurrency, offline checks and regression tests.                                   |
+
+![Private generation staging and handoff](../V2_r1_staging.png)
+
+[Editable staging diagram](r1_staging.drawio) · [Full size](../V2_r1_staging.png)
+
+![Reconciliation and rollback boundaries](../V2_r1_reconcile.png)
+
+[Editable recovery diagram](r1_reconcile.drawio) · [Full size](../V2_r1_reconcile.png)
 
 ## Accepted storage and orchestration decisions
 

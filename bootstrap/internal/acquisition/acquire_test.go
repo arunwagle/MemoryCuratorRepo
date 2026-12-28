@@ -51,7 +51,7 @@ func setup(t *testing.T) *fixture {
 	a := keys(t)
 	c := Compatibility{"macos-arm64", digest([]byte("lock")), "14", "0.1.0", "3.12", "17", "vector", "server", "sdk", "sql", "temporal", "visibility", "worker", "workflow", "reader"}
 	x := &fixture{a: a, c: Controller{policy{root: a.root(t, 1), build: "fixture", release: 2, compat: c}}, q: Request{Cache: directory(t), Kit: directory(t)}}
-	x.m = Manifest{Schema: 1, Release: 2, MinimumSafe: 1, Build: "fixture", Requires: c, Artifact: "runtime.zip", SBOMDigest: digest([]byte("sbom")), Files: map[string]string{"bin/tool": "0755"}, Expanded: 7}
+	x.m = Manifest{Schema: 2, Release: 2, MinimumSafe: 1, Build: "fixture", Requires: c, Artifact: "runtime.zip", SBOMDigest: digest([]byte("sbom")), Files: map[string]File{"bin/tool": {"0755", 7, digest([]byte("fixture"))}}, Expanded: 7}
 	x.issue(t, 2, time.Now().Add(time.Hour), archive(t, "bin/tool", 0755))
 	return x
 }
@@ -193,7 +193,7 @@ func TestReject(t *testing.T) {
 				} else {
 					mode = 0777
 				}
-				x.m.Files = map[string]string{name: "0755"}
+				x.m.Files = map[string]File{name: x.m.Files["bin/tool"]}
 				x.issue(t, 2, time.Now().Add(time.Hour), archive(t, name, mode))
 			case "A18":
 				x.m.Expanded = 1
@@ -312,5 +312,27 @@ func TestConnected(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestReopenAfterAcquisition(t *testing.T) {
+	x := setup(t)
+	x.run(t, nil)
+	x.q.Kit = nil
+	x.q.Offline = true
+	r, e := x.c.Acquire(t.Context(), x.q)
+	must(t, e)
+	f, _, e := r.OpenVerified(t.Context())
+	must(t, e)
+	f.Close()
+	forged := r
+	forged.Manifest.Release++
+	if _, _, e = forged.OpenVerified(t.Context()); e != invalid {
+		t.Fatal("changed manifest accepted")
+	}
+	must(t, x.q.Cache.Remove(r.Digest))
+	must(t, x.q.Cache.WriteFile(r.Digest, []byte("changed"), 0600))
+	if _, _, e = r.OpenVerified(t.Context()); e != invalid {
+		t.Fatal("changed cache accepted")
 	}
 }
