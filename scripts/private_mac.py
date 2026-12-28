@@ -343,39 +343,9 @@ def main():
                 )
             )
             return 0
-        if args.action == "create":
-            workspace = private(root / "collections")
-            runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.cli import main;sys.exit(main())"
-            command = [
-                python,
-                "-I",
-                "-B",
-                "-c",
-                runner,
-                HERE.parent,
-                "create",
-                args.folder,
-            ]
-            if args.only:
-                command += ["--only", args.only]
-            if args.stage:
-                command += ["--stage", args.stage]
-            return subprocess.run(
-                [
-                    "/usr/bin/sandbox-exec",
-                    "-p",
-                    "(version 1)(allow default)(deny network*)",
-                    *command,
-                ],
-                cwd=workspace,
-                env={
-                    **ENV,
-                    "HOME": str(home),
-                    "OMP_NUM_THREADS": "1",
-                    "OPENBLAS_NUM_THREADS": "1",
-                },
-                check=False,
-            ).returncode
+        action = args.action
+        if action == "create" and args.stage:
+            action = "finish" if args.stage == "deliver" else args.stage
         runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.private import main;sys.exit(main())"
         return subprocess.run(
             [
@@ -386,7 +356,7 @@ def main():
                 runner,
                 HERE.parent,
                 base,
-                args.action,
+                action,
                 args.folder,
                 args.only or "all",
             ],

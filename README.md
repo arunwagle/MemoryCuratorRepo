@@ -20,7 +20,9 @@ Download a trusted copy of this repository and open the extracted folder in Term
 /usr/bin/python3 -IB scripts/private_mac.py create "/path/to/your/collection"
 ```
 
-Setup is automatic. The first run needs about 343 MB of downloads and 5 GiB of free space plus room for your media. No Apple developer membership or cloud account is required. Media processing runs offline. The [private Mac guide](docs/v2/PRIVATE_MAC.md) covers optional models, review limits, offline setup and the experimental durable studio.
+Setup is automatic. The first run needs about 343 MB of downloads and 5 GiB of free space plus room for your media. No Apple developer membership or cloud account is required. The private Mac command and repository skill use the V2 studio with local PostgreSQL, Temporal and Keychain. Renderers work offline.
+
+**For reviewed video, use the skill.** A direct CLI request without a grounded story leaves narrative first cuts in the private workspace. The current Mac profile holds audible mixes without verified speech analysis. It can deliver eligible books and archives independently. See the [Mac workflow and limitations](docs/v2/PRIVATE_MAC.md).
 
 <details>
 <summary>First run on a new computer</summary>
@@ -39,7 +41,7 @@ The skill may download speech and vision models on the first run. If a model is 
 
 ## What you get
 
-The agent builds the editions your footage supports. Find them in `MemoryCurator Output/Edition 01/` inside your trip folder. Each new delivery gets its own numbered folder.
+The agent builds the editions your footage supports. Find them in `MemoryCurator Output/Edition 01/` inside your trip folder. An unchanged V2 retry checks and reuses the existing edition. A new delivery receives a new number.
 
 | Edition            | What’s inside                                                                          |
 | ------------------ | -------------------------------------------------------------------------------------- |
@@ -74,7 +76,7 @@ The agent then **reviews private drafts** for missing days, repeated footage, aw
 
 ## Privacy and originals
 
-The standard CLI keeps drafts, transcripts and working files in `.hikes/` in the repository. The private Mac launcher stores them under `~/Library/Application Support/MemoryCurator Source/collections/.hikes/`. It leaves originals in place and never posts to social media.
+The compatibility CLI uses `.hikes/` in its working directory. The Mac V2 workflow stores plans, drafts and reviews under `~/Library/Application Support/MemoryCurator Source/installation/studio/`. It leaves originals in place and never posts to social media.
 
 **Keep the Time Capsule private.** It can contain names, sign text and conversations. It includes previews and references, so keep your original media and backups.
 

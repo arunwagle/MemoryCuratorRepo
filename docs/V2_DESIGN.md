@@ -714,7 +714,7 @@ Preserve the existing [editorial tests](../tests/test_editorial.py), [safeguards
 
 ### Current checkpoint
 
-The [end-to-end development review](v2/IMPLEMENTATION_REVIEW.md) covers the Apple Silicon service stack, synthetic media production, review controls and remaining release requirements. The existing media commands remain the default.
+The [end-to-end development review](v2/IMPLEMENTATION_REVIEW.md) covers the Apple Silicon service stack, synthetic media production, review controls and remaining release requirements. The [Mac private source profile](v2/PRIVATE_MAC.md) routes the repository skill and CLI through the durable coordinator on Apple Silicon. Public release and automatic legacy migration remain gated.
 
 The [eighteen PostgreSQL decisions](v2/R1_LOCAL_FOUNDATIONS.md#accepted-postgresql-decisions) govern private storage. [C07 development evidence](v2/C07_POSTGRES.md) covers Apple Silicon with disposable databases. [C08 application persistence](v2/C08_PERSISTENCE.md) adds twenty decisions, transactional migrations and idempotent SQL results. Linux remains unverified.
 

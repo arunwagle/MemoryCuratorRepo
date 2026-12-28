@@ -28,9 +28,9 @@ async def production_worker(client, studio, experience):
         ):
 
             async def submit(operation, stage, products):
-                if stage not in {"prepare", "deliver"} or not set(products) <= set(
-                    PRODUCTS
-                ):
+                if stage not in {"plan", "prepare", "deliver"} or not set(
+                    products
+                ) <= set(PRODUCTS):
                     raise Hold("invalid_scope")
                 name = f"{queue}/{operation.hex}/{stage}"
                 studio.store.append(

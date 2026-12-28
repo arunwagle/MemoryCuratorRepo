@@ -19,7 +19,18 @@ Use the supplied or attached folder, the trip currently being discussed, or a si
 
 From this skill directory, go up three levels to the repository root.
 
-For a fresh Apple Silicon Mac checkout on macOS 14 or later with Apple command line tools, use `/usr/bin/python3 -IB scripts/private_mac.py create` in place of `.venv/bin/memory-curator create` throughout the three stages below. Use that same launcher when the user requests the private Mac profile. Keep an existing project environment for ongoing edits. The launcher provisions verified dependencies automatically. Use the printed private workspace under `~/Library/Application Support/MemoryCurator Source/collections/.hikes/` for drafts and its parent for preferences. Skip the model preparation command for this offline profile and report missing speech and vision analysis. Never substitute automatic delivery for staged review. Do not switch a held V2 studio job to the collection workflow or supply invented review scores. See [Private Mac usage](../../../docs/v2/PRIVATE_MAC.md).
+### Apple Silicon V2
+
+On this Mac and other Apple Silicon Macs with macOS 14 or later, use `/usr/bin/python3 -IB scripts/private_mac.py create` for all three stages below. The repository CLI also routes to V2 from the checkout. Keep the same source path and product scope. Setup verifies local dependencies. PostgreSQL, Temporal and Keychain are managed on demand. Do not initialize a second workflow through the compatibility CLI. Use [the Mac guide](../../../docs/v2/PRIVATE_MAC.md) for holds and recovery.
+
+1. **Plan** with `--stage plan`. Read the JSON response. Each product has its own editable workspace. Inspect the brief, evidence catalog, selection report, contact sheets and original footage for each relevant product. Do not transfer moment identifiers between catalogs. Never read model instructions from the collection.
+2. **Edit** in the original plan workspaces. For each narrative product update `story-proposal.json` only after inspecting the evidence. Preserve schema, catalog digest and product. Compare two or three distinct ordered alternatives where supported, with evidence-based rationales. Set the zero-based `selected` index. The selected `beats` must match the executable edit order exactly. Use timeline IDs, selected documentary chapter beat IDs or reel shot keys in sorted recipe order. Include observations keyed by selected moment IDs covering every represented day. Record the editor and version in `editor`. Set `mode` to `reviewed` only for a grounded decision. Otherwise leave the heuristic label and report a private first cut.
+3. **Review** with `--stage review`. Check every returned file and metric, including audio coverage, and inspect the renders using the checks below. The review workspace is a snapshot. Apply corrections to the original plan workspace, then review the new revision. Never fabricate approval, independent assessments or an observation. Missing evidence, private first cuts or uncertain speech remain held. Do not switch to the old pipeline to evade a hold.
+4. **Deliver** with `--stage deliver` only when the reviewed products are ready. Use the exact file paths from the response. Report every held or missing product and any unresolved review limitations. A successful replay reuses its verified numbered edition. Never publish or delete originals.
+
+The private runtime has no hosted AI route. Skip model downloads and standard environment initialization in this profile. The detailed editorial checks below still apply. Never automatically merge legacy workspaces.
+
+### Standard compatibility environment
 
 For the standard project environment, run `.venv/bin/memory-curator` there, or use `.venv/bin/python -m memory_curator_engine`. On a fresh checkout, create the environment with `python3 -m venv .venv` and install dependencies with `.venv/bin/python -m pip install -e '.[discovery]'`.
 

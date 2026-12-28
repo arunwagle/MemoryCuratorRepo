@@ -21,8 +21,10 @@ from ..common.media import inputs
 from ..discovery.index import fingerprint
 from ..operations.postgres_identity import Hold, atomic, private_dir
 from ..operations.resources import Budget, Ledger, capacity
+from . import contracts
 from .audio import direct, verified_mix
 from .editor import Evidence, ExecutiveProducer
+from .memory import index_catalog
 from .quality import Evaluation, require_quality, technical
 from .storage import digest
 
@@ -39,22 +41,37 @@ def render(source, work, stage, product, timeout):
     """Dedicated process group. No shell, inherited API credentials or network."""
     if sys.platform != "darwin":
         raise Hold("unverified_platform")
-    runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.cli import main;sys.exit(main())"
+    if (
+        product not in PRODUCTS
+        or stage not in ("plan", "review")
+        or source.resolve() != source
+        or work.resolve() != work
+        or source.is_relative_to(work)
+        or work.is_relative_to(source)
+    ):
+        raise Hold("scope_denied")
+    # Only these two renderer actions are exposed. The worker cannot request delivery.
+    runner = """import sys
+from pathlib import Path
+sys.path.insert(0,sys.argv.pop(1))
+from memory_curator_engine.automatic import create
+source,product,stage=sys.argv[1:]
+sys.exit(create(Path(source),Path.cwd(),False,only=product,stage=stage))
+"""
     cmd = [
         "/usr/bin/sandbox-exec",
+        "-D",
+        "WORK=" + str(work),
         "-p",
-        "(version 1)(allow default)(deny network*)",
+        '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath (param "WORK")) (literal "/dev/null"))',
         sys.executable,
         "-I",
         "-B",
         "-c",
         runner,
         str(Path(__file__).resolve().parents[2]),
-        "create",
         str(source),
-        "--only",
         product,
-        "--stage",
         stage,
     ]
     env = {
@@ -66,7 +83,9 @@ def render(source, work, stage, product, timeout):
         "OPENBLAS_NUM_THREADS": "1",
         "LC_ALL": "C",
     }
-    _spawn(cmd, work, env, timeout)
+    with tempfile.TemporaryDirectory(dir=work, prefix=".render-") as scratch:
+        env["TMPDIR"] = scratch
+        _spawn(cmd, work, env, timeout)
 
 
 def _spawn(cmd, work, env, timeout):
@@ -145,6 +164,10 @@ class Studio:
             and fingerprint(work / "story.json") != payload["story"]
         ):
             raise Hold("story_changed")
+        if payload.get("contracts") != contracts.bindings(folder) or payload.get(
+            "governance"
+        ) != digest(contracts.POLICY):
+            raise Hold("contract_changed")
         outputs = editorial.reviewed_files(folder)
         for name, decision in payload["audio"].items():
             outputs[name] = verified_mix(outputs[name], work, decision)
@@ -158,34 +181,63 @@ class Studio:
             technical(path)
         return outputs
 
-    def prepare(self, key, product):
+    def plan(self, key, product):
+        return self.prepare(key, product, plan_only=True)
+
+    def prepare(self, key, product, *, plan_only=False):
         with self.workspace(key, product) as work:
             row = self.store.latest(key, product)
             current = snapshot(self.source)
             if row and row["stage"] != "requested":
                 self._verify(work, row["payload"])
                 return row["payload"]["revision"]
-            self.store.append(
-                key,
-                product,
-                1,
-                "requested",
-                {"source": current, "policy": "private-v1"},
-            )
+            if row and row["payload"]["source"] != current:
+                raise Hold("source_changed")
             ledger = Ledger(self.root.parent, capacity(self.root))
             reservation = uuid5(self.store.tenant, key.hex + product)
             ledger.reserve(reservation, Budget(1, 1024, 512, 1, 0, 1))
             try:
-                return self._build(key, product, work, current)
+                if not row:
+                    folder = self._plan(work, product, current)
+                    data = contracts.plan(folder, product, current)
+                    scope = self.store.latest(
+                        key, "scope-plan" if plan_only else "scope-prepare"
+                    )
+                    if scope:
+                        index_catalog(
+                            self.store,
+                            UUID(scope["payload"]["experience"]),
+                            key,
+                            product,
+                            data,
+                        )
+                    self.store.append(
+                        key,
+                        product,
+                        1,
+                        "requested",
+                        {
+                            "source": current,
+                            "policy": "private-v1",
+                            "workspace": folder.name,
+                            "catalog": data["revision"],
+                        },
+                    )
+                    row = self.store.latest(key, product)
+                info = row["payload"]
+                if plan_only:
+                    return info["catalog"]
+                folder = work / ".hikes" / info["workspace"]
+                if folder.resolve() != folder or folder.parent != work / ".hikes":
+                    raise Hold("unsafe_workspace")
+                return self._build(key, product, work, current, folder, info["catalog"])
             finally:
                 ledger.release(reservation, confirmed=True)
 
-    def _build(self, key, product, work, current):
+    def _plan(self, work, product, current):
         render(self.source, work, "plan", product, 180)
         (folder,) = (work / ".hikes").glob("auto-*")
         analysis = folder / "knowledge.json"
-        first_cut = True
-        story = None
         if analysis.exists() and product in ("reels", "timeline", "documentary"):
             data = json.loads(analysis.read_bytes())
             items = [
@@ -195,7 +247,6 @@ class Studio:
             if items:
                 producer = ExecutiveProducer()
                 plan = producer.propose(items, self.specialist)
-                first_cut = plan.first_cut or product != "reels"
                 atomic(
                     work / "story.json",
                     json.dumps(
@@ -207,7 +258,6 @@ class Studio:
                         }
                     ).encode(),
                 )
-                story = fingerprint(work / "story.json")
                 if product == "reels":
                     order = {
                         moment.key: i
@@ -225,7 +275,19 @@ class Studio:
                         }
                         atomic(recipe, json.dumps(edit).encode())
                     atomic(folder / "stories.json", json.dumps(stories).encode())
+        return folder
+
+    def _build(self, key, product, work, current, folder, expected):
+        first_cut = contracts.compile_plan(folder, product, current, expected)
+        story = (
+            fingerprint(work / "story.json") if (work / "story.json").exists() else None
+        )
         render(self.source, work, "review", product, 300)
+        for name, expected_hash in contracts.load(folder / "render-plan.json")[
+            "inputs"
+        ].items():
+            if fingerprint(folder / name) != expected_hash:
+                raise Hold("render_input_changed")
         outputs = editorial.reviewed_files(folder)
         audio = {
             name: direct(path, work, self.audio_model)
@@ -235,6 +297,8 @@ class Studio:
         for name, decision in audio.items():
             outputs[name] = verified_mix(outputs[name], work, decision)
         payload = {
+            "contracts": contracts.bindings(folder),
+            "governance": digest(contracts.POLICY),
             "audio": audio,
             "workspace": folder.name,
             "source": current,
@@ -250,6 +314,19 @@ class Studio:
         self.store.append(key, product, 2, "draft", payload)
         return payload["revision"]
 
+    def _measurements(self, key, product, revision):
+        checks = self.store.latest(key, "checks-" + product)
+        if not checks:
+            return None
+        record = checks["payload"]
+        if (
+            checks["stage"] != "assessed"
+            or record["revision"] != revision
+            or record["policy"] != digest(contracts.POLICY)
+        ):
+            raise Hold("stale_assessment")
+        return record["metrics"]
+
     def approve(self, key, product, revision, reviewer, evaluations):
         """Trusted review boundary, deliberately absent from workflow activities."""
         with self.workspace(key, product) as work:
@@ -261,18 +338,22 @@ class Studio:
                 or type(reviewer) is not UUID
             ):
                 raise Hold("stale_review")
-            require_quality(revision, evaluations)
+            if row["payload"]["first_cut"]:
+                raise Hold("first_cut_requires_editor")
+            measurements = self._measurements(key, product, revision)
+            require_quality(revision, evaluations, measurements=measurements)
             self._verify(work, row["payload"])
             approval = {
                 **row["payload"],
                 "reviewer": reviewer.hex,
+                "measurements": measurements,
                 "evaluations": [asdict(e) for e in evaluations],
             }
             revisions = private_dir(work / "approved", create=True)
             folder = work / ".hikes" / row["payload"]["workspace"]
             copies = {
                 name: json.loads((folder / name).read_bytes())
-                for name in editorial.signature(folder)
+                for name in [*editorial.signature(folder), *row["payload"]["contracts"]]
                 if not Path(name).is_absolute() and name.endswith(".json")
             }
             data = json.dumps(copies, sort_keys=True).encode()
@@ -290,6 +371,8 @@ class Studio:
             if not row or row["stage"] not in ("approved", "delivered"):
                 raise Hold("approval_required")
             payload = row["payload"]
+            if payload["first_cut"]:
+                raise Hold("first_cut_requires_editor")
             if payload["policy"] != "private-v1" or payload["product"] != product:
                 raise Hold("scope_denied")
             if (
@@ -297,9 +380,15 @@ class Studio:
                 != payload["archive"]
             ):
                 raise Hold("revision_conflict")
+            metrics = payload.get("measurements")
+            if metrics is not None and metrics != self._measurements(
+                key, product, payload["revision"]
+            ):
+                raise Hold("assessment_changed")
             require_quality(
                 payload["revision"],
                 [Evaluation(**item) for item in payload["evaluations"]],
+                measurements=metrics,
             )
             outputs = self._verify(work, payload)
             editions = private_dir(self.root / "editions", create=True)
@@ -338,11 +427,43 @@ class Studio:
     def execute(self, request: list[str]) -> str:
         try:
             operation, product, stage = request
-            handler = {"prepare": self.prepare, "deliver": self.deliver}[stage]
+            handler = {
+                "plan": self.plan,
+                "prepare": self.prepare,
+                "deliver": self.deliver,
+            }[stage]
             scope = self.store.latest(UUID(operation), "scope-" + stage)
             if not scope or product not in scope["payload"]["products"]:
                 raise Hold("scope_denied")
-            return handler(UUID(operation), product)
+            try:
+                return handler(UUID(operation), product)
+            except Hold as exc:
+                # Only stable reason codes are permitted in scoped event records.
+                if str(exc) in {
+                    "audio_model_required",
+                    "audio_review",
+                    "render_failed",
+                    "render_timeout",
+                    "source_changed",
+                    "stale_catalog",
+                    "invalid_alternatives",
+                    "selection_mismatch",
+                    "missing_observations",
+                    "missing_day_evidence",
+                    "missing_alternative",
+                    "ungrounded_story",
+                    "capacity_busy",
+                    "delivery_conflict",
+                    "first_cut_requires_editor",
+                }:
+                    self.store.append(
+                        UUID(operation),
+                        "hold-" + stage + "-" + product,
+                        1,
+                        "held",
+                        {"reason": str(exc)},
+                    )
+                raise
         except Exception as error:  # noqa: BLE001 - prevent filesystem details entering history
             raise ApplicationError(
                 "production_hold", non_retryable=not isinstance(error, BlockingIOError)

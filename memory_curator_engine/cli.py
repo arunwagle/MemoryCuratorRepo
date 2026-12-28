@@ -592,6 +592,23 @@ def main() -> int:
                 parser.error("Phase filters apply to custom YAML workflows only")
             args.folder, args.plan_only = project_root, not args.execute
             args.stage, args.only = None, None
+        # A repository invocation on Apple Silicon owns provisioning. Isolated
+        # renderer processes run in product workspaces and cannot recurse.
+        import platform
+        import sys
+        checkout = Path(__file__).resolve().parents[1]
+        launcher = checkout / "scripts/private_mac.py"
+        if (platform.system() == "Darwin" and platform.machine() == "arm64"
+                and (project_root == checkout or Path(sys.prefix).resolve() == checkout / ".venv")
+                and launcher.is_file()):
+            if not args.folder.is_dir():
+                parser.error(f"Missing collection folder: {args.folder}")
+            cmd = ["/usr/bin/python3", "-IB", str(launcher), "create", str(args.folder)]
+            if args.only:
+                cmd += ["--only", args.only]
+            if args.stage or args.plan_only:
+                cmd += ["--stage", args.stage or "plan"]
+            return subprocess.run(cmd, check=False).returncode
         from memory_curator_engine.automatic import create
         try:
             return create(args.folder, project_root, args.plan_only, stage=args.stage, only=args.only)

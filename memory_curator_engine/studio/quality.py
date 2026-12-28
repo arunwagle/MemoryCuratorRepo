@@ -14,24 +14,31 @@ class Evaluation:
     dimension: str
     assessor: str
     revision: str
-    score: int
+    score: int | None
     blocking: bool = False
 
 
-def require_quality(revision, evaluations):
+def require_quality(revision, evaluations, *, measurements=None):
     if len(evaluations) != len(DIMENSIONS) or {e.dimension for e in evaluations} != set(
         DIMENSIONS
     ):
         raise Hold("missing_assessment")
-    if len({e.assessor for e in evaluations}) != len(DIMENSIONS):
+    if len({e.assessor.strip().casefold() for e in evaluations}) != len(DIMENSIONS):
         raise Hold("assessment_independence")
     for e in evaluations:
         if (
             not e.assessor.strip()
             or e.revision != revision
             or e.blocking is not False
-            or type(e.score) is not int
-            or not 80 <= e.score <= 100
+            or (
+                not (type(e.score) is int and 80 <= e.score <= 100)
+                and not (
+                    e.score is None
+                    and measurements is not None
+                    and measurements.get(e.dimension)
+                    and e.assessor == "private-" + e.dimension + "-v1"
+                )
+            )
         ):
             raise Hold("quality_hold")
 

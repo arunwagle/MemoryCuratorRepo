@@ -36,7 +36,7 @@ class Vault:
 def inherited(cmd, work, env, timeout):
     if cmd[0] != "/usr/bin/sandbox-exec":
         raise ValueError("missing_sandbox")
-    return _spawn(cmd[3:], work, env, timeout)
+    return _spawn(cmd[5:], work, env, timeout)
 
 
 async def exercise(base, source):

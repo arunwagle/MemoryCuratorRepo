@@ -103,6 +103,29 @@ class Studio(ClusterCase):
         async def production():
             client = await service.start()
             async with production_worker(client, studio, uuid4()) as submit:
+                from memory_curator_engine.studio.contracts import (
+                    NARRATIVE,
+                    load,
+                    write,
+                )
+
+                planned = await submit(job, "plan", PRODUCTS)
+                self.assertNotIn("held", planned.values(), planned)
+                for product in NARRATIVE:
+                    with studio.workspace(job, product) as work:
+                        (folder,) = (work / ".hikes").glob("auto-*")
+                        path = folder / "story-proposal.json"
+                        proposal = load(path)
+                        chosen = proposal["alternatives"][proposal["selected"]]
+                        proposal.update(
+                            mode="reviewed",
+                            editor="synthetic-test",
+                            observations={
+                                k: "Generated monochrome texture"
+                                for k in chosen["beats"]
+                            },
+                        )
+                        write(path, proposal)
                 results = await submit(job, "prepare", PRODUCTS)
                 self.assertNotIn("held", results.values(), results)
                 for product, revision in results.items():
@@ -141,14 +164,11 @@ class Studio(ClusterCase):
 
         def inherited(cmd, work, env, timeout):
             self.assertEqual(
-                cmd[:3],
-                [
-                    "/usr/bin/sandbox-exec",
-                    "-p",
-                    "(version 1)(allow default)(deny network*)",
-                ],
+                cmd[:4], ["/usr/bin/sandbox-exec", "-D", "WORK=" + str(work), "-p"]
             )
-            return _spawn(cmd[3:], work, env, timeout)
+            self.assertIn("(deny network*)", cmd[4])
+            self.assertIn("(deny file-write*)", cmd[4])
+            return _spawn(cmd[5:], work, env, timeout)
 
         with patch("memory_curator_engine.studio.production._spawn", inherited):
             asyncio.run(asyncio.wait_for(production(), 420))

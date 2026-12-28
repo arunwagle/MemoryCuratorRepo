@@ -8,7 +8,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from uuid import UUID, uuid5
 
-from ..common.media import inputs
+from ..common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, inputs
 from ..operations.locking import coordinator
 from ..operations.postgres import Postgres
 from ..operations.postgres_identity import Hold, private_dir, read
@@ -16,6 +16,7 @@ from ..operations.resources import CORE, Ledger, capacity
 from ..operations.temporal import Temporal
 from ..persistence.schema import prepare_application
 from ..workers.production import production_worker
+from .coordinator import produce
 from .production import PRODUCTS, Studio, snapshot
 from .quality import Evaluation, require_quality
 from .storage import Store, digest, install
@@ -49,7 +50,7 @@ def approval(row, review):
 
 async def run(root, source, action, products, reviews=None):
     if (
-        action not in ("draft", "deliver")
+        action not in ("draft", "deliver", "plan", "review", "finish", "create")
         or not products
         or not set(products) <= set(PRODUCTS)
     ):
@@ -106,45 +107,19 @@ async def run(root, source, action, products, reviews=None):
         install(pg)
         store = Store(app, tenant)
         studio = Studio(store, source, workspace)
-        if action == "deliver":
-            checked = {}
-            for product in products:
-                row = store.latest(operation, product)
-                checked[product] = (row, approval(row, reviews[product]))
-            for product, (row, args) in checked.items():
-                if row["stage"] == "draft":
-                    studio.approve(operation, product, *args)
         service = Temporal(pg, pg.runtime.parent / "temporal")
         cleanup.callback(service.stop)
         client = await service.start()
         async with production_worker(client, studio, experience) as submit:
-            results = await submit(
-                operation, "prepare" if action == "draft" else "deliver", products
+            return await produce(
+                studio,
+                submit,
+                uuid5(operation, "studio-v2"),
+                action,
+                products,
+                reviews=reviews,
+                validate_review=approval,
             )
-        report = {}
-        for product in products:
-            row = store.latest(operation, product)
-            revision = results.get(product)
-            if not row or not revision or revision == "held":
-                report[product] = {"state": "held"}
-                continue
-            if row["payload"]["revision"] != revision:
-                raise Hold("revision_conflict")
-            with studio.workspace(operation, product) as work:
-                outputs = studio._verify(work, row["payload"])
-            if action == "deliver":
-                if row["stage"] != "delivered":
-                    raise Hold("missing_receipt")
-                studio.deliver(operation, product)
-                edition = studio.root / "editions" / (operation.hex + "-" + product)
-                outputs = {name: edition / name for name in outputs}
-            report[product] = {
-                "state": row["stage"],
-                "revision": revision,
-                "first_cut": row["payload"]["first_cut"],
-                "files": {name: str(path) for name, path in outputs.items()},
-            }
-        return report
 
 
 def main():
@@ -160,9 +135,43 @@ def main():
             if len(data) > 65536:
                 raise Hold("invalid_review")
             reviews = json.loads(data)
+        if only == "all":
+            extensions = {p.suffix.lower() for p in inputs(Path(folder))}
+            products = tuple(
+                p
+                for p in PRODUCTS
+                if p == "capsule"
+                or (
+                    extensions
+                    & (PHOTO_EXTENSIONS if p == "albums" else VIDEO_EXTENSIONS)
+                )
+            )
+        print(
+            json.dumps(
+                {
+                    "provider": "local",
+                    "maximum_api_cost_usd": 0,
+                    "publication": False,
+                    "products": products,
+                }
+            ),
+            file=sys.stderr,
+            flush=True,
+        )
         report = asyncio.run(run(Path(base), Path(folder), action, products, reviews))
         print(json.dumps(report, indent=2))
-        return 3 if any(item["state"] == "held" for item in report.values()) else 0
+        return (
+            3
+            if any(
+                item["state"] == "held"
+                or (
+                    action in ("create", "finish", "deliver")
+                    and item["state"] != "delivered"
+                )
+                for item in report.values()
+            )
+            else 0
+        )
     except Exception as exc:  # noqa: BLE001 - avoid leaking media or driver errors
         print(
             json.dumps(
