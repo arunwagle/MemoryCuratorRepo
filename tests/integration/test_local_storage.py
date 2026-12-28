@@ -1,6 +1,7 @@
 """Apple Silicon only, disposable C07 fixture. No user data or real keychain."""
 
 import fcntl
+import hashlib
 import json
 import os
 import platform
@@ -42,12 +43,23 @@ class Vault:
     SOURCE and platform.system() == "Darwin" and platform.machine() == "arm64",
     "set MC_TEST_PG to the verified Apple Silicon fixture",
 )
-class Contracts(unittest.TestCase):
+class ClusterCase(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="C07 private ")
         self.root = Path(self.temp.name).resolve()
         state = self.root / "state"
         state.mkdir(mode=0o700)
+        from memory_curator_engine.persistence.schema import ASSETS, TARGET
+
+        self.manifest = json.dumps(
+            {
+                "Release": 1,
+                "SHA256": "c" * 64,
+                "Requires": {"ApplicationSchema": TARGET},
+                "Files": {"migrations/" + k: {"SHA256": v} for k, v in ASSETS.items()},
+            }
+        ).encode()
+        manifest_digest = hashlib.sha256(self.manifest).hexdigest()
         journal = {
             "schema_version": 1,
             "installation_id": "a" * 32,
@@ -57,7 +69,7 @@ class Contracts(unittest.TestCase):
             "candidate_generation": "b" * 32,
             "phase": "staged",
             "artifact_sha256": "c" * 64,
-            "manifest_sha256": "d" * 64,
+            "manifest_sha256": manifest_digest,
             "release": 1,
         }
         path = state / "installation.json"
@@ -67,7 +79,9 @@ class Contracts(unittest.TestCase):
         shutil.copytree(SOURCE, self.runtime)
         marker = self.runtime.parent / "generation.json"
         marker.write_text(
-            json.dumps(["a" * 32, "b" * 32, "d" * 64, "c" * 64], separators=(",", ":"))
+            json.dumps(
+                ["a" * 32, "b" * 32, manifest_digest, "c" * 64], separators=(",", ":")
+            )
         )
         marker.chmod(0o400)
         for name in ("loopback.cnf", "pg_hba.conf"):
@@ -99,6 +113,196 @@ class Contracts(unittest.TestCase):
                 timeout=20,
             )
         self.temp.cleanup()
+
+    def application(self):
+        from memory_curator_engine.persistence.schema import prepare_application
+
+        runtime = prepare_application(self.pg, self.manifest)
+        self.addCleanup(runtime.close)
+        return runtime
+
+    def sample(self):
+        from uuid import uuid4
+
+        from memory_curator_engine.persistence.probe import Probe, Reference
+
+        def file(name, data):
+            path = self.root / name
+            path.write_bytes(data)
+            return Reference(
+                uuid4(), len(data), hashlib.sha256(path.read_bytes()).hexdigest()
+            )
+
+        return Probe(
+            uuid4(),
+            file("original", b"original-media\x00"),
+            file("render", b"rendered-media"),
+            "sunny mountain",
+            (1, 2, 3),
+        )
+
+
+class Contracts(ClusterCase):
+    def test_schema(self):
+        import psycopg
+        from alembic import command
+
+        from memory_curator_engine.persistence import schema
+        from memory_curator_engine.persistence.engine import _migration
+
+        pg = self.pg
+        ident = pg.ensure_cluster()
+        with self.assertRaisesRegex(Hold, "manifest_mismatch"):
+            schema.prepare_application(pg, self.manifest + b" ")
+        with tempfile.TemporaryDirectory() as temp:
+            copy = Path(temp) / "assets"
+            shutil.copytree(schema.SOURCE, copy)
+            with patch.object(schema, "SOURCE", copy):
+                extra = copy / "versions/0002_extra.py"
+                extra.write_text("raise AssertionError")
+                with self.assertRaisesRegex(Hold, "assets_changed"):
+                    self.application()
+                extra.unlink()
+                (copy / "env.py").write_text("raise AssertionError")
+                with self.assertRaisesRegex(Hold, "assets_changed"):
+                    self.application()
+
+        upgrade = command.upgrade
+
+        def interrupted(*args):
+            upgrade(*args)
+            raise OSError
+
+        with patch.object(command, "upgrade", interrupted), self.assertRaises(Hold):
+            self.application()
+        with _migration(pg, ident) as db:
+            self.assertIsNone(
+                db.exec_driver_sql("SELECT to_regnamespace('mc_probe')").scalar()
+            )
+            with ThreadPoolExecutor(1) as pool:
+
+                def compete():
+                    with _migration(pg, ident):
+                        return True
+
+                future = pool.submit(compete)
+                from sqlalchemy.exc import OperationalError
+
+                with self.assertRaises(OperationalError) as timeout:
+                    future.result(timeout=8)
+                self.assertEqual(timeout.exception.orig.sqlstate, "55P03")
+        # SQL committed, but the ready marker was never acknowledged.
+        atomic = schema.atomic
+
+        def fail_ready(path, data):
+            if json.loads(data)[-2] == "ready":
+                raise OSError
+            atomic(path, data)
+
+        with patch.object(schema, "atomic", fail_ready), self.assertRaises(Hold):
+            self.application()
+        with patch.object(command, "upgrade", side_effect=AssertionError):
+            self.application()
+            self.application()
+        with pg.runtime_connection("memorycurator") as app:
+            for sql in (
+                "CREATE TABLE mc_probe.forbidden(id int)",
+                "DELETE FROM mc_probe.alembic_version",
+                "DELETE FROM mc_probe.operations",
+                "SET ROLE mc_app_owner",
+            ):
+                with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                    app.execute(sql)
+        with _migration(pg, ident) as db:
+            db.exec_driver_sql(
+                "INSERT INTO mc_probe.alembic_version VALUES ('unexpected')"
+            )
+        with self.assertRaisesRegex(Hold, "revision_mismatch"):
+            self.application()
+        with _migration(pg, ident) as db:
+            db.exec_driver_sql(
+                "DELETE FROM mc_probe.alembic_version WHERE version_num='unexpected'"
+            )
+            db.exec_driver_sql(
+                "UPDATE mc_probe.alembic_version SET version_num='future'"
+            )
+        with self.assertRaisesRegex(Hold, "revision_mismatch"):
+            self.application()
+        with _migration(pg, ident) as db:
+            db.exec_driver_sql("DROP SCHEMA mc_probe CASCADE")
+        with self.assertRaisesRegex(Hold, "schema_missing"):
+            self.application()
+
+    def test_l17(self):
+        """Application rows only. Workflow payload and manifest checks follow later."""
+        from dataclasses import replace
+
+        from memory_curator_engine.persistence.probe import persist
+
+        app = self.application()
+        probe = self.sample()
+        with self.assertRaises(Hold):
+            persist(app, replace(probe, source=b"media"))
+        with self.assertRaises(Hold):
+            persist(app, replace(probe, render=replace(probe.render, digest=b"media")))
+        self.assertEqual(persist(app, probe), probe.render)
+        row = app._transaction(
+            lambda db: db.exec_driver_sql("SELECT * FROM mc_probe.operations").one()
+        )
+        for name in ("source", "render"):
+            ref = getattr(probe, name)
+            self.assertEqual(
+                (
+                    getattr(row, name + "_id"),
+                    getattr(row, name + "_size"),
+                    getattr(row, name + "_digest"),
+                ),
+                (ref.id, ref.size, ref.digest),
+            )
+        self.assertFalse(any(isinstance(value, bytes) for value in row))
+        self.assertEqual(
+            hashlib.sha256((self.root / "original").read_bytes()).hexdigest(),
+            probe.source.digest,
+        )
+
+    def test_pool(self):
+        from contextlib import ExitStack
+
+        from memory_curator_engine.operations.postgres_roles import ADMIN
+        from memory_curator_engine.persistence.probe import _INSERT, persist
+
+        app = self.application()
+        probe = self.sample()
+        with app._engine.connect() as conn:
+            conn.execute(_INSERT, probe.parameters())
+        self.assertEqual(
+            app._transaction(
+                lambda db: db.exec_driver_sql(
+                    "SELECT count(*) FROM mc_probe.operations"
+                ).scalar()
+            ),
+            0,
+        )
+        with ExitStack() as stack:
+            for _ in range(4):
+                stack.enter_context(app._engine.connect())
+            with self.assertRaisesRegex(Hold, "database_busy"):
+                persist(app, probe)
+        pg = self.pg
+        with pg._connect(pg.inspect_cluster(), "memorycurator", ADMIN) as admin:
+            killed = admin.execute("""SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+                WHERE usename='mc_app_runtime' AND datname='memorycurator' AND state='idle'""").fetchall()
+            self.assertTrue(killed)
+        self.assertEqual(persist(app, probe), probe.render)
+        ref = pg._reference("mc_app_runtime")
+        self.vault.items[ref] = b"a" * 64
+        with self.assertRaisesRegex(Hold, "stale_database_binding"):
+            persist(app, probe)
+        with self.assertRaisesRegex(Hold, "pool_retired"):
+            persist(app, probe)
+        with self.assertRaises(Hold) as error:
+            self.application()
+        self.assertNotIn("a" * 64, str(error.exception))
 
     def test_l03(self):
         import psycopg

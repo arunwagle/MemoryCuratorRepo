@@ -1,4 +1,4 @@
-"""Reproduce the C07 macOS lab from a reviewed C02 probe archive, offline."""
+"""Reproduce the C07 and C08 macOS lab from a reviewed C02 probe archive, offline."""
 
 import argparse
 import platform
@@ -16,7 +16,7 @@ def main():
     parser.add_argument("archive", type=Path)
     archive = parser.parse_args().archive.resolve(strict=True)
     if platform.system() != "Darwin" or platform.machine() != "arm64":
-        parser.error("C07 requires an Apple Silicon development host")
+        parser.error("Storage qualification requires an Apple Silicon development host")
     raw, items = load_lock("macos-arm64")
     with tempfile.TemporaryDirectory(prefix="mc-c07-") as work:
         root = Path(work).resolve()
@@ -57,7 +57,7 @@ def main():
                 "-s",
                 "tests/integration",
                 "-p",
-                "test_local_storage.py",
+                "test_*.py",
                 "-v",
             ],
             cwd=LOCAL.parents[1],

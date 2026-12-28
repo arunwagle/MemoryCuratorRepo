@@ -78,6 +78,27 @@ def configuration(data):
     ).hexdigest()
 
 
+def connect_local(data, ident, db, role, secret, *, autocommit):
+    import psycopg
+
+    return psycopg.connect(
+        host=HOST,
+        hostaddr=HOST,
+        port=ident.port,
+        dbname=db,
+        user=role,
+        password=secret.decode(),
+        sslmode="verify-full",
+        sslrootcert=str(data / "server.crt"),
+        channel_binding="require",
+        require_auth="scram-sha-256",
+        gssencmode="disable",
+        connect_timeout=3,
+        options="-c statement_timeout=10000 -c lock_timeout=3000 -c idle_in_transaction_session_timeout=30000",
+        autocommit=autocommit,
+    )
+
+
 class Postgres:
     def __init__(self, root: Path, broker: Broker | None = None):
         if (
@@ -237,23 +258,8 @@ class Postgres:
         return ident
 
     def _connect(self, ident, db, role):
-        import psycopg
-
-        return psycopg.connect(
-            host=HOST,
-            hostaddr=HOST,
-            port=ident.port,
-            dbname=db,
-            user=role,
-            password=self._secret(role).decode(),
-            sslmode="verify-full",
-            sslrootcert=str(self.data / "server.crt"),
-            channel_binding="require",
-            require_auth="scram-sha-256",
-            gssencmode="disable",
-            connect_timeout=3,
-            options="-c statement_timeout=10000 -c lock_timeout=3000",
-            autocommit=True,
+        return connect_local(
+            self.data, ident, db, role, self._secret(role), autocommit=True
         )
 
     def _live(self, ident):

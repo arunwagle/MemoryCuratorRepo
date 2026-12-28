@@ -261,6 +261,41 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 [Editable lifecycle diagram](r1_postgres.drawio) · [Full size](../V2_r1_postgres.png)
 
+### Accepted application persistence decisions
+
+[C08 implementation and evidence](C08_PERSISTENCE.md) · R1-D03, D04 and D06 · Linux unverified
+
+| ID        | Decision                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| R1-C08-01 | Use SQLAlchemy 2.x and Psycopg 3 for application persistence.                                    |
+| R1-C08-02 | Start with Core and consider ORM mappings selectively as domain models mature.                   |
+| R1-C08-03 | Run synchronous SQL in bounded workers outside workflow code.                                    |
+| R1-C08-04 | Separate administrative, migration and application runtime connections.                          |
+| R1-C08-05 | Release installation ownership before routine transactions.                                      |
+| R1-C08-06 | Use Alembic only for the application database.                                                   |
+| R1-C08-07 | Bind approved revisions and migration asset hashes to the verified release.                      |
+| R1-C08-08 | Serialize migrations. Refuse unknown histories and automatic destructive changes.                |
+| R1-C08-09 | Use a dedicated qualification schema with explicit runtime privileges.                           |
+| R1-C08-10 | Application services own commit and rollback.                                                    |
+| R1-C08-11 | Keep media processing, file hashing and external calls outside short transactions.               |
+| R1-C08-12 | Use a stable application operation ID across attempts and workflow runs.                         |
+| R1-C08-13 | Resolve concurrent writes through uniqueness and canonical digest comparison.                    |
+| R1-C08-14 | Keep operation identity distinct from evidence cache keys and new creative revisions.            |
+| R1-C08-15 | Bound connection pools, pre-ping and roll back on return.                                        |
+| R1-C08-16 | Retire engines on endpoint, trust, process or credential change.                                 |
+| R1-C08-17 | Use Read Committed and bounded whole-transaction retries.                                        |
+| R1-C08-18 | Store only opaque external references, lineage and digests for media.                            |
+| R1-C08-19 | Initialize the approved schema without user credentials, environment variables or configuration. |
+| R1-C08-20 | Exercise S01–S35 on isolated PostgreSQL with faults, concurrency and regression checks.          |
+
+![Application-only migrations and runtime connections](../V2_r1_persistence.png)
+
+[Editable persistence diagram](r1_persistence.drawio) · [Full size](../V2_r1_persistence.png)
+
+![Transaction and replay outcomes](../V2_r1_idempotency.png)
+
+[Editable retry diagram](r1_idempotency.drawio) · [Full size](../V2_r1_idempotency.png)
+
 ### Ownership and credentials
 
 | Resource                                      | Sole owner of changes                                                                                            | Required invariant                                                                                                                                                                                          |

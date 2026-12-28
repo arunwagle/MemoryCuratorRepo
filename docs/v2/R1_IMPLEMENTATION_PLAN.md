@@ -1,10 +1,10 @@
 # R1 implementation plan
 
-[Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results) · [C04 secure acquisition](C04_ACQUISITION.md) · [C05 private installation](C05_INSTALLATION.md) · [C06 models and costs](C06_MODELS_AND_COSTS.md) · [C07 PostgreSQL](C07_POSTGRES.md)
+[Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results) · [C04 secure acquisition](C04_ACQUISITION.md) · [C05 private installation](C05_INSTALLATION.md) · [C06 models and costs](C06_MODELS_AND_COSTS.md) · [C07 PostgreSQL](C07_POSTGRES.md) · [C08 persistence](C08_PERSISTENCE.md)
 
 [Consolidated design](R1_LOCAL_FOUNDATIONS.md) · [22 acceptance cases](R1_LOCAL_FOUNDATIONS.md#acceptance-matrix) · [Qualification procedure](R1_QUALIFICATION.md)
 
-**Approved plan.** The maintainer accepted all 40 requirements and the 19-commit sequence. C01 through C07 are local development work. Checkpoint A is accepted for macOS only. R0 at `55af2a5` remains the compatibility reference. Preserve the existing CLI, skill, YAML support and media pipeline. No frontend, mandatory cloud, production workflow migration or disaster recovery work is included.
+**Approved plan.** The maintainer accepted all 40 requirements and the 19-commit sequence. C01 through C08 are local development work. Checkpoint A is accepted for macOS only. R0 at `55af2a5` remains the compatibility reference. Preserve the existing CLI, skill, YAML support and media pipeline. No frontend, mandatory cloud, production workflow migration or disaster recovery work is included.
 
 ## Dependency graph
 
