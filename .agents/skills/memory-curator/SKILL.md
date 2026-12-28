@@ -17,7 +17,11 @@ Use the supplied or attached folder, the trip currently being discussed, or a si
 
 ## Work from the repository
 
-From this skill directory, go up three levels to the repository root. Run `.venv/bin/memory-curator` there, or use `.venv/bin/python -m memory_curator_engine`. On a fresh checkout, create the environment with `python3 -m venv .venv` and install dependencies with `.venv/bin/python -m pip install -e '.[discovery]'`.
+From this skill directory, go up three levels to the repository root.
+
+For a fresh Apple Silicon Mac checkout on macOS 14 or later with Apple command line tools, use `/usr/bin/python3 -IB scripts/private_mac.py create` in place of `.venv/bin/memory-curator create` throughout the three stages below. Use that same launcher when the user requests the private Mac profile. Keep an existing project environment for ongoing edits. The launcher provisions verified dependencies automatically. Use the printed private workspace under `~/Library/Application Support/MemoryCurator Source/collections/.hikes/` for drafts and its parent for preferences. Skip the model preparation command for this offline profile and report missing speech and vision analysis. Never substitute automatic delivery for staged review. Do not switch a held V2 studio job to the collection workflow or supply invented review scores. See [Private Mac usage](../../../docs/v2/PRIVATE_MAC.md).
+
+For the standard project environment, run `.venv/bin/memory-curator` there, or use `.venv/bin/python -m memory_curator_engine`. On a fresh checkout, create the environment with `python3 -m venv .venv` and install dependencies with `.venv/bin/python -m pip install -e '.[discovery]'`.
 
 Use local speech and vision models when available. If the models are missing and connectivity permits, run `.venv/bin/python -c 'from memory_curator_engine.discovery.vision import prepare; prepare("tiny")'`. Continue with local fallback analysis offline. Keep media local.
 

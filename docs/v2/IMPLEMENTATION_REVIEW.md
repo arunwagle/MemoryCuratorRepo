@@ -4,6 +4,10 @@
 
 **Development build on Apple Silicon.** A disposable test drives a two-day collection through real PostgreSQL, Temporal and native media tools. Existing `create` requests retain their original behavior. No automatic migration, hosted inference, publication, installed production service or release approval has taken place. Linux remains unverified.
 
+## Private source builds
+
+The [private Mac launcher](PRIVATE_MAC.md) provisions the pinned dependencies from an extracted checkout. The collection command runs the existing engine offline. An explicit durable draft command runs the V2 worker separately, with review and delivery gated. Neither authorizes public distribution.
+
 ## Start with the end-to-end test
 
 Read [the production fixture](../../tests/integration/test_studio.py) alongside [the worker](../../memory_curator_engine/workers/production.py). The fixture generates two images and two clips and runs the same local builders used by the CLI. Each run creates a new temporary root and removes it on exit.
@@ -39,7 +43,7 @@ See the [Mac build, installer test and release boundaries](MAC_RELEASE.md).
 - [Studio SQL](../../memory_curator_engine/studio/storage.py) is an isolated development migration. Append-only events and row-level security protect scoped calls. The tenant selector is set by the trusted process. Granting arbitrary SQL access would invalidate this trust model. A three-dimensional pgvector fixture exercises hybrid retrieval, provenance filtering and deletion. Production embedding models, retention enforcement and the full governed memory lifecycle need qualification.
 - [Audio Intelligence and Audio Director](../../memory_curator_engine/studio/audio.py) accept timestamped multilingual speaker evidence from a provider. Unsupported or ambiguous speech holds the affected derivative. A synthetic test covers two languages, anonymous speakers, repeated intervals, muting and decoded leak checks. The fixture supplies labels. Real diarization, code-switch detection, contextual classification, subtitle and archive privacy, and audience-specific quality thresholds remain open.
 - [Migration](../../memory_curator_engine/studio/migration.py) inventories selected legacy JSON files and copies them into a separate immutable-by-convention shadow directory. It checks parity on rerun. Imported review notes confer no authority. Production migration, rollback and canary promotion remain blocked.
-- The production test invokes the worker directly under the lab controller. The normal CLI cannot route personal media to this experimental stack. A signed release, independently verified quality evidence, privacy and failure testing, real upgrade rehearsal and maintainer approval are required before cutover.
+- The production test invokes the worker directly under the lab controller. The existing collection CLI stays separate from the experimental studio. A signed release, independently verified quality evidence, privacy and failure testing, real upgrade rehearsal and maintainer approval are required before cutover.
 
 ## Reproduction and limitations
 
@@ -61,12 +65,14 @@ The independent lab must still demonstrate clean installation, network denial, r
 | Check                    | Apple Silicon result                                                                                                                                  |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Offline integration      | 41 passed, including restart and replay, both albums, reels, timeline, documentary, archive and interrupted receipt recovery                          |
-| Qualification unit tests | 21 passed, including incomplete and inconsistent report rejection                                                                                     |
+| Qualification unit tests | 26 passed, including source setup integrity and incomplete evidence rejection                                                                         |
 | Native launcher          | Four Go packages passed with loopback access and offline dependencies                                                                                 |
 | R0 compatibility         | 71 tests, 11 repeats and two decoded media smoke checks passed with zero skips                                                                        |
-| Packaging                | Built the source distribution and wheel, checked 100 Python modules and exercised both entry points outside the repository                            |
+| Packaging                | Built the source distribution and wheel, checked 101 Python modules and exercised both entry points outside the repository                            |
 | Release evidence         | Blocked as expected without a signed report                                                                                                           |
 | Mac installer            | Three native tests passed with temporary test keys and a synthetic credential broker. Both studio tests passed again under the installed interpreter. |
 | Offline speech           | Language detection passed for three synthetic clips. Both Spanish samples exceeded the provisional word error threshold. All clips held for review.   |
+
+The private source launcher passed fresh network acquisition, cached setup without Git metadata, offline archive setup and integrity verification. The installed collection command delivered seven synthetic artifacts across all five product types. The [source studio lab](../../scripts/exercise_private_mac.py) passed draft, missing-review rejection, private delivery and replay with a memory-only credential broker. These results do not cover the login Keychain or real-world speech.
 
 All 22 case methods are discoverable across integration and resilience suites. Development tests do not establish clean-host qualification. A production-signed kit, independent lab driver, protected key and both target reports remain prerequisites. Keep the original commands as the user-facing media path until all gates pass.

@@ -12,6 +12,16 @@ $memory-curator Use the photos and videos in "/path/to/my/trip".
 
 Replace the example path with your folder. Phone photos and GoPro clips can stay in separate subfolders. The agent uses capture times and any spoken day markers it finds. You don’t need to sort files, label days or write a configuration file.
 
+## Private use on Apple Silicon
+
+Download a trusted copy of this repository and open the extracted folder in Terminal. With macOS 14 or later and Apple's command line tools installed, run the following command.
+
+```sh
+/usr/bin/python3 -IB scripts/private_mac.py create "/path/to/your/collection"
+```
+
+Setup is automatic. The first run needs about 343 MB of downloads and 5 GiB of free space plus room for your media. No Apple developer membership or cloud account is required. Media processing runs offline. The [private Mac guide](docs/v2/PRIVATE_MAC.md) covers optional models, review limits, offline setup and the experimental durable studio.
+
 <details>
 <summary>First run on a new computer</summary>
 
@@ -64,7 +74,7 @@ The agent then **reviews private drafts** for missing days, repeated footage, aw
 
 ## Privacy and originals
 
-The agent keeps drafts, transcripts and working files in `.hikes/` in the repository. It leaves originals in place and never posts to social media.
+The standard CLI keeps drafts, transcripts and working files in `.hikes/` in the repository. The private Mac launcher stores them under `~/Library/Application Support/MemoryCurator Source/collections/.hikes/`. It leaves originals in place and never posts to social media.
 
 **Keep the Time Capsule private.** It can contain names, sign text and conversations. It includes previews and references, so keep your original media and backups.
 

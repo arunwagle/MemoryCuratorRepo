@@ -2,6 +2,8 @@
 
 [Implementation review](IMPLEMENTATION_REVIEW.md) · [Trust model](C03_BOOTSTRAP_REVIEW.md) · [Qualification procedure](R1_QUALIFICATION.md)
 
+For a private collection from source, use [the private Mac guide](PRIVATE_MAC.md). This procedure applies to the prebuilt distribution.
+
 **Status — development only.** The Mac can build and exercise a throwaway offline distribution. It has no provisioned Developer ID Application identity, authorized TUF root or independent lab key. Existing CLI and skill media requests stay on the existing implementation. No user media, login Keychain or hosted provider is needed for this lab. Linux remains unverified.
 
 ## Reproduce the development checks

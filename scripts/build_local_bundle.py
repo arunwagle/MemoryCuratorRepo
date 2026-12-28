@@ -17,7 +17,11 @@ TARGETS = json.loads((LOCAL / "targets.json").read_text())
 
 
 def digest(stream):
-    return hashlib.file_digest(stream, "sha256").hexdigest()
+    # The Apple command line tools may ship Python 3.9.
+    h = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        h.update(chunk)
+    return h.hexdigest()
 
 
 def load_lock(target):

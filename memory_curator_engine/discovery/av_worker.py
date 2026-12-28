@@ -11,7 +11,7 @@ from pathlib import Path
 def session():
     """Reuse one interpreter per batch so Whisper loads only once."""
     with subprocess.Popen(
-        [sys.executable, "-m", "memory_curator_engine.discovery.av_worker"],
+        [sys.executable, "-B", "-m", "memory_curator_engine.discovery.av_worker"],
         cwd=Path(__file__).resolve().parents[2],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,

@@ -42,13 +42,17 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def inventory(root):
-    tracked = set(
-        subprocess.check_output(
-            ["git", "ls-files", "-z", "--", "memory_curator_engine"],
-            cwd=ROOT,
-            text=True,
-        ).split("\0")
+def inventory(root, *, dependencies_only=False):
+    tracked = (
+        set()
+        if dependencies_only
+        else set(
+            subprocess.check_output(
+                ["git", "ls-files", "-z", "--", "memory_curator_engine"],
+                cwd=ROOT,
+                text=True,
+            ).split("\0")
+        )
     )
     for folder, prefix in [
         (root / "python", "python"),
@@ -56,6 +60,8 @@ def inventory(root):
         (root / "schemas", "temporal/schemas"),
         (ROOT / "memory_curator_engine", SITE),
     ]:
+        if dependencies_only and prefix == SITE:
+            continue
         for path in sorted(folder.rglob("*")):
             rel = path.relative_to(folder)
             if path.is_symlink() or not path.is_file():
