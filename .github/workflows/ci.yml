@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      evidence_run:
+        description: "Trusted lab artifact run ID for R1 candidate verification"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -81,3 +86,44 @@ jobs:
         run: |
           test "$BASE" = success
           test "$RELEASE" = success
+
+  r1-contracts:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install .
+          python scripts/check_r1.py --registry-only
+          python -m unittest discover -s tests/qualification
+          python -m unittest discover -s tests/integration -p 'test_local_resources.py'
+  r1-candidate:
+    name: R1 candidate evidence
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.evidence_run != ''
+    permissions:
+      contents: read
+      actions: read
+    needs: [r0-gate, r1-contracts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Require complete signed host observations on this candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_RUN: ${{ inputs.evidence_run }}
+          R0: ${{ needs.r0-gate.result }}
+          CONTRACTS: ${{ needs.r1-contracts.result }}
+        run: |
+          test "$R0" = success
+          test "$CONTRACTS" = success
+          [[ "$EVIDENCE_RUN" =~ ^[0-9]+$ ]]
+          gh run download "$EVIDENCE_RUN" --name "r1-$GITHUB_SHA" --dir "$RUNNER_TEMP/qualified"
+          python3 scripts/check_r1.py --verify "$RUNNER_TEMP/qualified"

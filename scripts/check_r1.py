@@ -1,4 +1,4 @@
-"""C01 inventory only. Never execute host tests or issue a phase pass."""
+"""Inventory or verify independently signed R1 host evidence."""
 
 import argparse
 import ast
@@ -74,7 +74,31 @@ def main():
         action="store_true",
         help="Check metadata only, without claiming execution",
     )
+    parser.add_argument(
+        "--verify", type=Path, help="Verify a signed candidate report and all evidence"
+    )
     args = parser.parse_args()
+    if args.verify:
+        if args.registry_only:
+            parser.error("Cannot combine registry and verification")
+        import subprocess
+
+        from evidence import verify
+
+        try:
+            summary = verify(args.verify)
+        except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
+            print(
+                json.dumps(
+                    {
+                        "qualification": "BLOCKED",
+                        "reason": "invalid_or_missing_evidence",
+                    }
+                )
+            )
+            return 1
+        print(json.dumps(summary, indent=2))
+        return 0
     try:
         cases = validate(json.loads(REGISTRY.read_text(encoding="utf8")))
         rows = inventory(cases, ROOT / "tests/integration")

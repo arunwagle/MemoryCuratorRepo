@@ -9,6 +9,11 @@ MemoryCurator uses the [MIT license](../LICENSE). Review these items before each
 - [ ] Check publication rights for sample media, documentation assets and bundled models.
 - [ ] Verify the [security policy](../SECURITY.md) and private reporting route.
 
+## V2 release governance
+
+- [ ] Require [signed qualification evidence](v2/R1_QUALIFICATION.md) for the exact candidate and both targets before V2 promotion. Confirm the R0 gate and R1 candidate evidence job succeeded. Missing, cancelled and skipped results block promotion.
+- [ ] Review privacy, quality, migration, rollback and resource measurements independently. Record the maintainer, disposition, candidate and report digest. Engineering success alone grants no publishing permission.
+
 ## Installation and testing
 
 - [ ] Follow the [development setup](../CONTRIBUTING.md#development-setup) in a clean environment.
