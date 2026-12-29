@@ -46,7 +46,9 @@ def narrative(folder, payload, outputs):
                 and changes != sorted(changes, key=lambda d: int(d.split()[1]))
             ):
                 raise Hold("timeline_order")
-        planned = load(folder / "render-plan.json").get("measurements")
+        render_plan = load(folder / "render-plan.json")
+        framing = render_plan.get("reel_framing", {})
+        planned = render_plan.get("measurements")
         if planned:
             import av
 
@@ -65,8 +67,12 @@ def narrative(folder, payload, outputs):
                 abs(a - b) > 0.1 for a, b in zip(actual, measured["durations"])
             ):
                 raise Hold("render_duration_mismatch")
-            return measured
-        return {"days": len(days), "shots": len(shots)}
+            return {**measured, **({"reel_framing": framing} if framing else {})}
+        return {
+            "days": len(days),
+            "shots": len(shots),
+            **({"reel_framing": framing} if framing else {}),
+        }
     if product in ("albums", "slideshows"):
         book = load(folder / "albums/book.json")
         if (
@@ -144,9 +150,11 @@ def narrative(folder, payload, outputs):
         return {"indexed": len(rows)}
 
 
-def visual(folder, outputs):
+def visual(folder, outputs, *, reels=False):
     import av
     import numpy as np
+
+    from .framing import check_frame
 
     checked = 0
     for name, path in outputs.items():
@@ -183,6 +191,10 @@ def visual(folder, outputs):
                 raise Hold("incomplete_visual_scan")
             step = max(1, media.streams.video[0].frames // 120)
             for i, frame in enumerate(media.decode(video=0)):
+                if reels:
+                    check_frame(frame)
+                    checked += 1
+                    continue
                 if i % step:
                     continue
                 pixels = frame.reformat(
@@ -265,7 +277,7 @@ def evaluate(studio, key, product, row):
         folder = work / ".hikes" / payload["workspace"]
         observations = {
             "narrative": narrative(folder, payload, outputs),
-            "visual": visual(folder, outputs),
+            "visual": visual(folder, outputs, reels=product == "reels"),
             "audio": audio(payload, outputs),
             "authenticity": authenticity(studio.source, folder),
         }

@@ -93,7 +93,11 @@ def plan(data, story, edit):
             raise ValueError(f"At most three panels per shot at {mid}")
         for name, start, center in layers:
             src = data["sources"][name]
-            if edit.get("landscape") and src.get("widescreen") is False:
+            if (
+                edit.get("landscape")
+                and not opts.get("full_frame")
+                and src.get("widescreen") is False
+            ):
                 raise ValueError(
                     f"Choose a full-width 16:9 recording instead of {name}"
                 )
@@ -250,7 +254,19 @@ def video(root, work, shot, edit, output, *, title_card=None):
         inputs.extend(
             ["-ss", start, "-t", duration + 0.15, "-threads", 2, "-i", root / name]
         )
-        if edit.get("landscape"):
+        if shot.get("full_frame"):
+            width, height = (1920, 1080) if edit.get("landscape") else (1080, 1920)
+            cy = shot.get("center_y", 0.5)
+            if not isinstance(cy, (float, int)) or not 0 <= cy <= 1:
+                raise ValueError("Invalid vertical framing")
+            delta = shot.get("end_center", c) - c
+            cx = f"({c}+({delta})*(1-cos(PI*t/{duration}))/2)"
+            framing = (
+                f"scale={width}:{height}:force_original_aspect_ratio=increase:force_divisible_by=2,"
+                f"crop={width}:{height}:'max(0,min(iw-ow,iw*{cx}-ow/2))':"
+                f"'max(0,min(ih-oh,ih*{cy}-oh/2))'"
+            )
+        elif edit.get("landscape"):
             framing = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2"
         elif shot.get("detail") and i == 0:
             framing = "scale=1080:608:force_original_aspect_ratio=decrease,pad=1080:608:(ow-iw)/2:(oh-ih)/2"
@@ -642,6 +658,20 @@ def run(
     if director:
         edit = direct(director, context, data, edit)
         save(out / "directed.json", edit)
+    direct_reel = not standalone and not read(folder / "render-plan.json", {}).get(
+        "reel_framing"
+    )
+    if direct_reel:
+        from ..studio.framing import resolve
+
+        resolve(
+            folder,
+            edit,
+            data,
+            read(folder / "selection.json", {}).get("sources", {}),
+            [mid for mid, _ in story["beats"]],
+            read(folder / "request.json", {}),
+        )
     shots = plan(data, story, edit)
     save(out / "storyboard.json", shots)
     movie = out / "reel.mp4"
@@ -707,6 +737,10 @@ def run(
             work / "final.mp4",
         )
         report = audit(work / "final.mp4", shots, edit.get("landscape", False))
+        if direct_reel:
+            from ..studio.framing import check_movie
+
+            check_movie(work / "final.mp4")
         report["encoder"] = edit["_encoder"]
         (work / "final.mp4").replace(movie)
         save(out / "review.json", report)

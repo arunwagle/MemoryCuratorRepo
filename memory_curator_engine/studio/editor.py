@@ -47,7 +47,7 @@ class ExecutiveProducer:
 
         seconds = defaultdict(float)
         for src in data["sources"].values():
-            if src.get("widescreen", True):
+            if product == "reels" or src.get("widescreen", True):
                 seconds[src["day"]] += src["duration"]
         if not seconds or min(seconds.values()) < 400 or sum(seconds.values()) < 900:
             return None

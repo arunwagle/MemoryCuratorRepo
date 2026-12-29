@@ -1,6 +1,5 @@
 """Audition the same local AAC mix before encoding pictures. Final bytes are rechecked."""
 
-import re
 from math import ceil
 from pathlib import Path
 
@@ -8,6 +7,7 @@ from ..discovery import pilot
 from ..operations.scratch import temporary
 from .audio import inspect_mix
 from .contracts import load, write
+from .framing import output_name
 
 
 def preview(folder, product, output):
@@ -48,8 +48,7 @@ def preview(folder, product, output):
             else:
                 name = "Timeline.mp4"
                 if product == "reels":
-                    title = re.sub(r"[^\w .-]+", " ", edit["title"]).strip()[:90]
-                    name = f"{recipe.parent.name} - {title}.mp4"
+                    name = output_name(recipe, edit["title"])
                 subset, story = pilot.sequence(
                     data, ranked.get(edit["title"], {}), edit
                 )

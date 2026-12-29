@@ -304,7 +304,7 @@ def reels(data, preferences):
     return result
 
 
-def make_plans(folder, root, data, preferences):
+def make_plans(folder, root, data, preferences, *, film_data=None, include_film=True):
     stories = reels(data, preferences)
     if not stories:
         raise ValueError("No usable video moments. See analysis.json")
@@ -326,11 +326,18 @@ def make_plans(folder, root, data, preferences):
         edit = {
             "title": s["title"],
             "label": f"{root.name}   /   {s['day']}",
-            "landscape": True,
             "font": font,
             "shots": shots,
         }
         save(folder / "reels" / f"{i:02}" / "edit.json", edit)
+    if not include_film:
+        return
+    if film_data is not None:
+        # In a combined run documentary pitches still use only wide originals.
+        data = film_data
+        stories = reels(data, preferences)
+        if not stories:
+            return
     selected = list(dict.fromkeys(s["day"] for s in stories))
     treatments = propose(data, {s["title"]: s for s in stories}, selected, {})
     # Restore capture order across cameras before selecting the treatment.
@@ -445,7 +452,14 @@ def render_documentary(folder, project):
 
 
 def create(
-    root, project, plan_only=False, *, stage=None, only=None, reuse_analysis=False, scenario=False
+    root,
+    project,
+    plan_only=False,
+    *,
+    stage=None,
+    only=None,
+    reuse_analysis=False,
+    scenario=False,
 ):
     root = root.expanduser().resolve()
     if (root / "memory_curator_engine/cli.py").is_file() or root in (
@@ -569,33 +583,49 @@ def create(
     if scenario and not (reuse_analysis and only == "reels"):
         raise ValueError("Invalid scenario scope")
     if videos and not scenario and (timeline_requested or film or reels_requested):
-        data = selection.widescreen_data(data, sources)
-        excluded = [
-            name for name, source in data["sources"].items() if not source["widescreen"]
-        ]
-        if excluded:
-            save(folder / "widescreen-exclusions.json", excluded)
-            warnings.append(
-                f"Excluded {len(excluded)} non-16:9 videos from widescreen edits. "
-                "See widescreen-exclusions.json."
-            )
-        if data["moments"]:
-            if timeline_requested and not (folder / "timeline/edit.json").exists():
-                save(folder / "timeline/edit.json", trip.propose(data))
-            if (film or reels_requested) and not (
-                folder / "documentaries.json"
-            ).exists():
-                make_plans(
-                    folder,
-                    root,
-                    data,
-                    read(project / ".hikes/preferences.json", {}).get(
-                        "scene_weights", {}
-                    ),
+        wide = (
+            selection.widescreen_data(data, sources)
+            if timeline_requested or film
+            else None
+        )
+        if wide is not None:
+            excluded = [
+                name
+                for name, source in wide["sources"].items()
+                if not source["widescreen"]
+            ]
+            if excluded:
+                save(folder / "widescreen-exclusions.json", excluded)
+                warnings.append(
+                    f"Excluded {len(excluded)} non-16:9 videos from timelines and documentaries. "
+                    "See widescreen-exclusions.json."
                 )
-        else:
+            if (
+                timeline_requested
+                and wide["moments"]
+                and not (folder / "timeline/edit.json").exists()
+            ):
+                save(folder / "timeline/edit.json", trip.propose(wide))
+            if not wide["moments"]:
+                if data["moments"]:
+                    warnings.append(
+                        "No native widescreen moments for timeline or documentary."
+                    )
+                timeline_requested = film = False
+        if not reels_requested:
+            data = wide
+        if not data["moments"]:
             warnings.append("No usable video moments. See analysis.json")
             videos = []
+        elif (film or reels_requested) and not (folder / "stories.json").exists():
+            make_plans(
+                folder,
+                root,
+                data,
+                read(project / ".hikes/preferences.json", {}).get("scene_weights", {}),
+                film_data=wide if reels_requested else None,
+                include_film=film,
+            )
     if capsule and not (folder / "memories.json").exists():
         save(folder / "memories.json", {})
     warnings.extend(intel["warnings"])
@@ -649,7 +679,7 @@ def create(
     )
     output = {}
     if videos and timeline_requested:
-        trip.validate(folder, data)
+        trip.validate(folder, wide)
         render_reel(folder, folder / "timeline/edit.json", standalone=True)
         output["Timeline.mp4"] = folder / "timeline/reel.mp4"
     if capsule:
@@ -664,7 +694,9 @@ def create(
 
         edition = request["edition"]
         name = ALBUM_FILES[edition]
-        books.run(folder, SimpleNamespace(photos=None, execute=True, editions=(edition,)))
+        books.run(
+            folder, SimpleNamespace(photos=None, execute=True, editions=(edition,))
+        )
         output[name] = folder / "albums" / (edition + ".pdf")
     elif photos:
         books.run(folder, SimpleNamespace(photos=None, execute=True))
@@ -680,10 +712,13 @@ def create(
             }
         )
     if videos and reels_requested:
+        from .studio.framing import output_name
+
         for recipe in sorted((folder / "reels").glob("*/edit.json")):
             render_reel(folder, recipe)
-            title = re.sub(r"[^\w .-]+", " ", read(recipe)["title"]).strip()[:90]
-            output[f"{recipe.parent.name} - {title}.mp4"] = recipe.parent / "reel.mp4"
+            output[output_name(recipe, read(recipe)["title"])] = (
+                recipe.parent / "reel.mp4"
+            )
     if videos and film:
         render_documentary(folder, project)
         output["Documentary.mp4"] = folder / "documentaries/documentary.mp4"

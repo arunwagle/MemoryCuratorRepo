@@ -228,8 +228,12 @@ def reserve(store, parent, claims):
             previous = [r for r in rows if r["product"] == product]
             if any(r["edit"] == revision for r in previous):
                 continue
+            limits = Limits()
+            revision_cap = (
+                limits.reel_revisions if product == "reels" else limits.revisions
+            )
             if (
-                len(previous) >= Limits().revisions
+                len(previous) >= revision_cap
                 or sum(r["disk_mib"] for r in rows) + mib > MAX_DISK_MIB
                 or sum(r["seconds"] for r in rows) + Limits().seconds > MAX_SECONDS
             ):

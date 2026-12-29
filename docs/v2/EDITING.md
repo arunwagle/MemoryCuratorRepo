@@ -29,6 +29,14 @@ When clocks disagree, verify day boundaries against independent evidence before 
 
 Read [the editorial targets, local music library and review checks](LONG_FORM.md) for chaptered films, chronological edits and multiple daily reels.
 
+### Automatic reel orientation
+
+Each daily, individually selected or custom reel gets its own canvas. Two reels from the same day can use different formats. No prompt is needed. Review compares portrait and landscape crops for each selected interval. It weights retained motion (45%), image detail (30%) and picture area (25%) by screen time. With no preview frames it uses area alone. Missing dimensions cast no vote. A tie favors portrait. These scores estimate visual coverage. Inspect faces, hands, action and landmarks in the actual draft.
+
+The renderer fills the screen with the original picture and preserves its proportions. Use normalized `center` and `end_center` for a horizontal pan or `center_y` for a vertical crop. Review checks all four edges of every reel frame for solid black strips, ignoring dark fades. A detected strip blocks delivery for review. Delivery checks the exact planned dimensions for each file.
+
+Use `--request "a landscape reel of pushups"` or `--request "a vertical reel of pushups"` to specify a format. Without an explicit request, an editor can override the choice with a boolean `landscape` in the corresponding `reels/*/edit.json`. Omit that key to keep automatic selection when revising the shots.
+
 ### Develop one reel and the timeline
 
 Use the same original collection path throughout. For the first numbered reel and the complete timeline, create two independent plans.

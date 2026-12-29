@@ -354,15 +354,45 @@ class Studio:
             raise Hold("plan_changed")
         # Rehash every artifact at each gate. Reuse only complete successful
         # decodes of identical bytes within this worker lifetime.
+        orientations = {}
+        if payload["product"] == "reels":
+            framing = contracts.load(folder / "render-plan.json").get("reel_framing")
+            if framing is None:
+                # Older approved snapshots predate per-output framing reports.
+                from .framing import output_name
+
+                for recipe in folder.glob("reels/*/edit.json"):
+                    edit = contracts.load(recipe)
+                    orientations[output_name(recipe, edit["title"])] = edit.get(
+                        "landscape", False
+                    )
+            else:
+                for name, result in framing.items():
+                    if result.get("orientation") not in ("portrait", "landscape"):
+                        raise Hold("frame_coverage")
+                    orientations[name] = result["orientation"] == "landscape"
+            if set(orientations) != set(outputs) or any(
+                type(x) is not bool for x in orientations.values()
+            ):
+                raise Hold("frame_coverage")
         for name, path in outputs.items():
+            reel_landscape = orientations.get(name)
             slideshow = payload["product"] in PHOTO_PRODUCTS and path.suffix == ".mp4"
             scored = slideshow and name != "Floating photos.mp4"
             if path.suffix == ".jpg" and payload["product"] != "albums":
                 raise Hold("unsupported_derivative")
-            target = (path.suffix, slideshow, scored, payload["files"][name])
+            target = (
+                path.suffix,
+                slideshow,
+                scored,
+                reel_landscape,
+                payload["files"][name],
+            )
             if target not in self._decoded:
                 if slideshow:
                     technical(path, slideshow=True, scored=scored)
+                elif reel_landscape is not None:
+                    technical(path, reel_landscape=reel_landscape)
                 else:
                     technical(path)
                 self._decoded.add(target)
@@ -931,6 +961,7 @@ class Studio:
                     "scenario_selection_mismatch",
                     "unreviewed_scenario_layer",
                     "invalid_scenario_cut",
+                    "frame_coverage",
                     "scenario_too_long",
                     "slideshow_music_required",
                     "slideshow_day_limit",

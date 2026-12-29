@@ -80,6 +80,39 @@ class Requests(unittest.TestCase):
         )
         self.assertNotIn("approved", result)
 
+    def test_orientation_uses_selected_time_and_request(self):
+        moments = {
+            "wide": {"file": "a", "start": 0, "end": 8},
+            "tall": {"file": "b", "start": 1, "end": 5},
+            "unused": {"file": "b", "start": 0, "end": 60},
+        }
+        sources = {
+            "a": {"width": 1920, "height": 1080},
+            "b": {"width": 1080, "height": 1920},
+        }
+        edit = {"shots": {"wide": {}, "tall": {}}}
+
+        def landscape(text):
+            from memory_curator_engine.studio.framing import choose_landscape, compare
+
+            data = {"moments": moments, "sources": sources}
+            scores, _ = compare(self.folder, edit, data, sources)
+            return choose_landscape(resolve(text), edit, scores)
+
+        self.assertTrue(landscape("a pushup reel"))
+        self.assertFalse(landscape("a vertical pushup reel"))
+        moments["wide"]["end"] = 4
+        self.assertFalse(landscape("a pushup reel"))
+        moments["wide"]["end"] = 2
+        self.assertFalse(landscape("a pushup reel"))
+        self.assertTrue(landscape("a reel of pushups in landscape mode"))
+        edit["landscape"] = True
+        self.assertTrue(landscape("a pushup reel"))
+        self.assertFalse(landscape("a portrait reel about pushups"))
+        self.assertEqual(resolve("a reel of landscapes")["topic"], "landscapes")
+        with self.assertRaises(ValueError):
+            resolve("a vertical reel of pushups in landscape mode")
+
     def test_album_renderer(self):
         from types import SimpleNamespace
 
@@ -265,6 +298,9 @@ class Requests(unittest.TestCase):
             contracts.compile_plan(
                 self.folder, "reels", "snapshot", catalog["revision"]
             )
+        )
+        self.assertIs(
+            contracts.load(self.folder / "reels/01/edit.json")["landscape"], False
         )
         self.assertEqual(
             [

@@ -300,6 +300,7 @@ class ReelSelection:
     output_start_seconds: float
     output_end_seconds: float
     selection_reason: str
+    crop_center: tuple[float, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -3126,6 +3127,51 @@ def write_markdown_report(
     report_md.write_text("\n".join(lines), encoding="utf-8")
 
 
+def frame_selections(config: ReelConfig, project_root: Path, selections: list[ReelSelection]) -> tuple[ReelConfig, list[ReelSelection]]:
+    """Choose the canvas before naming a legacy reel and writing its edit decisions."""
+    if config.dry_run or not config.render.enabled or not selections:
+        return config, selections
+    import cv2
+
+    from ..studio.framing import score_shot
+
+    short, long = sorted((config.render.width, config.render.height))
+    totals = {"portrait": 0.0, "landscape": 0.0}
+    anchors = []
+    for selection in selections:
+        clip = selection.candidate
+        source = resolve_project_path(project_root, clip.source_media_path)
+        capture = cv2.VideoCapture(str(source))
+        images = []
+        try:
+            for fraction in (0.15, 0.5, 0.85):
+                at = clip.segment_start_seconds + fraction * (clip.segment_end_seconds - clip.segment_start_seconds)
+                capture.set(cv2.CAP_PROP_POS_MSEC, at * 1000)
+                ok, frame = capture.read()
+                if ok:
+                    height, width = frame.shape[:2]
+                    gray = cv2.cvtColor(cv2.resize(frame, (160, 160)), cv2.COLOR_BGR2GRAY)
+                    images.append(gray.astype(float))
+        finally:
+            capture.release()
+        if not images:
+            raise ValueError(f"Cannot inspect selected clip for framing: {source}")
+        values, positions = score_shot(images, width, height, {}, long / short)
+        for mode, value in values.items():
+            totals[mode] += clip.segment_duration_seconds * value
+        anchors.append(positions)
+    landscape = totals["landscape"] > totals["portrait"]
+    mode = "landscape" if landscape else "portrait"
+    width, height = (long, short) if landscape else (short, long)
+    render = replace(config.render, width=width, height=height, crop_mode="smart_crop")
+    framed = []
+    for selection, positions in zip(selections, anchors, strict=True):
+        key, center = positions.get(mode, ("center", 0.5))
+        xy = (center, 0.5) if key == "center" else (0.5, center)
+        framed.append(replace(selection, crop_center=xy))
+    return replace(config, render=render), framed
+
+
 def render_reel(config: ReelConfig, project_root: Path, selections: list[ReelSelection], output_file: Path) -> tuple[str, str, int]:
     if config.dry_run:
         return "planned", "dry run: rendering skipped", 0
@@ -3158,6 +3204,10 @@ def render_reel(config: ReelConfig, project_root: Path, selections: list[ReelSel
             music_output = tmp_dir / "rendered_reel_with_music.mp4"
             add_music_track(ffmpeg, config, project_root, temp_output, music_output)
             temp_output = music_output
+        if config.style != "selected_timeline":
+            from ..studio.framing import check_movie
+
+            check_movie(temp_output)
         if output_file.exists():
             output_file.unlink()
         temp_output.replace(output_file)
@@ -3170,7 +3220,7 @@ def render_segment(ffmpeg: str, config: ReelConfig, project_root: Path, selectio
     source_duration = max(0.1, candidate.segment_end_seconds - candidate.segment_start_seconds)
     output_duration = max(0.1, candidate.segment_duration_seconds)
     speed_factor = max(0.1, candidate.speed_factor)
-    vf = video_filter_for(transform_for_candidate(candidate, config), config, output_duration, speed_factor)
+    vf = video_filter_for(transform_for_candidate(candidate, config), config, output_duration, speed_factor, selection.crop_center)
     command = [
         ffmpeg,
         "-hide_banner",
@@ -3425,12 +3475,19 @@ def add_music_track(ffmpeg: str, config: ReelConfig, project_root: Path, video_f
     subprocess.run(command, check=True, capture_output=True)
 
 
-def video_filter_for(transform: str, config: ReelConfig, duration: float | None = None, speed_factor: float = 1.0) -> str:
+def video_filter_for(transform: str, config: ReelConfig, duration: float | None = None, speed_factor: float = 1.0, center: tuple[float, float] | None = None) -> str:
     width = config.render.width
     height = config.render.height
     fps = config.render.fps
     speed = max(0.1, speed_factor)
     speed_filter = "" if abs(speed - 1.0) < 0.01 else f",setpts=PTS/{speed:.3f}"
+    if center is not None:
+        x, y = center
+        return (
+            f"scale={width}:{height}:force_original_aspect_ratio=increase:force_divisible_by=2,"
+            f"crop={width}:{height}:'max(0,min(iw-ow,iw*{x}-ow/2))':"
+            f"'max(0,min(ih-oh,ih*{y}-oh/2))',setsar=1,fps={fps}{speed_filter},format=yuv420p"
+        )
     if transform == "fit_blur_background":
         return (
             "split[bg][fg];"
@@ -3506,6 +3563,7 @@ def run_reel_builder(
     load_source_chronology_index(config, project_root, reel_config.media_sets)
     candidates = build_candidates(reel_config, project_root)
     selections = select_reel(reel_config, candidates)
+    reel_config, selections = frame_selections(reel_config, project_root, selections)
     rendered_file = output_file_for(reel_config)
     render_status, render_reason, rendered_count = render_reel(reel_config, project_root, selections, rendered_file)
     candidates_csv, selection_csv, edit_decisions_csv, manifest_csv, report_md = write_reports(
@@ -3569,6 +3627,7 @@ def run_selected_timeline_fun_reel(
     )
     candidates = selected_timeline_reel_candidates(fun_config, timeline_rows)
     selections = select_selected_timeline_fun_reel(fun_config, candidates)
+    fun_config, selections = frame_selections(fun_config, project_root, selections)
     rendered_file = output_file_for(fun_config)
     render_status, render_reason, rendered_count = render_reel(fun_config, project_root, selections, rendered_file)
     candidates_csv, selection_csv, edit_decisions_csv, manifest_csv, report_md = write_reports(
@@ -4237,6 +4296,7 @@ def run_ranked_reels_by_activity(
         )
 
         def append_result(ranked_config: ReelConfig, candidates: list[ReelCandidate], selections: list[ReelSelection]) -> None:
+            ranked_config, selections = frame_selections(ranked_config, project_root, selections)
             rendered_file = output_file_for(ranked_config)
             render_status, render_reason, rendered_count = render_reel(ranked_config, project_root, selections, rendered_file)
             candidates_csv, selection_csv, edit_decisions_csv, manifest_csv, report_md = write_reports(

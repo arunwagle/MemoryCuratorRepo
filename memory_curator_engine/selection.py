@@ -213,7 +213,9 @@ def widescreen_data(data, inventory):
     return {**data, "sources": sources, "moments": moments}
 
 
-def validate_plans(folder, root, report, albums, reels, film, *, reel_scope=None, scenario=False):
+def validate_plans(
+    folder, root, report, albums, reels, film, *, reel_scope=None, scenario=False
+):
     """Resolve edits against the inspected sources before starting any encoder."""
     from .discovery import pilot
     from .discovery.editor import overlap
@@ -259,7 +261,7 @@ def validate_plans(folder, root, report, albums, reels, film, *, reel_scope=None
             or not 0 <= m["start"] < m["end"] <= src["duration"] + 0.02
         ):
             raise ValueError(f"Invalid source, day or time range for {mid}")
-    if not scenario:
+    if not reels:
         data = widescreen_data(data, sources)
     ordered = list(dict.fromkeys(m["day"] for m in data["moments"].values()))
     days = set(ordered)
@@ -308,6 +310,9 @@ def validate_plans(folder, root, report, albums, reels, film, *, reel_scope=None
         elif days - covered:
             raise ValueError(f"Missing reel coverage: {sorted(days - covered)}")
     if film:
+        if reels:
+            data = widescreen_data(data, sources)
+            days = {m["day"] for m in data["moments"].values()}
         book = read(folder / "documentaries.json")
         picks = [s for s in book["stories"] if s["title"] == book["selected"]]
         if len(picks) != 1:

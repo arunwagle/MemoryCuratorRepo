@@ -43,7 +43,7 @@ def require_quality(revision, evaluations, *, measurements=None):
             raise Hold("quality_hold")
 
 
-def technical(path, *, slideshow=False, scored=False):
+def technical(path, *, slideshow=False, scored=False, reel_landscape=None):
     if path.suffix == ".jpg":
         from PIL import Image
 
@@ -85,6 +85,18 @@ def technical(path, *, slideshow=False, scored=False):
                     or (scored and media.streams.audio[0].codec_context.name != "aac")
                 ):
                     raise Hold("invalid_slideshow")
+            elif reel_landscape is not None:
+                expected = (1920, 1080) if reel_landscape else (1080, 1920)
+                if (
+                    type(reel_landscape) is not bool
+                    or (stream.codec_context.width, stream.codec_context.height)
+                    != expected
+                    or stream.codec_context.name != "h264"
+                    or len(media.streams.video) != 1
+                    or len(media.streams.audio) != 1
+                    or media.streams.audio[0].codec_context.name != "aac"
+                ):
+                    raise Hold("frame_coverage")
             elif stream.codec_context.width * 9 != stream.codec_context.height * 16:
                 raise Hold("frame_coverage")
             frames = sum(1 for _ in media.decode(video=0))

@@ -29,7 +29,7 @@ PROFILES = {
 VERSION = "long-form-1"
 
 
-def scenes(folder, data, blocked):
+def scenes(folder, data, blocked, *, reels=False):
     """Measure consecutive sampled images, keeping distinct shots within long takes."""
     from PIL import Image, ImageChops, ImageStat
 
@@ -54,7 +54,7 @@ def scenes(folder, data, blocked):
         else {}
     )
     for name in sorted(by_file, key=capture_order(data).get):
-        if selection.get(name, {}).get("widescreen") is False:
+        if not reels and selection.get(name, {}).get("widescreen") is False:
             continue
         samples = {r["time"]: r for r in intel.get(name, {}).get("samples", [])}
         prior = None
@@ -297,7 +297,7 @@ def options(data, picks, opening, tracks, day):
 def direct(folder, product, tracks=(), blocked=(), *, revision=0, preferences=None):
     """Called on an editable plan. Never read an executable or a policy from media."""
     data = load(folder / "knowledge.json")
-    signals = scenes(folder, data, blocked)
+    signals = scenes(folder, data, blocked, reels=product == "reels")
     exclusion_file = folder / "footage-exclusions.json"
     if exclusion_file.exists():
         from .exclusions import Exclusions

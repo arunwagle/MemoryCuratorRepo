@@ -207,7 +207,7 @@ def compile_plan(folder, product, source, expected, *, preferences=None):
     if scenario:
         from .scenario import validate
 
-        validate(folder)
+        measured = validate(folder, compile_edit=True)
     beats = order(folder, product)
     first = False
     if product in NARRATIVE:
@@ -255,6 +255,28 @@ def compile_plan(folder, product, source, expected, *, preferences=None):
                 data["moments"][k]["day"] for k in beats
             }:
                 raise Hold("missing_day_evidence")
+    framing = {}
+    if product == "reels":
+        from ..discovery import pilot
+        from .framing import output_name, resolve
+
+        knowledge = load(folder / "knowledge.json")
+        inventory = load(folder / "selection.json")["sources"]
+        stories = {s["title"]: s for s in load(folder / "stories.json")["ranked"]}
+        for recipe in sorted(folder.glob("reels/*/edit.json")):
+            if recipe.resolve() != recipe:
+                raise Hold("unsafe_plan")
+            edit = load(recipe)
+            name = output_name(recipe, edit["title"])
+            if scenario:
+                framing[name] = {k: measured[k] for k in ("orientation", "crop_scores")}
+                continue
+            subset, story = pilot.sequence(knowledge, stories[edit["title"]], edit)
+            framing[name] = resolve(
+                folder, edit, subset, inventory, [mid for mid, _ in story["beats"]]
+            )
+            # Preserve shot order in short cuts. Only write to the review snapshot.
+            atomic(recipe, json.dumps(edit, allow_nan=False).encode())
     inputs = {}
     for pattern in (
         "chapter-review.json",
@@ -292,7 +314,7 @@ def compile_plan(folder, product, source, expected, *, preferences=None):
                 **knowledge,
                 "moments": {mid: knowledge["moments"][mid] for mid in beats},
             }
-            signals = scenes(folder, knowledge, ())
+            signals = scenes(folder, knowledge, (), reels=True)
         else:
             metrics = review(folder, product)
             signals = load(folder / "direction.json")["signals"]
@@ -340,6 +362,8 @@ def compile_plan(folder, product, source, expected, *, preferences=None):
         "shots": [{"id": key, **data["moments"][key]} for key in beats],
         "first_cut": first,
     }
+    if framing:
+        compiled["reel_framing"] = framing
     write(folder / "render-plan.json", {**compiled, "revision": digest(compiled)})
     return first
 

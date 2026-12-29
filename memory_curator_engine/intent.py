@@ -35,6 +35,23 @@ def resolve(request):
         return {"product": product, "edition": edition}
     if product == "reels":
         tail = text[match.end() :].strip()
+        before = text[: match.start()]
+        # Read format modifiers outside the subject so "reel of landscapes" stays intact.
+        formats = {
+            "portrait": "portrait",
+            "vertical": "portrait",
+            "landscape": "landscape",
+            "horizontal": "landscape",
+        }
+        modifier = r"\b(portrait|vertical|landscape|horizontal)\b(?: mode)?"
+        directions = {formats[m] for m in re.findall(modifier, before)}
+        before = re.sub(modifier + r"\s*", "", before)
+        suffix = re.search(r"\bin " + modifier + r"$", tail)
+        if suffix:
+            directions.add(formats[suffix[1]])
+            tail = tail[: suffix.start()].rstrip()
+        if len(directions) > 1:
+            raise ValueError("conflicting_reel_orientation")
         subject = re.match(
             r"(?:of|about|with|showing|featuring|for|highlighting|focused on)\s+(.+)",
             tail,
@@ -44,7 +61,7 @@ def resolve(request):
         prefix = re.sub(
             r"^(?:(?:can|could|would|will|you|please|make|create|build|give|show|me|my|a|an|one|only|just|short|instagram|insta|ig|single|vertical|the|our)\s+)+",
             "",
-            text[: match.start()],
+            before,
         )
         if subject or (prefix and tail in ("", "please", "only", "for instagram")):
             topic = re.sub(
@@ -59,7 +76,10 @@ def resolve(request):
             )
             if not topic or len(topic) > 160 or not any(c.isalpha() for c in topic):
                 raise ValueError("invalid_scenario")
-            return {"product": product, "topic": topic}
+            route = {"product": product, "topic": topic}
+            if directions:
+                route["orientation"] = directions.pop()
+            return route
         if tail and tail not in ("only", "please", "for instagram"):
             raise ValueError("specify_reel_subject")
         if not match[0].endswith("s"):

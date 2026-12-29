@@ -3,6 +3,7 @@
 from ..discovery import pilot
 from ..operations.postgres_identity import Hold
 from .contracts import load, write
+from .framing import resolve
 
 
 def initialize(folder):
@@ -14,7 +15,6 @@ def initialize(folder):
         {
             "title": title,
             "label": "",
-            "landscape": False,
             "font": pilot.best_font(),
             "shots": {},
         },
@@ -33,7 +33,7 @@ def initialize(folder):
     )
 
 
-def validate(folder):
+def validate(folder, *, compile_edit=False):
     """Confirm one reviewed recipe and account for every source, even nonmatches."""
     from .direction import PROFILES
 
@@ -89,6 +89,14 @@ def validate(folder):
         for shot in edit["shots"].values()
     ):
         raise Hold("unreviewed_scenario_layer")
+    framing = resolve(
+        folder,
+        edit,
+        data,
+        load(folder / "selection.json")["sources"],
+        beats,
+        load(folder / "request.json"),
+    )
     try:
         shots = pilot.plan(data, stories[0], edit)
     except ValueError as exc:
@@ -96,4 +104,12 @@ def validate(folder):
     duration = sum(s["frames"] for s in shots) / pilot.FPS
     if duration > PROFILES["reels"].maximum:
         raise Hold("scenario_too_long")
-    return {"shots": len(beats), "sources": len(sources), "seconds": duration}
+    if compile_edit:
+        # Resolve only in the review snapshot, before the recipe is fingerprinted.
+        write(recipes[0], edit)
+    return {
+        "shots": len(beats),
+        "sources": len(sources),
+        "seconds": duration,
+        **framing,
+    }

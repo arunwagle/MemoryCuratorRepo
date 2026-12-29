@@ -153,6 +153,13 @@ class Services(ClusterCase):
         with self.assertRaisesRegex(Hold, "budget_exceeded"):
             reserve(store, parent, {"albums": ("a" * 64, 256 * 1024)})
         self.assertEqual(claim(1), 3)
+        for i in range(1, 6):
+            self.assertEqual(
+                reserve(store, parent, {"reels": (str(i) * 64, 1200)}), 3 + i
+            )
+        self.assertEqual(reserve(store, parent, {"reels": ("5" * 64, 1200)}), 8)
+        with self.assertRaisesRegex(Hold, "budget_exceeded"):
+            reserve(store, parent, {"reels": ("6" * 64, 1200)})
         asset = uuid4()
         rows = {asset: ("one", "snow", [1, 0, 0])}
         self.assertEqual(store.sync_projection(first, "albums", rows), (0, 1))

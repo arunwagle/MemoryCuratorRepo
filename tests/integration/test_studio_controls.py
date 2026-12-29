@@ -20,6 +20,7 @@ from memory_curator_engine.workers.production import retryable
 class Controls(unittest.TestCase):
     def test_profiles_and_grants(self):
         store = Mock()
+        store.latest.return_value = None
         profile = {
             "version": policy.VERSION,
             "effective": dict(policy.DEFAULT, audience="family"),
@@ -31,6 +32,8 @@ class Controls(unittest.TestCase):
         op = uuid4()
         grant = policy.authorize(store, op, "prepare", "reels", scope, profile)
         self.assertFalse(grant["network"] or grant["publication"])
+        self.assertEqual(grant["limits"]["reel_revisions"], 5)
+        self.assertEqual(grant["limits"]["revisions"], 3)
         for stage, product in [
             ("publish", "reels"),
             ("deliver", "capsule"),
@@ -42,6 +45,12 @@ class Controls(unittest.TestCase):
         with self.assertRaises(Hold):
             policy.authorize(store, op, "prepare", "reels", scope, profile)
         store.append.assert_called_once()
+        profile["effective"] = dict(policy.DEFAULT, audience="family")
+        grant["limits"].pop("reel_revisions")
+        store.latest.return_value = {"payload": grant}
+        self.assertEqual(
+            policy.authorize(store, op, "prepare", "reels", scope, profile), grant
+        )
 
     def test_limits(self):
         child = policy.Limits().restrict(seconds=50, workers=1)
