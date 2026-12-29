@@ -210,7 +210,17 @@ def save(path, data):
         os.close(fd)
 
 
-def execute(folder, root, rows, approval, cents, *, run_id=None, run_cap=None):
+def execute(
+    folder,
+    root,
+    rows,
+    approval,
+    cents,
+    *,
+    run_id=None,
+    run_cap=None,
+    approve_increase=False,
+):
     preview = quote(rows)
     from .policy import VERSION, Limits
 
@@ -218,7 +228,7 @@ def execute(folder, root, rows, approval, cents, *, run_id=None, run_cap=None):
         raise ValueError("approval_or_budget")
     ceiling = cents * CENT
     if (
-        not 0 < cents <= 100
+        not 0 < cents < 2**63 // CENT
         or preview.maximum > ceiling
         or approval != preview.scope_sha256
     ):
@@ -241,7 +251,9 @@ def execute(folder, root, rows, approval, cents, *, run_id=None, run_cap=None):
         run_id = approval[:32]
         if run_cap is None:
             run_cap = cents
-    run_budget(root, preview, run_id, run_cap, reserve=True)
+    run_budget(
+        root, preview, run_id, run_cap, reserve=True, approve_increase=approve_increase
+    )
     cache = root / approval
     cache.mkdir(mode=0o700, exist_ok=True)
     if cache.resolve() != cache or cache.stat().st_mode & 0o077:
@@ -318,7 +330,7 @@ def execute(folder, root, rows, approval, cents, *, run_id=None, run_cap=None):
 
 
 def main():
-    root, source, approval, limit, run_id, proposed = sys.argv[1:]
+    root, source, approval, limit, run_id, proposed, *options = sys.argv[1:]
     folder = Path(source)
     try:
         paths = clips(folder)
@@ -326,21 +338,15 @@ def main():
         preview = quote(rows)
         run_cap = int(proposed) if proposed else None
         summary = run_budget(Path(root), preview, run_id, run_cap)
-        # Preserve a one-scope CLI approval. Existing runs never raise their cap implicitly.
-        if approval and run_cap is None and not summary["approved_cents"]:
-            run_cap = int(limit)
-            summary = run_budget(Path(root), preview, run_id, run_cap)
+        available = max(
+            0, summary["proposed_cents"] * CENT - summary["reserved_nano_usd"]
+        )
+        # Use whole cents for the display only. The ledger checks exact totals.
+        scope_cap = int(limit) if approval else (available + CENT - 1) // CENT
         print(
             json.dumps(
                 dict(
-                    preview.review(
-                        (
-                            int(limit)
-                            if approval
-                            else min(100, summary["proposed_cents"])
-                        )
-                        * CENT
-                    ),
+                    preview.review(scope_cap * CENT),
                     run_budget=summary,
                     clips=len(paths),
                     with_audio=len({r[0] for r in rows}),
@@ -361,6 +367,7 @@ def main():
                 int(limit),
                 run_id=run_id,
                 run_cap=run_cap,
+                approve_increase=options == ["--approve-increase"],
             )
             print('{"state":"speech_evidence_only"}')
         return 0

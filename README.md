@@ -18,7 +18,7 @@ $memory-curator Create just a photo album from "/path/to/my/trip".
 
 On the first request, MemoryCurator downloads and verifies its dependencies automatically. You can skip Terminal and project configuration. Allow at least 5 GiB of free space plus room for drafts. Check the [Mac](docs/v2/PRIVATE_MAC.md) or [Linux](docs/v2/PRIVATE_LINUX.md) requirements if needed.
 
-The skill shows [estimated new API charges](docs/v2/AUDIO.md#what-a-prompt-costs) before production. Local processing adds no provider charges. Paid transcription needs separate approval. The skill asks before exceeding the [run budget](docs/v2/AUDIO.md#one-budget-across-the-run). Assistant usage is outside this estimate.
+The skill compares [projected token and API costs](docs/v2/AUDIO.md#token-pricing) with a **$10 default budget per run**. At or below the cap, no extra budget approval is needed. Above it, choose whether to increase the budget, reduce scope or abort. If the assistant’s cost is unknown, the skill asks before proceeding with only the known API costs capped. Sending audio still requires permission.
 
 ## Prompts to try
 

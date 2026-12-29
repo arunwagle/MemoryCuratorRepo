@@ -122,6 +122,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     subparsers = parser.add_subparsers(dest="command")
+    subparsers.add_parser("estimate", help="Price projected or measured API token counts from JSON on stdin")
     cleanup = subparsers.add_parser("cleanup", help="Preview abandoned private studio scratch")
     cleanup.add_argument("--apply", action="store_true", help="Remove eligible scratch directories")
     local = subparsers.add_parser("local", help="Manage the private local runtime")
@@ -138,6 +139,7 @@ def build_parser() -> argparse.ArgumentParser:
         if action == "transcribe":
             sub.add_argument("--approve-scope")
             sub.add_argument("--max-cents", type=int)
+            sub.add_argument("--approve-increase", action="store_true")
             sub.add_argument("--run-id")
             sub.add_argument("--run-budget-cents", type=int)
     create = subparsers.add_parser("create", help="Build albums, reels, a timeline, a documentary and a private Time Capsule from a folder")
@@ -596,6 +598,9 @@ def main() -> int:
         parser.print_help()
         return 0
     command = args.command
+    if command == "estimate":
+        from memory_curator_engine.studio.token_cost import main as estimate
+        return estimate()
     if command in ("cleanup", "transcribe", "speech-review", "audio-preview", "footage-review", "preferences"):
         from memory_curator_engine.operations import host
         launcher = Path(__file__).resolve().parents[1] / "scripts/private_studio.py"
@@ -611,6 +616,8 @@ def main() -> int:
             cmd += ["--approve-scope", args.approve_scope]
         if getattr(args, "max_cents", None) is not None:
             cmd += ["--max-cents", str(args.max_cents)]
+        if getattr(args, "approve_increase", False):
+            cmd.append("--approve-increase")
         if getattr(args, "run_id", None) is not None:
             cmd.append("--run-id=" + args.run_id)
         if getattr(args, "run_budget_cents", None) is not None:

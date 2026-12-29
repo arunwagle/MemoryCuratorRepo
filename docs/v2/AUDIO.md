@@ -4,16 +4,45 @@
 
 ## What a prompt costs
 
-The skill reports **estimated new MemoryCurator API charges** before production. The private launcher prints a local breakdown on standard error so scripts can still read JSON on standard output. A request for a reel and a timeline might look like this.
+**The default budget is $10 per run.** The skill compares the projected cost of assistant work and new API calls with that cap. At or below the cap it proceeds without another budget question. Above it, the skill asks whether to increase the budget, reduce scope or abort. It pauses if the full estimate is unknown. Separate permission is always required to upload audio.
 
-| Item                                                              | New API charges   |
-| ----------------------------------------------------------------- | ----------------- |
-| Reel with local analysis                                          | $0.00             |
-| Timeline using existing speech evidence                           | $0.00             |
-| Total for private production                                      | **$0.00**         |
-| Codex or other assistant usage, subscriptions and local resources | Unknown, excluded |
+The launcher enforces the approved transcription cap. An external assistant controls its own usage and billing. The skill can pause work between stages, but it cannot stop a host from charging for a turn already in progress. If the host does not expose enough information to bound its cost, choose whether to proceed with only direct API charges capped or abort.
 
-If both products need the same new paid transcription, count its quote once. The combined estimate is then the transcription range. If pricing is unavailable, show a pending or unknown total and hold paid work. A ceiling limits spending and is never added to the estimate.
+## Token pricing
+
+The offline calculator accepts one entry per model call. Use projected token allowances before a run and provider usage records after a call. Subtract cached input from total input before charging the fresh input rate. Include the full output count, including any reasoning tokens already in that count. Add other API costs once across all products.
+
+For example, these illustrative [GPT-5.4 standard rates](https://developers.openai.com/api/docs/models/gpt-5.4) give a combined estimate of **$1.145**, rounded up to **$1.15** for budgeting.
+
+| Item                 | Quantity | USD per million tokens |   Cost |
+| -------------------- | -------: | ---------------------: | -----: |
+| Fresh input          |   80,000 |                  $2.50 |  $0.20 |
+| Cached input         |   20,000 |                  $0.25 | $0.005 |
+| Output               |   10,000 |                 $15.00 |  $0.15 |
+| Separate audio quote |        1 |                      — |  $0.79 |
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py estimate <<'JSON'
+{
+  "budget_cents": 1000,
+  "other_api_nano_usd": 790000000,
+  "requests": [{
+    "model": "gpt-5.4",
+    "usage": {
+      "input_tokens": 100000,
+      "input_tokens_details": {"cached_tokens": 20000},
+      "output_tokens": 10000
+    }
+  }]
+}
+JSON
+```
+
+The example leaves $8.85 in whole cents. `non_token_cap_cents` is the total allowance for non-token work after setting aside the token estimate. `remaining_cents` also deducts the other API amounts. Enter these amounts in billionths of a dollar and include earlier reservations only once.
+
+If token counts are missing, replace `usage` with `"input_text": "Sample text", "max_output_tokens": 500` in the request. This budgets up to one token per UTF-8 byte of supplied text. It cannot measure hidden context, images, audio, tool calls or future turns. Do not use a prompt alone as a whole-run estimate.
+
+The [rate table](../../memory_curator_engine/studio/token_cost.py) is a snapshot of [standard API pricing](https://developers.openai.com/api/docs/pricing). Check rates before relying on a quote. Unsupported models and tiers return `cost_unknown`. The calculator makes no network calls and grants no spending authority.
 
 OpenAI’s [organization cost reports](https://developers.openai.com/cookbook/examples/completions_usage_api) aggregate API charges by project and line item. They cannot reliably attribute a charge to one Codex prompt. Check [chat usage](https://help.openai.com/en/articles/20001478-reviewing-work-and-codex-usage-and-using-personal-analytics-in-chatgpt-desktop) for a separate estimate where available. MemoryCurator does not read account billing.
 
@@ -37,11 +66,11 @@ On Linux, use [Secret Service](PRIVATE_LINUX.md#privacy-and-recovery). On macOS,
 
 ### One budget across the run
 
-A preview starts with no approved spending. Save `run_budget.run_id` from the first quote. Use it for every scope and retry in that production. The skill does this for you. In Terminal, omitting the ID starts a separate run. The limits apply to calls MemoryCurator makes, not your entire OpenAI account.
+A new preview compares against $10 by default. It grants no permission to send audio. Save `run_budget.run_id` from the first quote. Use it for every scope and retry in that production. The skill does this for you. In Terminal, omitting the ID starts a separate run. The limits apply to calls MemoryCurator makes, not your entire OpenAI account.
 
 1. Quote each distinct audio folder. Use `--run-id RUN_ID` for the next folder. A preview can compare against a proposed `--run-budget-cents` without authorizing payment.
 2. Compare all new upper bounds plus existing reservations with the approved total. For example, $0.62 reserved plus a $0.48 maximum needs $1.10. With a $1.00 budget the skill stops and asks whether to approve another $0.10, narrow the scope or continue locally.
-3. An approved call needs consent for the provider, voices and exact scope. Replace `DIGEST` and `RUN_ID` below and use the approved amounts. The per-scope limit (`--max-cents`) remains 1–100 cents. The run limit (`--run-budget-cents`) is the total across scopes, including earlier reservations. The first single-scope approval defaults to its per-scope limit if you omit the run limit.
+3. An approved call needs consent for the provider, voices and exact scope. Replace `DIGEST` and `RUN_ID` below and use the approved amounts. Set `--max-cents` for the individual scope and `--run-budget-cents` for all audio in the run, including earlier reservations. Deduct the assistant token allowance first. To increase a saved limit or exceed the default, explicitly approve the new total and include `--approve-increase` with the same run ID. Omitting that flag leaves any higher proposal on hold.
 
 For example, after approval for a $1.00 run and a $0.62 scope, use the following command.
 

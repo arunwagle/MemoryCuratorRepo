@@ -70,9 +70,22 @@ class SpeechTests(unittest.TestCase):
         self.key.assert_not_called()
         self.send.assert_not_called()
         self.assertEqual(budget(self.root, quote, run, 2)["approved_cents"], 1)
-        for _ in range(2):
+        with self.assertRaisesRegex(ValueError, "run_budget_approval_required"):
             tx.execute(
                 self.root, self.root, rows, quote.scope_sha256, 1, run_id=run, run_cap=2
+            )
+        self.key.assert_not_called()
+        self.send.assert_not_called()
+        for _ in range(2):
+            tx.execute(
+                self.root,
+                self.root,
+                rows,
+                quote.scope_sha256,
+                1,
+                run_id=run,
+                run_cap=2,
+                approve_increase=True,
             )
         self.send.assert_called_once()
         self.assertEqual(budget(self.root, quote, run, None)["additional_nano_usd"], 0)
@@ -84,7 +97,7 @@ class SpeechTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             budget(self.root, quote, "../outside", 100)
         run = "2" * 32
-        self.assertEqual(budget(self.root, quote, run, None)["approved_cents"], 0)
+        self.assertEqual(budget(self.root, quote, run, None)["approved_cents"], 1000)
         self.send.side_effect = TimeoutError
         with self.assertRaises(TimeoutError):
             tx.execute(
@@ -97,7 +110,7 @@ class SpeechTests(unittest.TestCase):
             tx.execute(self.root, self.root, self.rows, self.scope, 1, run_id=run)
         self.send.assert_called_once()
 
-    def test_preview_is_read_only_and_reports_the_run_shortfall(self):
+    def test_preview_is_read_only_and_reports_default_budget(self):
         import io
         import json
         from contextlib import redirect_stdout
@@ -108,15 +121,15 @@ class SpeechTests(unittest.TestCase):
             self.assertEqual(tx.main(), 0)
         quote = json.loads(out.getvalue())
         self.assertFalse(quote["paid_execution_enabled"])
-        self.assertEqual(quote["run_budget"]["shortfall_cents"], 1)
-        self.assertEqual(quote["run_budget"]["approved_cents"], 0)
+        self.assertEqual(quote["run_budget"]["shortfall_cents"], 0)
+        self.assertEqual(quote["run_budget"]["approved_cents"], 1000)
         self.assertEqual(quote["clip_breakdown"][0]["requests"], 1)
         self.assertFalse((self.root / "run-budgets").exists())
         self.key.assert_not_called()
         self.send.assert_not_called()
 
     def test_budget_and_binding(self):
-        for scope, cents in [("wrong", 100), (self.scope, 0), (self.scope, 101)]:
+        for scope, cents in [("wrong", 100), (self.scope, 0), (self.scope, -1)]:
             with self.assertRaises(ValueError):
                 tx.execute(self.root, self.root, self.rows, scope, cents)
         self.decode.return_value = [bytes(50)]

@@ -7,9 +7,10 @@ import re
 from ..operations.postgres_identity import atomic, private_dir, read
 
 CENT = 10_000_000
+DEFAULT_RUN_CENTS = 1_000
 
 
-def budget(root, preview, run_id, proposed, *, reserve=False):
+def budget(root, preview, run_id, proposed, *, reserve=False, approve_increase=False):
     """Called under the private launcher lock. Uncertain charges stay reserved."""
     if not re.fullmatch("[a-f0-9]{32}", run_id):
         raise ValueError("invalid_run_id")
@@ -17,7 +18,7 @@ def budget(root, preview, run_id, proposed, *, reserve=False):
     if os.path.lexists(folder):
         private_dir(folder)
     path = folder / (run_id + ".json")
-    current = {"run_id": run_id, "cap_cents": 0, "scopes": {}}
+    current = {"run_id": run_id, "cap_cents": DEFAULT_RUN_CENTS, "scopes": {}}
     if os.path.lexists(path):
         current = json.loads(read(path, limit=1024 * 1024))
     scopes = current["scopes"]
@@ -54,10 +55,17 @@ def budget(root, preview, run_id, proposed, *, reserve=False):
         "additional_nano_usd": additional,
         "minimum_total_cents": needed,
         "approval_required_cents": max(0, needed - approved),
+        "decision": (
+            "reduce_scope_or_increase"
+            if cap < needed
+            else "approve_increase_or_abort"
+            if cap > approved
+            else "within_budget"
+        ),
         "shortfall_cents": max(0, needed - cap),
     }
     if reserve:
-        if cap < needed:
+        if cap < needed or (cap > approved and not approve_increase):
             raise ValueError("run_budget_approval_required")
         if not previous or cap != approved:
             private_dir(folder, create=True)

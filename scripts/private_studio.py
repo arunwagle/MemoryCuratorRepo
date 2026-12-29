@@ -280,13 +280,14 @@ def show_private_cost(product, edition):
 
     scopes = [ALBUM_FILES[edition]] if edition else ([product] if product else PRODUCTS)
     print(
-        "Estimated new MemoryCurator API charges: $0.00 (local production)",
+        "Local processing only. New API charges by product:",
         file=sys.stderr,
     )
     for name in scopes:
         print(f"  {name}: $0.00", file=sys.stderr)
     print(
-        "Separate paid transcription is excluded. Assistant usage and device costs are unknown.",
+        "Local API subtotal: $0.00. Separate transcription requires a quote.\n"
+        "All-in cost unavailable if an external assistant is used. Its charges are outside the API cap.",
         file=sys.stderr,
         flush=True,
     )
@@ -303,6 +304,7 @@ def main():
             "setup",
             "doctor",
             "cleanup",
+            "estimate",
             "audio-preview",
             "speech-review",
             "footage-review",
@@ -328,6 +330,11 @@ def main():
     )
     parser.add_argument("--max-cents", type=int)
     parser.add_argument(
+        "--approve-increase",
+        action="store_true",
+        help="Confirm a higher total for this run ID and approved audio scope",
+    )
+    parser.add_argument(
         "--run-id", help="Reuse the first transcription preview's run ID"
     )
     parser.add_argument(
@@ -345,6 +352,12 @@ def main():
         help="Remove abandoned studio scratch with cleanup",
     )
     args = parser.parse_args()
+    if args.action == "estimate":
+        from memory_curator_engine.studio.token_cost import main as estimate
+
+        if len(sys.argv) != 2:
+            parser.error("estimate accepts a JSON report on stdin only")
+        return estimate()
     if args.apply and args.action != "cleanup":
         parser.error("--apply requires cleanup")
     if args.action == "cleanup" and (args.archive or args.only):
@@ -373,6 +386,15 @@ def main():
         parser.error("--reel requires create --only reels and a positive recipe number")
     if args.action in ("footage-review", "preferences") and args.only:
         parser.error("This action covers the entire collection")
+    if args.approve_increase and not (
+        args.action == "transcribe"
+        and args.approve_scope
+        and args.run_id
+        and args.run_budget_cents is not None
+    ):
+        parser.error(
+            "--approve-increase requires an approved scope, run ID and new run budget"
+        )
     if args.action != "transcribe" and (
         args.run_id is not None or args.run_budget_cents is not None
     ):
@@ -608,6 +630,7 @@ def main():
                     str(args.run_budget_cents)
                     if args.run_budget_cents is not None
                     else "",
+                    *(["--approve-increase"] if args.approve_increase else []),
                 ],
                 env={**ENV, **bus, "HOME": str(home)},
                 cwd=base,
