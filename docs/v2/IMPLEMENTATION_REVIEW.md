@@ -2,25 +2,82 @@
 
 [ADR register](../V2_DESIGN.md) · [R1 plan](R1_IMPLEMENTATION_PLAN.md) · [Qualification](R1_QUALIFICATION.md)
 
-**Development build on Apple Silicon.** A disposable test drives a two-day collection through real PostgreSQL, Temporal and native media tools. The repository Mac `create` command and skill now run the private V2 workflow. No automatic migration, hosted inference, publication, installed production service or release approval has taken place. Linux remains unverified.
+**Development build on Apple Silicon.** A disposable test drives a two-day collection through real PostgreSQL, Temporal and native media tools. The repository Mac `create` command and skill now run the private V2 workflow. Automatic migration, external publication, installed production services and release approval remain outside the verified path. Explicitly authorized transcription runs separately from offline production. Linux remains unverified.
 
 ## Private source builds
 
 The [private Mac launcher](PRIVATE_MAC.md) provisions the pinned dependencies from an extracted checkout. The collection command uses PostgreSQL, Temporal and isolated offline renderers. The workflow validates proposals and executable plans, records conformance checks and reconciles numbered private editions. Private use does not authorize public distribution.
 
-The installed Mac run verified service restarts, real Keychain-backed credentials, the direct CLI, editable product plans, immutable render revisions, local measurements, first-cut and audio holds, and replay. Inputs were generated images and clips. No private source collection was used. External QA calibration, the complete privacy and retention lifecycle, live hosted routing, release qualification, migration and rollback remain open. Linux stays unverified.
+The installed Mac run verified service restarts, real Keychain-backed credentials, the direct CLI, editable product plans, immutable render revisions, local measurements, first-cut and audio holds, and replay. The synthetic baseline used generated inputs. A subsequent private camera collection exercised source fingerprinting, multilingual listening review, shot selection, the archive and independent export checks. External QA calibration, the complete privacy and retention lifecycle, general hosted routing, release qualification, migration and rollback remain open. Linux stays unverified.
+
+## Long-form review
+
+The [long-form workflow](LONG_FORM.md) adds bounded selection retries, sampled scene comparisons, score identity checks, chapter transitions and measured checks of compiled cuts. Every new sanitation scan includes a shot overview for editorial inspection. Confirmed exclusions follow the original content hash and source time across products within the private installation. The editor can reverse an incorrect decision. A clean scan does not establish semantic quality or complete speech coverage.
+
+Private review renders exercise the media pipeline. They remain separate from workflow delivery and release qualification. A change to the picture, mix or exclusions requires renewed review.
+
+## Reel and timeline controls
+
+The [studio diagram](LONG_FORM.md#runtime-controls) traces a private production. The [non-rendering Mac checks](PRIVATE_MAC.md#non-rendering-checks) exercise policy, replay, cancellation, feedback and review logic. The installed-package smoke tests use synthetic media. Commercial release requires separate evidence.
+
+Whisper Tiny previously scored 25% word error on each of two synthetic Spanish samples and 0% on English. The pinned Small model scored 0% on those same three clips and three additional sentences at the unchanged 10% limit. The original public-audio review holds still fired. These are controlled speech checks. They do not estimate error rates on field recordings.
+
+### Current Mac model and recovery checks
+
+- [Speaker grouping](../../scripts/check_mac_voices.py) used two phrases per synthetic voice. The initial short-window test left two turns unresolved. With longer windows the offline worker assigned all six turn midpoints to the expected three anonymous groups in a continuous recording with one-second pauses. The fixture informed calibration. Accurate transcription in wind and separation or transcription of overlapping voices are outside the [private Mac acceptance scope](../V2_DESIGN.md#audio-intelligence-and-audio-director). Uncertain speech still requires review.
+- [CLIP critique](../../memory_curator_engine/studio/semantic.py) measured visual similarity for two alternatives across 36 existing Patagonia thumbnails. Repeating the check produced identical JSON. Separate reel and timeline plans ran through the read-only sandbox. No source edits or captions changed. No factual or geographic inference is authorized.
+- [Recovery exercise](../../scripts/check_mac_recovery.py) completed 24 cycles in 120.76 seconds on Apple Silicon. Eight cancellations, eight timeouts and eight storage holds each stopped writes and were followed by a new decodable synthetic output. This covers local renderer interruption. Supervisor loss, reboot, sleep and sustained machine pressure require the independent lab.
+- [Mac-only verification](R1_QUALIFICATION.md#private-apple-silicon-host-evidence) keeps the public release gate separate. The private launcher reported a verified installation with release qualification false. There is no trusted independent controller or verification key in this checkout.
+
+Reproduce the checks offline with the pre-provisioned dependencies. The optional checkout environment supplies inference packages. Use the installed media runtime for the recovery exercise.
+
+```sh
+.venv/bin/python -B scripts/check_mac_speech.py --model small "$HOME/.cache/huggingface/hub/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120"
+.venv/bin/python -B scripts/check_mac_voices.py
+python -B scripts/check_mac_recovery.py
+```
+
+- [Story criticism](../../memory_curator_engine/studio/story_review.py) compares proposals against eligible evidence and checks caption words and timing. It cannot verify arbitrary factual claims.
+- [Listening checks](../../memory_curator_engine/studio/listening.py) flag sensitive context across nearby turns and match reviewed dialogue to final mix spans. Voice hints remain provisional.
+- [Stage permissions](../../memory_curator_engine/studio/policy.py) bind local actions to the product and active profile. Speech acquisition has its own priced scope, expiry and durable reservations. A pending receipt blocks blind retries.
+- [Stored preferences](PRIVATE_MAC.md#studio-preferences) carry explicit feedback across collections. The studio stores corrections and deletions separately from immutable production records.
+- [Worker recovery](../../memory_curator_engine/workers/production.py) gives selected transient preparation failures one recovery workflow per product. Cancellation propagates to the parent and children. Workers check cancellation during encoding and before committing drafts and editions. A blocking native call may finish before the next check. A completed rename requires reconciliation.
+
+## Private Mac memory and spending controls
+
+The [collection memory controls](PRIVATE_MAC.md#collection-memory) provide tenant-scoped pgvector retrieval, expiry and explicit removal of derived indexes. Speech identities and raw text do not enter the new image index. The [shared budget](PRIVATE_MAC.md#recovery-and-approval-limits) binds distinct edits to the parent production. The isolated database tests cover two tenants, opt-out and resume, replacement, deletion, replay and over-budget rejection. Publication and paid remote production remain disabled.
+
+## Five-area Mac verification
+
+1. The story critic checks each day's eligible shots in capture order, reports gaps across thirds of that sequence and proposes unused references for review. This measures coverage by shot count. It cannot establish that every landmark appears.
+2. Audio screening checks mixed-language number sequences and nearby phrases. A trusted diarizer can supply speaker boundaries for timestamped words. Overlap stays uncertain. All output speech still requires review.
+3. The worker checks deadlines and workspace growth during encoding, rechecks the audience before delivery and holds mismatched billing receipts for reconciliation. Storage checks are periodic and can overshoot between samples.
+4. The [preference index](PRIVATE_MAC.md#opt-in-feedback-examples) combines text search and three presence indicators. Tests cover correction, deletion, tenant isolation and a dissenting 1,001st collection. Removing that example restores consensus. These features do not measure semantic similarity between images.
+5. A synthetic live FFmpeg test triggers cancellation after output starts and checks termination. The service lab exercises retries and recovery. Independent host qualification remains a separate release requirement.
+
+## Default scored photo stories
+
+The private Mac workflow now schedules up to six products. With photos, the [slideshow child](../../memory_curator_engine/studio/slideshows.py) proposes an overview and a scored movie per chapter. It uses local music and keeps listening approval separate. [Workflow and limits](PRIVATE_MAC.md#daily-floating-slideshows-with-music).
+
+On a temporary two-day collection, missing listening evidence held only the slideshows. After an exact listening review, two daily movies, one scored overview, two books and a capsule matched their reviewed files at delivery. A mixed collection with widescreen clips reached planning for all six products. The separate native installer test exercised all six products together with synthetic media, test approvals and recovery from an interrupted receipt. The synthetic results establish execution and delivery behavior. Creative quality still needs separate evaluation. Six focused album tests passed separately from the baseline and overlap the offline checks.
 
 ## Coverage against the five decisions
 
 | Decision | Implemented and exercised                                                                                                                                                    | Outstanding                                                                                                                                   |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| ADR-001  | Versioned catalogs, shot references, per-day observations, proposal validation and render bindings. A first cut stays in the workspace.                                      | Independent checking of factual claims and quotes, full editorial revision migration and semantic evaluation on diverse material.             |
-| ADR-002  | Bounded local tools and separate checks for narrative structure, sampled frames, decoded audio, authenticity and technical integrity.                                        | Independent expert calibration, speaker separation, multilingual and code-switched speech coverage, sensitive text and visual redaction.      |
-| ADR-003  | Local-only execution, no API spend, disabled publication, worker limits, renderer write confinement, approval and copy checks.                                               | Full policy hierarchy, cross-provider budgets, exceptional approval authority, audience-specific privacy verification and isolated publisher. |
-| ADR-004  | PostgreSQL events, tenant scoping, stable content IDs, plan archives, hash lineage and [native visual statistics](../../memory_curator_engine/studio/memory.py) in pgvector. | Learned embeddings, cross-experience corrections and retention, complete memory governance, legacy promotion and optional object storage.     |
-| ADR-005  | Temporal product workflows, retries, service restarts, private delivery and reconciliation of [numbered editions](../../memory_curator_engine/studio/edition.py).            | End-to-end cancellation and telemetry, longer fault and load trials, accelerator qualification and full release evidence.                     |
+| ADR-001  | Versioned catalogs, shot references, per-day observations, proposal validation and render bindings. A first cut stays in the workspace.                                      | Semantic checking of factual claims and translations, full editorial revision migration and semantic evaluation on diverse material.          |
+| ADR-002  | Bounded local tools and separate checks for narrative structure, sampled frames, decoded audio, authenticity and technical integrity.                                        | Independent expert calibration, multilingual and code-switched speech coverage, sensitive text and visual redaction.                          |
+| ADR-003  | Offline renderers, separately budgeted audio transcription, disabled publication, worker limits, approval and copy checks.                                                   | Full policy hierarchy, cross-provider budgets, exceptional approval authority, audience-specific privacy verification and isolated publisher. |
+| ADR-004  | PostgreSQL events, tenant scoping, stable content IDs, plan archives, hash lineage and [native visual statistics](../../memory_curator_engine/studio/memory.py) in pgvector. | Cross-collection semantic search, erasure of archived workspaces, legacy promotion and optional object storage.                               |
+| ADR-005  | Temporal product workflows, retries, service restarts, private delivery and reconciliation of [numbered editions](../../memory_curator_engine/studio/edition.py).            | Sustained encoder load and telemetry, longer fault and load trials, accelerator qualification and full release evidence.                      |
 
-**Interpreting results.** The Mac checks are private conformance tests. They measure concrete properties and do not assign a subjective quality score. A direct CLI invocation cannot attest to editorial review. The skill needs to inspect the material and record its decision before a narrative can be delivered. The current private profile does not provision a qualified speech model. An audible final mix stops at `audio_model_required`. There is no fallback to a paid provider.
+**Interpreting results.** The Mac checks are private conformance tests. They measure concrete properties and do not assign a subjective quality score. A direct CLI invocation cannot attest to editorial review. The skill needs to inspect the material and record its decision before a narrative can be delivered. The current private profile does not provision a qualified speech model. An audible final mix without an exact editor review or a qualified model stops at `audio_model_required`. There is no fallback to a paid provider.
+
+## Speech and revision handling
+
+The [Mac workflow](PRIVATE_MAC.md#review-voices-and-final-mixes) reuses decoded audio fingerprints and separates untrusted suggestions from reviewed excerpts. The editor can correct an excerpt, preserve a sentence across a cut and inspect an audio-only preview. Reviewed mix evidence covers the final decoded timeline. Replacing the audio invalidates that evidence. The source recording remains unchanged.
+
+The [analysis cache](../../memory_curator_engine/studio/analysis_cache.py) shares verified camera observations across eligible video-only products. The [coordinator](../../memory_curator_engine/studio/coordinator.py) branches an immutable revision from the editable workspace. An identical, previously assessed product in a sibling branch can reuse a verified draft. The new branch records its origin and runs the delivery gates again. No approval transfers between branches.
 
 ## Start with the end-to-end test
 
@@ -76,17 +133,19 @@ The independent lab must still demonstrate clean installation, network denial, r
 
 ## Local results and open evidence
 
-| Check                    | Apple Silicon result                                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Offline integration      | 41 service tests and five focused studio checks passed, including restart and replay, both albums, reels, timeline, documentary, archive and interrupted receipt recovery |
-| Qualification unit tests | 26 passed, including source setup integrity and incomplete evidence rejection                                                                                             |
-| Native launcher          | Four Go packages passed with loopback access and offline dependencies                                                                                                     |
-| R0 compatibility         | 71 tests, 11 repeats and two decoded media smoke checks passed with zero skips                                                                                            |
-| Packaging                | Built the source distribution and wheel, checked the Python modules and exercised both entry points outside the repository                                                |
-| Release evidence         | Blocked as expected without a signed report                                                                                                                               |
-| Mac installer            | Three native tests passed with temporary test keys and a synthetic credential broker. Both studio tests passed again under the installed interpreter.                     |
-| Offline speech           | Language detection passed for three synthetic clips. Both Spanish samples exceeded the provisional word error threshold. All clips held for review.                       |
+| Check                    | Apple Silicon result                                                                                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mac integration          | 140 tests passed in a disposable runtime, including real PostgreSQL and Temporal, cancellation, selective retry, synthetic media production and receipt recovery.                      |
+| Studio controls          | 93 offline checks passed. These overlap the integration suite and are counted separately.                                                                                              |
+| Private media            | In a previous run, one reel and a chronological four-day timeline passed the five review dimensions. An audio timestamp gap and ambiguous lens findings were caught during validation. |
+| Qualification unit tests | 26 passed, including source setup integrity and incomplete evidence rejection                                                                                                          |
+| Native launcher          | Four Go packages passed with loopback access and offline dependencies                                                                                                                  |
+| R0 compatibility         | 71 tests, 11 repeats and two decoded media smoke checks passed with zero skips                                                                                                         |
+| Packaging                | Built the source distribution and wheel, checked the Python modules and exercised both entry points outside the repository                                                             |
+| Release evidence         | Blocked as expected without a signed report                                                                                                                                            |
+| Mac installer            | Three native tests passed against a temporary source snapshot with test keys and a synthetic credential broker. Both studio tests passed again under the installed interpreter.        |
+| Offline speech           | Small passed six synthetic samples. Tiny exceeded the threshold on both original Spanish samples.                                                                                      |
 
-The private source launcher passed fresh network acquisition, cached setup without Git metadata, offline archive setup and integrity verification. The installed collection command delivered seven synthetic artifacts across all five product types. The [source studio lab](../../scripts/exercise_private_mac.py) passed draft, missing-review rejection, private delivery and replay with a memory-only credential broker. The separate installed CLI exercise verified Keychain reuse across service restarts. Real-world speech remains unqualified.
+The private source launcher passed fresh network acquisition, cached setup without Git metadata, offline archive setup and integrity verification. Before the slideshow split, the installed collection command delivered seven synthetic artifacts across the original five product types. The [source studio lab](../../scripts/exercise_private_mac.py) passed draft, missing-review rejection, private delivery and replay with a memory-only credential broker. The separate installed CLI exercise verified Keychain reuse across service restarts. Real-world speech remains unqualified.
 
 All 22 case methods are discoverable across integration and resilience suites. Development tests do not establish clean-host qualification. A production-signed kit, independent lab driver, protected key and both target reports remain prerequisites. Do not promote a public distribution on this evidence.

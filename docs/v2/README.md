@@ -1,5 +1,7 @@
 # MemoryCurator V2 detailed design
 
+[Reel and timeline checks](LONG_FORM.md#runtime-controls) · [Studio diagram](../V2_studio_controls.png) · [Editable draw.io source](studio_controls.drawio)
+
 [End-to-end development review](IMPLEMENTATION_REVIEW.md) · [Editable managed service diagram](r1_services_lab.drawio)
 
 [Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [C04 secure acquisition](C04_ACQUISITION.md) · [C05 private installation](C05_INSTALLATION.md) · [C06 models and costs](C06_MODELS_AND_COSTS.md) · [C07 PostgreSQL](C07_POSTGRES.md) · [C08 persistence](C08_PERSISTENCE.md)

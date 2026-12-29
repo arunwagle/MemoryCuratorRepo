@@ -1,0 +1,133 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="motion" name="Scored photo stories">
+    <mxGraphModel pageWidth="1200" pageHeight="760" grid="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" parent="1" value="MEMORYCURATOR   /   PRIVATE STUDIO                                       PHOTO STORIES     •     V2" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=15;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="42" y="20" width="1100" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" value="From a photo collection to daily films with music" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=36;fontColor=#153452;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="42" y="69" width="1100" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" value="The skill directs and critiques. The local runtime checks every cut before private delivery." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=20;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="42" y="114" width="1100" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="2" parent="1" value="" vertex="1" style="rounded=1;arcSize=10;fillColor=#EFF6FA;strokeColor=#AAC4CE;fontFamily=Arial;fontSize=18;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="42" y="188" width="336" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="2tag" parent="1" value="01   /   PLAN" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="58" y="199" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="2title" parent="1" value="Skill and CLI" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=24;fontColor=#153452;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="58" y="236" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="2a" parent="1" value="Inspect contact sheets and dates." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="58" y="282" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="2b" parent="1" value="Group photos by day. Keep originals." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="58" y="309" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" value="" vertex="1" style="rounded=1;arcSize=10;fillColor=#EFF6FA;strokeColor=#AAC4CE;fontFamily=Arial;fontSize=18;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="432" y="188" width="336" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="3tag" parent="1" value="02   /   STORY" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="448" y="199" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="3title" parent="1" value="Photo director" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=24;fontColor=#153452;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="448" y="236" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="3a" parent="1" value="Compare a chronological sample" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="448" y="282" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="3b" parent="1" value="with a story built around key moments." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="448" y="309" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" value="" vertex="1" style="rounded=1;arcSize=10;fillColor=#EFF6FA;strokeColor=#AAC4CE;fontFamily=Arial;fontSize=18;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="822" y="188" width="336" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="4tag" parent="1" value="03   /   SCORE" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="838" y="199" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="4title" parent="1" value="Audio director" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=24;fontColor=#153452;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="838" y="236" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="4a" parent="1" value="Select a distinct instrumental per cut." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="838" y="282" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="4b" parent="1" value="Listen to the complete AAC previews." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="838" y="309" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" value="" vertex="1" style="rounded=1;arcSize=10;fillColor=#EDF8F4;strokeColor=#AAC4CE;fontFamily=Arial;fontSize=18;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="822" y="421" width="336" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="5tag" parent="1" value="04   /   REVIEW" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="838" y="432" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="5title" parent="1" value="Independent critique" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=24;fontColor=#153452;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="838" y="469" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="5a" parent="1" value="Check day, order, pacing and score." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="838" y="515" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="5b" parent="1" value="Inspect crops, captions and mood." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="838" y="542" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" value="" vertex="1" style="rounded=1;arcSize=10;fillColor=#EDF8F4;strokeColor=#AAC4CE;fontFamily=Arial;fontSize=18;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="432" y="421" width="336" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="6tag" parent="1" value="05   /   BUILD" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="448" y="432" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="6title" parent="1" value="Local render" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=24;fontColor=#153452;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="448" y="469" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="6a" parent="1" value="Bind reviewed inputs. Stage each film." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="448" y="515" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="6b" parent="1" value="Verify exact mixes and frame counts." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="448" y="542" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" value="" vertex="1" style="rounded=1;arcSize=10;fillColor=#EDF8F4;strokeColor=#AAC4CE;fontFamily=Arial;fontSize=18;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="42" y="421" width="336" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="7tag" parent="1" value="06   /   DELIVER" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=14;fontColor=#116955;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="58" y="432" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="7title" parent="1" value="Private edition" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=24;fontColor=#153452;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="58" y="469" width="303" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="7a" parent="1" value="Keep the silent cut, books and carousel." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="58" y="515" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="7b" parent="1" value="Add a scored overview and daily films." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=16;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="58" y="542" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="edge0" parent="1" source="2" target="3" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#50758B;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" parent="1" source="3" target="4" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#50758B;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" parent="1" source="4" target="5" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#50758B;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" parent="1" source="5" target="6" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#50758B;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge4" parent="1" source="6" target="7" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#50758B;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hold" parent="1" value="" vertex="1" style="rounded=1;arcSize=10;fillColor=#FFF6EA;strokeColor=#EDD3A9;fontFamily=Arial;fontSize=18;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="42" y="636" width="1116" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="holdtag" parent="1" value="IF ANY CHECK FAILS" vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=15;fontColor=#9A4B20;fontStyle=1;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="65" y="648" width="1030" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="holdbody" parent="1" value="Keep the draft private. Correct the editable plan, repeat review and verify a new revision before delivery." vertex="1" style="rounded=1;arcSize=10;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=18;fontColor=#153452;fontStyle=0;align=left;verticalAlign=middle;whiteSpace=wrap;">
+          <mxGeometry x="65" y="682" width="1040" height="32" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -82,3 +82,9 @@ Compare the required set of case, subcase and target keys with validated observa
 **Negative controls.** Remove a target result, duplicate a row, replace a digest, skip a required job, supply stale evidence, corrupt totals and submit a false pass after a failed attempt. Each must prevent acceptance. Disconnect telemetry and verify the gate still enforces privacy and safety. Agents may reproduce and explain failures and make authorized fixes. They cannot edit the expected set to clear a failure or authorize their own baseline changes.
 
 **Handoff.** Store sanitized evidence outside the source tree, linked to the exact revision. The [release checklist](../OPEN_SOURCE_CHECKLIST.md) includes the candidate gate. Record engineering status, R1 acceptance and any later software release separately. No gate authorizes external publication.
+
+## Private Apple Silicon host evidence
+
+For a private Mac-only review, run `python scripts/check_r1.py --verify-private-mac REPORT_DIRECTORY`. The separately signed report must contain `"scope": "private-mac"`, exactly the macOS target and all its registered cases and subcases. The verifier requires a clean candidate checkout, the reviewed public key, the candidate SHA, unique evidence receipts and the same isolation, freshness, integrity and failure checks as the distribution report. Success reports `PRIVATE_MAC_HOST_PASS` with distribution disabled and Linux unverified. This scope cannot satisfy `--verify` or promote a release.
+
+The approved external controller and trusted signing authority must remain independent of the implementation. Neither is provisioned in this checkout. Do not reboot or inject destructive host failures on the user's Mac. The [renderer soak](../../scripts/check_mac_recovery.py) exercises 24 real encoder interruptions over at least 120 seconds in disposable directories. It is development evidence only.

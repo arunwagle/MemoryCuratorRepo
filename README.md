@@ -72,7 +72,7 @@ The agent then **reviews private drafts** for missing days, repeated footage, aw
 
 ![The Codex agent runs the skill, plans stories from the media, builds five types of output, repeats review after fixes and delivers a verified edition.](docs/MemoryCurator_Flow_Diagram.png)
 
-[Edit the workflow diagram in draw.io](docs/MemoryCurator_Flow_Diagram.drawio)
+[Edit the workflow diagram in draw.io](docs/MemoryCurator_Flow_Diagram.drawio) · [Mac reel and timeline checks](docs/v2/LONG_FORM.md#runtime-controls)
 
 ## Privacy and originals
 

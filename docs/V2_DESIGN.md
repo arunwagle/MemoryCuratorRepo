@@ -186,6 +186,8 @@ Keep the three ADR-001 contracts. Audio observations extend the evidence catalog
 
 ### Audio Intelligence and Audio Director
 
+**Private Mac acceptance scope.** Accurate transcription in wind and separation or transcription of overlapping conversations are not required for private use. Uncertain speech may remain unassigned. Preserve the original audio, flag uncertainty for review and continue to enforce privacy, redaction and final listening checks. This scope applies to the speech acceptance criteria below.
+
 **Current baseline.** [Local speech analysis](../memory_curator_engine/discovery/index.py) returns a file-level language and timed text segments. [Reel mixing](../memory_curator_engine/discovery/pilot.py) combines source audio and music. [Documentary mixing](../memory_curator_engine/documentary/film.py) also handles chapter cues and cached mixes. These interfaces do not establish speaker identity, word-level redaction or independent listening review.
 
 1. **Audio Intelligence gathers evidence.** Preserve original-language transcripts. Attach source hash, channel, timebase, start and end, language and confidence to spans, with word or sample alignment where reliable. Detect code-switching within a turn, including uncertain boundaries. Keep optional translations separate and tied to the original evidence. Diarize speech into anonymous speaker turns, flag overlap and unknown speakers, and never infer a person's name from a voice.
