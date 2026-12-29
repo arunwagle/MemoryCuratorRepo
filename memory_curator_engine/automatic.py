@@ -16,6 +16,7 @@ from .chronology import trip_timeline as timeline
 from .common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, inputs
 from .discovery import index, pilot
 from .discovery.index import read, save
+from .discovery.pilot import best_font
 from .documentary import hike, sanitation
 from .documentary.pitches import propose
 from .selected_timeline import trip
@@ -202,6 +203,7 @@ def _analyze(root, folder, paths, clock, sources, resources):
     for name, source in data["sources"].items():
         source["scores"] = sources[name]["scores"]
         source["similar_to"] = sources[name].get("similar_to")
+    selection.bound_previews(data, sources)
     rejected = []
     for mid, m in list(data["moments"].items()):
         f = m["frame"]
@@ -239,21 +241,6 @@ def _analyze(root, folder, paths, clock, sources, resources):
     )
     save(folder / "knowledge.json", data)
     return data
-
-
-def best_font():
-    from PIL import ImageFont
-
-    for name in (
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-        "DejaVuSans-Bold.ttf",
-        "arialbd.ttf",
-    ):
-        try:
-            return str(ImageFont.truetype(name, 20).path)
-        except OSError:
-            continue
-    return None
 
 
 def reels(data, preferences):
@@ -403,26 +390,36 @@ def repair(shots, findings, options):
 
 
 def render_reel(folder, recipe, *, standalone=False):
-    for attempt in range(2):
-        pilot.run(folder, recipe, standalone=standalone)
-        shots = read(recipe.parent / "storyboard.json")
-        report = sanitation.check(
-            recipe.parent / "reel.mp4", {"shots": shots}, recipe.parent / "sanitation"
-        )
-        if attempt:
-            break
-        edit = read(recipe)
-        fixes = repair(shots, report["findings"], edit["shots"])
-        if not fixes:
-            break
+    # A correction is a derived shot decision. Never rewrite the approved recipe.
+    fixes = {}
+    with tempfile.TemporaryDirectory(dir=recipe.parent) as scratch:
+        for attempt in range(2):
+            pilot.run(
+                folder,
+                recipe,
+                standalone=standalone,
+                corrections=fixes,
+                scratch=Path(scratch),
+            )
+            shots = read(recipe.parent / "storyboard.json")
+            report = sanitation.check(
+                recipe.parent / "reel.mp4",
+                {"shots": shots},
+                recipe.parent / "sanitation",
+            )
+            if attempt:
+                break
+            fixes = repair(shots, report["findings"], read(recipe)["shots"])
+            if not fixes:
+                break
         save(recipe.parent / "repairs.json", fixes)
-        save(recipe, edit)
 
 
 def render_documentary(folder, project):
     path = folder / "documentaries.json"
     book = read(path)
     out = folder / "documentaries"
+    retained = set()
     for attempt in range(2):
         args = SimpleNamespace(
             trip=folder.name,
@@ -431,9 +428,9 @@ def render_documentary(folder, project):
             check_film=None,
             execute=False,
         )
-        hike.run(args, project)
+        hike.run(args, project, treatment_book=book)
         args.execute = True
-        hike.run(args, project)
+        hike.run(args, project, treatment_book=book, retained=retained)
         if attempt:
             break
         shots = read(out / "selected.json")["shots"]
@@ -442,10 +439,14 @@ def render_documentary(folder, project):
         if not fixes:
             break
         save(out / "repairs.json", fixes)
-        save(path, book)
+    # Both passes succeeded. A failed pass leaves reusable intermediates for retry.
+    for path in retained:
+        path.unlink(missing_ok=True)
 
 
-def create(root, project, plan_only=False, *, stage=None, only=None):
+def create(
+    root, project, plan_only=False, *, stage=None, only=None, reuse_analysis=False
+):
     root = root.expanduser().resolve()
     if (root / "memory_curator_engine/cli.py").is_file() or root in (
         Path.home(),
@@ -456,7 +457,7 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
         p
         for p in inputs(root)
         if only in (None, "capsule", "intelligence")
-        or (p.suffix.lower() in PHOTO_EXTENSIONS) == (only == "albums")
+        or (p.suffix.lower() in PHOTO_EXTENSIONS) == (only in ("albums", "slideshows"))
     ]
     if not paths:
         raise ValueError(f"No trip media in {root}")
@@ -471,6 +472,20 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
     if stage in ("review", "deliver") and not (folder / "brief.json").is_file():
         raise ValueError("No plan for these sources. Run the plan stage first.")
     folder.mkdir(parents=True, exist_ok=True)
+    shared = project / "shared-analysis"
+    if (
+        reuse_analysis
+        and stage == "plan"
+        and shared.is_dir()
+        and not (folder / "selection.json").exists()
+    ):
+        if shared.resolve() != shared or set(
+            read(shared / "selection.json")["sources"]
+        ) != {str(p.relative_to(root)) for p in paths}:
+            raise ValueError("Shared analysis does not match collection")
+        for path in shared.iterdir():
+            path.rename(folder / path.name)
+        shared.rmdir()
     print("Workspace", folder, flush=True)
     if stage == "deliver":
         files = editorial.reviewed_files(folder)
@@ -491,7 +506,7 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
         raise ValueError(f"No usable sources. See {folder / 'selection.json'}")
     photos = [p for p in paths if p.suffix.lower() in PHOTO_EXTENSIONS]
     videos = [p for p in paths if p.suffix.lower() in VIDEO_EXTENSIONS]
-    albums = only in (None, "albums")
+    albums = only in (None, "albums", "slideshows")
     reels_requested = only in (None, "reels")
     film = only in (None, "documentary")
     timeline_requested = only in (None, "timeline")
@@ -502,6 +517,33 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
     video_count = len(videos)
     if videos and not data:
         data = analyze(root, folder, videos, clock, sources)
+    if videos and (stage == "plan" or stage == "review"):
+        review = folder / "source-speech.json"
+        if stage == "plan" and (project / review.name).exists():
+            save(review, read(project / review.name))
+        if review.exists():
+            from .studio.speech_review import apply_review
+
+            apply_review(data, read(review))
+            save(folder / "knowledge.json", data)
+    if videos and reuse_analysis and (project / "footage-exclusions.json").exists():
+        from .studio.exclusions import Exclusions
+
+        active = read(project / "footage-exclusions.json")
+        Exclusions(active).filter(data)
+        save(folder / "footage-exclusions.json", active)
+        save(folder / "knowledge.json", data)
+    if videos and stage == "plan" and data.get("sources"):
+        selection.bound_previews(data, sources)
+        sequence = trip.capture_order(data)
+        data["sources"] = {n: data["sources"][n] for n in sequence}
+        data["moments"] = dict(
+            sorted(
+                data["moments"].items(),
+                key=lambda pair: (sequence[pair[1]["file"]], pair[1]["start"]),
+            )
+        )
+        save(folder / "knowledge.json", data)
     intel = observations.observe(root, folder, report, data)
     for moment in data.get("moments", {}).values():
         samples = intel["sources"].get(moment["file"], {}).get("samples", [])
@@ -597,6 +639,9 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
         bool(photos),
         bool(videos) and reels_requested,
         bool(videos) and film,
+        reel_scope=read(folder / "reel-scope.json", None)
+        if reuse_analysis and only == "reels" and (folder / "reel-scope.json").is_file()
+        else None,
     )
     output = {}
     if videos and timeline_requested:
@@ -606,8 +651,17 @@ def create(root, project, plan_only=False, *, stage=None, only=None):
     if capsule:
         output["Time Capsule.zip"] = archive.build(root, folder, report, data, intel)
 
-    if photos:
+    if photos and only == "slideshows":
+        from .albums.social import render as render_social
+
+        output.update(render_social(folder, read(book), scored_only=True))
+    elif photos:
         books.run(folder, SimpleNamespace(photos=None, execute=True))
+        book_plan = read(book)
+        if book_plan.get("social"):
+            from .albums.social import render as render_social
+
+            output.update(render_social(folder, book_plan))
         output.update(
             {
                 "Highlights.pdf": folder / "albums/short.pdf",

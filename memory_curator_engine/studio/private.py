@@ -3,12 +3,14 @@
 import asyncio
 import json
 import os
+import subprocess
 import sys
 from contextlib import ExitStack
 from pathlib import Path
 from uuid import UUID, uuid5
 
 from ..common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, inputs
+from ..discovery.index import fingerprint
 from ..operations.locking import coordinator
 from ..operations.postgres import Postgres
 from ..operations.postgres_identity import Hold, private_dir, read
@@ -17,8 +19,11 @@ from ..operations.temporal import Temporal
 from ..persistence.schema import prepare_application
 from ..workers.production import production_worker
 from .coordinator import produce
-from .production import PRODUCTS, Studio, snapshot
+from .exclusions import decisions
+from .policy import preferences
+from .production import PRODUCTS, Studio
 from .quality import Evaluation, require_quality
+from .speech_review import published
 from .storage import Store, digest, install
 
 
@@ -48,9 +53,66 @@ def approval(row, review):
     return revision, reviewer, evaluations
 
 
-async def run(root, source, action, products, reviews=None):
+def semantic_review(base, home, workspace):
+    """No media writes, network access, secrets or approval authority."""
+    local = Path(__file__).resolve().parents[2] / ".venv/bin/python"
     if (
-        action not in ("draft", "deliver", "plan", "review", "finish", "create")
+        not local.is_file()
+        or not workspace.is_relative_to(base / "studio")
+        or workspace.resolve() != workspace
+    ):
+        return {"advisory": True, "state": "unavailable"}
+    try:
+        result = subprocess.run(
+            [
+                "/usr/bin/sandbox-exec",
+                "-p",
+                "(version 1)(allow default)(deny network*)(deny file-write*)",
+                local,
+                "-I",
+                "-B",
+                "-c",
+                "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('memory_curator_engine.studio.semantic',run_name='__main__')",
+                Path(__file__).resolve().parents[2],
+                workspace,
+                "--private-index",
+            ],
+            cwd=base,
+            env={
+                "PATH": "/usr/bin:/bin",
+                "HF_HUB_OFFLINE": "1",
+                "LC_ALL": "C",
+                "HOME": str(home),
+                "TOKENIZERS_PARALLELISM": "false",
+            },
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=90,
+            check=True,
+        )
+        return json.loads(result.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {"advisory": True, "state": "unavailable"}
+
+
+async def run(root, source, action, products, reviews=None, reel=None):
+    if reel is not None and (
+        products != ("reels",) or type(reel) is not int or reel < 1
+    ):
+        raise Hold("invalid_reel_scope")
+    if (
+        action
+        not in (
+            "draft",
+            "deliver",
+            "plan",
+            "review",
+            "finish",
+            "create",
+            "footage-review",
+            "preferences",
+        )
         or not products
         or not set(products) <= set(PRODUCTS)
     ):
@@ -75,9 +137,17 @@ async def run(root, source, action, products, reviews=None):
         raise Hold("wrong_profile")
     tenant = UUID(record["installation_id"])
     experience = uuid5(tenant, str(source))
-    operation = uuid5(
-        experience, digest([snapshot(source), products, "private-source-v1"])
+    files = (
+        [] if action == "preferences" else [(p, fingerprint(p)) for p in inputs(source)]
     )
+    assets = {sha: p for p, sha in files if p.suffix.lower() in VIDEO_EXTENSIONS}
+    snapshot = digest([(str(p.relative_to(source)), sha) for p, sha in files])
+    operation = uuid5(experience, digest([snapshot, products, "private-source-v1"]))
+    if reel:
+        operation = uuid5(operation, f"single-reel-v1/{reel}")
+    speech = None if action == "preferences" else published(root.parent, source)
+    if speech:
+        operation = uuid5(operation, digest(speech))
     with (
         coordinator(
             os.open(
@@ -106,12 +176,52 @@ async def run(root, source, action, products, reviews=None):
         cleanup.callback(app.close)
         install(pg)
         store = Store(app, tenant)
-        studio = Studio(store, source, workspace)
+        from .governance import retention
+
+        memory_request = (
+            action == "preferences"
+            and isinstance(reviews, dict)
+            and "memory" in reviews
+        )
+        memory = retention(store, experience, reviews if memory_request else None)
+        if memory_request:
+            reviews = None
+        if (
+            not memory["enabled"]
+            and action == "preferences"
+            and reviews
+            and reviews.get("feedback") is not None
+        ):
+            raise Hold("memory_disabled")
+        profile = preferences(
+            store, experience, reviews if action == "preferences" else None
+        )
+        if action == "preferences":
+            return {"preferences": {"state": "recorded", "memory": memory, **profile}}
+        if not memory["enabled"]:
+            profile["memory_enabled"] = False
+        operation = uuid5(operation, digest(profile))
+        active = decisions(
+            store, assets, reviews if action == "footage-review" else None
+        )
+        if action == "footage-review":
+            return {"footage": {"state": "recorded", "active": active}}
+        if active:
+            operation = uuid5(operation, digest(active))
+        studio = Studio(
+            store,
+            source,
+            workspace,
+            speech=speech,
+            exclusions=active,
+            reel=reel,
+            profile=profile,
+        )
         service = Temporal(pg, pg.runtime.parent / "temporal")
         cleanup.callback(service.stop)
         client = await service.start()
         async with production_worker(client, studio, experience) as submit:
-            return await produce(
+            report = await produce(
                 studio,
                 submit,
                 uuid5(operation, "studio-v2"),
@@ -121,31 +231,61 @@ async def run(root, source, action, products, reviews=None):
                 validate_review=approval,
             )
 
+        if action == "plan":
+            from .governance import scenes
+
+            for product, item in report.items():
+                if (
+                    product in ("reels", "timeline", "documentary")
+                    and item.get("state") == "planned"
+                ):
+                    critique = semantic_review(
+                        root, Path.home(), Path(item["workspace"])
+                    )
+                    vectors = critique.pop("vectors", None)
+                    if vectors and memory["enabled"]:
+                        critique["similar_to_opening"] = scenes(
+                            store,
+                            experience,
+                            product,
+                            critique["model"],
+                            vectors,
+                            critique["anchor"],
+                        )
+                    item["semantic_review"] = critique
+        return report
+
+
+def applicable(extensions):
+    return tuple(
+        p
+        for p in PRODUCTS
+        if p == "capsule"
+        or extensions
+        & (PHOTO_EXTENSIONS if p in ("albums", "slideshows") else VIDEO_EXTENSIONS)
+    )
+
 
 def main():
-    base, action, folder, only = sys.argv[1:]
+    base, action, folder, only, *extra = sys.argv[1:]
     products = PRODUCTS if only == "all" else (only,)
     os.umask(0o077)
     try:
         reviews = None
-        if action == "deliver":
+        if action in ("deliver", "footage-review", "preferences"):
             if sys.stdin.isatty():
                 raise Hold("review_required")
             data = sys.stdin.buffer.read(65537)
             if len(data) > 65536:
                 raise Hold("invalid_review")
             reviews = json.loads(data)
+            if action in ("footage-review", "preferences") and not isinstance(
+                reviews, dict
+            ):
+                raise Hold("invalid_exclusion_request")
         if only == "all":
             extensions = {p.suffix.lower() for p in inputs(Path(folder))}
-            products = tuple(
-                p
-                for p in PRODUCTS
-                if p == "capsule"
-                or (
-                    extensions
-                    & (PHOTO_EXTENSIONS if p == "albums" else VIDEO_EXTENSIONS)
-                )
-            )
+            products = applicable(extensions)
         print(
             json.dumps(
                 {
@@ -158,7 +298,18 @@ def main():
             file=sys.stderr,
             flush=True,
         )
-        report = asyncio.run(run(Path(base), Path(folder), action, products, reviews))
+        if len(extra) > 1:
+            raise Hold("invalid_reel_scope")
+        report = asyncio.run(
+            run(
+                Path(base),
+                Path(folder),
+                action,
+                products,
+                reviews,
+                int(extra[0]) if extra else None,
+            )
+        )
         print(json.dumps(report, indent=2))
         return (
             3

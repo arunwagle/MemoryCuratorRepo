@@ -32,6 +32,10 @@ def inventory(path):
 
 
 def branch(studio, parent, products):
+    from .direction import PROFILES
+    from .governance import reserve
+
+    claims = {}
     plans = {}
     for product in products:
         row = studio.store.latest(parent, product)
@@ -39,6 +43,16 @@ def branch(studio, parent, products):
             raise Hold("plan_required")
         with studio.workspace(parent, product) as work:
             plans[product] = inventory(work)
+            mib = 2048
+            if product in PROFILES:
+                count = (
+                    max(1, len(list(work.glob(".hikes/auto-*/reels/*/edit.json"))))
+                    if product == "reels"
+                    else 1
+                )
+                mib = 512 + 12 * PROFILES[product].maximum * count
+            claims[product] = (plans[product], mib)
+    reserve(studio.store, parent, claims)
     key = uuid5(parent, digest([POLICY, plans]))
     for product in products:
         if studio.store.latest(key, product):
@@ -95,6 +109,8 @@ async def produce(
                     "workspace": str(folder),
                     "catalog": info["catalog"],
                 }
+                if product == "slideshows":
+                    report[product]["music"] = load(folder / "slideshow-request.json")
         if action == "plan":
             return report
     available = tuple(p for p in products if report.get(p, {}).get("state") != "held")
@@ -136,7 +152,7 @@ async def produce(
             continue
         payload = row["payload"]
         with studio.workspace(key, product) as work:
-            files = studio._verify(work, payload)
+            files = await asyncio.to_thread(studio._verify, work, payload)
             report[product] = {
                 "state": "draft",
                 "operation": key.hex,
@@ -176,7 +192,7 @@ async def produce(
                             checks,
                         ),
                     )
-                    studio.approve(key, product, *decision)
+                    await asyncio.to_thread(studio.approve, key, product, *decision)
                 ready.append(product)
         except Hold as exc:
             report[product].update(state="held", reason=str(exc))
@@ -186,7 +202,7 @@ async def produce(
             if delivered.get(product) != report[product]["revision"]:
                 report[product].update(state="held", reason="delivery_conflict")
                 continue
-            studio.deliver(key, product)
+            await asyncio.to_thread(studio.deliver, key, product)
             dest = studio.root / "editions" / (key.hex + "-" + product)
             report[product].update(
                 state="delivered",

@@ -12,7 +12,31 @@ class Studio(ClusterCase):
         install(self.pg)
         store = Store(runtime, uuid4())
         foreign = Store(runtime, uuid4())
+        from unittest.mock import patch
+
+        from memory_curator_engine.studio.exclusions import decisions
+
+        sha = "a" * 64
+        reject = {"sha256": sha, "start_ms": 100, "end_ms": 500, "reason": "lens"}
+        with patch(
+            "memory_curator_engine.studio.exclusions.duration_ms", return_value=1000
+        ):
+            result = decisions(store, {sha: None}, {"reject": [reject]})
+        self.assertTrue(result)
+        self.assertFalse(decisions(foreign, {sha: None}))
+        self.assertEqual(result, decisions(Store(runtime, store.tenant), {sha: None}))
+        self.assertEqual({}, decisions(store, {sha: None}, {"restore": list(result)}))
         key = uuid4()
+        sibling = uuid4()
+        store.append(sibling, "timeline", 1, "requested", {"parent": "a", "plan": "b"})
+        store.append(sibling, "timeline", 2, "draft", {"revision": "v1"})
+        self.assertIsNone(store.previous_draft(key, "timeline", "a", "b"))
+        store.append(sibling, "checks-timeline", 1, "assessed", {"revision": "v1"})
+        self.assertEqual(
+            store.previous_draft(key, "timeline", "a", "b")["production"], sibling
+        )
+        self.assertIsNone(store.previous_draft(key, "timeline", "a", "changed"))
+        self.assertIsNone(foreign.previous_draft(key, "timeline", "a", "b"))
         asset = uuid4()
         store.append(key, "albums", 1, "draft", {"a": 1})
         self.assertIsNone(foreign.latest(key, "albums"))
@@ -110,7 +134,20 @@ class Studio(ClusterCase):
                 )
 
                 planned = await submit(job, "plan", PRODUCTS)
-                self.assertNotIn("held", planned.values(), planned)
+
+                def assert_ready(results, stage):
+                    failures = {}
+                    for product, result in results.items():
+                        if result == "held":
+                            record = studio.store.latest(job, f"hold-{stage}-{product}")
+                            failures[product] = (
+                                record["payload"]["reason"]
+                                if record
+                                else "unclassified"
+                            )
+                    self.assertFalse(failures, failures)
+
+                assert_ready(planned, "plan")
                 for product in NARRATIVE:
                     with studio.workspace(job, product) as work:
                         (folder,) = (work / ".hikes").glob("auto-*")
@@ -126,8 +163,43 @@ class Studio(ClusterCase):
                             },
                         )
                         write(path, proposal)
+                # The disposable lab starts without any user soundtrack catalog.
+                # Only these known synthetic tones get fixture listening evidence.
+                import math
+
+                from test_social_album import synthetic_library
+
+                from memory_curator_engine.studio.slideshows import plan as score_plan
+
+                with studio.workspace(job, "slideshows") as work:
+                    (folder,) = (work / ".hikes").glob("auto-*")
+                    request = load(folder / "slideshow-request.json")
+                    self.assertEqual(request["status"], "slideshow_music_required")
+                    isolated = work / "fixture-scores"
+                    isolated.mkdir()
+                    synthetic_library(isolated)
+                    score_plan(folder, isolated)
+                    mixes = load(folder / "slideshow-auditions/listening.json")
+                    write(
+                        folder / "audio-review.json",
+                        {
+                            name: {
+                                "schema": 1,
+                                "method": "full-listen",
+                                "mix": mix["mix"],
+                                "spans": [
+                                    {
+                                        "end_ms": math.ceil(mix["seconds"] * 1000),
+                                        "kind": "ambience",
+                                        "language": "zxx",
+                                    }
+                                ],
+                            }
+                            for name, mix in mixes.items()
+                        },
+                    )
                 results = await submit(job, "prepare", PRODUCTS)
-                self.assertNotIn("held", results.values(), results)
+                assert_ready(results, "prepare")
                 for product, revision in results.items():
                     with self.assertRaises(Hold):
                         studio.deliver(job, product)
@@ -154,7 +226,9 @@ class Studio(ClusterCase):
                     studio.deliver(job, "albums")
                 self.assertEqual(await submit(job, "deliver", PRODUCTS), results)
                 self.assertEqual(await submit(job, "deliver", PRODUCTS), results)
-                self.assertEqual(len(list((studio.root / "editions").iterdir())), 5)
+                self.assertEqual(
+                    len(list((studio.root / "editions").iterdir())), len(PRODUCTS)
+                )
 
         # This lab runs entirely inside a loopback-only seatbelt profile.
         # macOS rejects nested sandbox-exec, so inherit the controller sandbox.

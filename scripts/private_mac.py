@@ -276,18 +276,49 @@ def main():
         "--archive", type=Path, help="Optional offline pinned archive for first setup"
     )
     parser.add_argument(
-        "action", choices=["setup", "doctor", "create", "draft", "deliver"]
+        "action",
+        choices=[
+            "setup",
+            "doctor",
+            "audio-preview",
+            "speech-review",
+            "footage-review",
+            "preferences",
+            "transcribe",
+            "create",
+            "draft",
+            "deliver",
+        ],
     )
     parser.add_argument("folder", type=Path, nargs="?")
     parser.add_argument(
-        "--only", choices=["albums", "reels", "documentary", "timeline", "capsule"]
+        "--only",
+        choices=["albums", "reels", "documentary", "timeline", "capsule", "slideshows"],
     )
     parser.add_argument(
         "--stage",
         choices=["plan", "review", "deliver"],
         help="Run one private create stage",
     )
+    parser.add_argument(
+        "--approve-scope", help="Authorize this exact GoPro audio quote"
+    )
+    parser.add_argument("--max-cents", type=int)
+    parser.add_argument("--reel", type=int)
     args = parser.parse_args()
+    if args.reel is not None and (
+        args.action != "create" or args.only != "reels" or args.reel < 1
+    ):
+        parser.error("--reel requires create --only reels and a positive recipe number")
+    if args.action in ("footage-review", "preferences") and args.only:
+        parser.error("This action covers the entire collection")
+    if args.action == "transcribe":
+        if args.only or bool(args.approve_scope) != (args.max_cents is not None):
+            parser.error(
+                "Paid transcription requires both --approve-scope and --max-cents"
+            )
+    elif args.approve_scope or args.max_cents is not None:
+        parser.error("Audio approval only applies to transcribe")
     if args.stage and args.action != "create":
         parser.error("--stage is only for create")
     if (
@@ -298,16 +329,38 @@ def main():
         parser.error(
             "Private source setup currently supports Apple Silicon macOS 14 or newer"
         )
-    if (args.action in ("create", "draft", "deliver")) != bool(args.folder) or (
-        args.only and not args.folder
-    ):
-        parser.error("Supply a media folder for create, draft or deliver")
+    if (
+        args.action
+        in (
+            "audio-preview",
+            "speech-review",
+            "footage-review",
+            "preferences",
+            "transcribe",
+            "create",
+            "draft",
+            "deliver",
+        )
+    ) != bool(args.folder) or (args.only and not args.folder):
+        parser.error(f"Supply a folder for {args.action}")
     os.umask(0o077)
     home = Path.home().resolve()
     parent = home / "Library/Application Support"
     root = parent / "MemoryCurator Source"
     base = root / "installation"
-    if args.folder:
+    if args.action == "audio-preview":
+        args.folder = args.folder.resolve(strict=True)
+        if not args.folder.is_relative_to(base / "studio") or args.only:
+            parser.error("Choose a private plan workspace returned by the plan stage")
+        parts = args.folder.relative_to(base / "studio").parts
+        if (
+            len(parts) != 5
+            or parts[2] not in ("reels", "timeline", "documentary")
+            or parts[3] != ".hikes"
+            or not parts[4].startswith("auto-")
+        ):
+            parser.error("Expected a narrative plan workspace")
+    elif args.folder:
         args.folder = args.folder.resolve(strict=True)
         if (
             not args.folder.is_dir()
@@ -344,10 +397,116 @@ def main():
             )
             return 0
         action = args.action
+        if action == "audio-preview":
+            destination = private(root / "auditions")
+            folder = private(
+                destination / hashlib.sha256(str(args.folder).encode()).hexdigest()
+            )
+            runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.audio_preview import main;sys.exit(main())"
+            return subprocess.run(
+                [
+                    "/usr/bin/sandbox-exec",
+                    "-D",
+                    "OUT=" + str(folder),
+                    "-p",
+                    '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath (param "OUT")) (literal "/dev/null"))',
+                    python,
+                    "-I",
+                    "-B",
+                    "-c",
+                    runner,
+                    HERE.parent,
+                    args.folder,
+                    folder,
+                ],
+                env={**ENV, "HOME": str(folder), "TMPDIR": str(folder)},
+                cwd=folder,
+                check=False,
+            ).returncode
+        if action == "speech-review" and args.only:
+            parser.error("Speech review uses the complete collection")
+        if action == "speech-review":
+            # Optional offline model runs in the existing isolated discovery environment.
+            local = HERE.parent / ".venv/bin/python"
+            key = hashlib.sha256(
+                json.dumps(str(args.folder), ensure_ascii=True).encode()
+            ).hexdigest()
+            existing = root / ("speech-" + key) / "speech-decisions.json"
+            if local.is_file() and not existing.exists():
+                names = {
+                    p.name for p in args.folder.rglob("*") if p.suffix.lower() == ".mp4"
+                }
+                caches = [
+                    p.parent
+                    for p in root.glob("*/index.json")
+                    if len(p.parent.name) == 64
+                    and p.resolve() == p
+                    and {row[0] for row in json.loads(p.read_bytes())["sources"]}
+                    <= names
+                ]
+                if len(caches) == 1:
+                    tool = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.offline_review import main;sys.exit(main())"
+                    result = subprocess.run(
+                        [
+                            "/usr/bin/sandbox-exec",
+                            "-D",
+                            "CACHE=" + str(caches[0]),
+                            "-p",
+                            '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath (param "CACHE")) (literal "/dev/null"))',
+                            local,
+                            "-I",
+                            "-B",
+                            "-c",
+                            tool,
+                            HERE.parent,
+                            args.folder,
+                            caches[0],
+                        ],
+                        env={**ENV, "HOME": str(home)},
+                        cwd=base,
+                        check=False,
+                    )
+                    if result.returncode:
+                        return 3
+            runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.speech_review import main;sys.exit(main())"
+            return subprocess.run(
+                [python, "-I", "-B", "-c", runner, HERE.parent, root, args.folder],
+                env={**ENV, "HOME": str(home)},
+                cwd=base,
+                check=False,
+            ).returncode
+        if action == "transcribe":
+            runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.transcription import main;sys.exit(main())"
+            return subprocess.run(
+                [
+                    python,
+                    "-I",
+                    "-B",
+                    "-c",
+                    runner,
+                    HERE.parent,
+                    root,
+                    args.folder,
+                    args.approve_scope or "",
+                    str(args.max_cents if args.max_cents is not None else 100),
+                ],
+                env={**ENV, "HOME": str(home)},
+                cwd=base,
+                check=False,
+            ).returncode
         if action == "create" and args.stage:
             action = "finish" if args.stage == "deliver" else args.stage
-        runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.private import main;sys.exit(main())"
-        return subprocess.run(
+        # Temporal's native shutdown diagnostics write to descriptor 1 directly.
+        # Keep the report channel private to Python in this one-shot child.
+        runner = """import os, sys
+report = os.dup(1)
+os.dup2(2, 1)
+sys.stdout = os.fdopen(report, "w", encoding="utf-8")
+sys.path.insert(0,sys.argv.pop(1))
+from memory_curator_engine.studio.private import main
+sys.exit(main())
+"""
+        result = subprocess.run(
             [
                 python,
                 "-I",
@@ -359,11 +518,13 @@ def main():
                 action,
                 args.folder,
                 args.only or "all",
+                *([str(args.reel)] if args.reel else []),
             ],
             env={**ENV, "HOME": str(home)},
             cwd=base,
             check=False,
-        ).returncode
+        )
+        return result.returncode
     finally:
         os.close(lock)
 

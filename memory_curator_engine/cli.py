@@ -126,12 +126,23 @@ def build_parser() -> argparse.ArgumentParser:
     local.add_argument("local_action", choices=("setup", "start", "status", "doctor", "stop"))
     local.add_argument("--json", action="store_true")
     discovery.configure(subparsers)
+    for action in ("transcribe", "speech-review", "audio-preview", "footage-review", "preferences"):
+        help_text = (
+            "List or update rejected source intervals from trusted JSON on stdin"
+            if action == "footage-review" else "Read or replace trusted editorial preferences" if action == "preferences" else "Private Mac speech review"
+        )
+        sub = subparsers.add_parser(action, help=help_text)
+        sub.add_argument("folder", type=Path)
+        if action == "transcribe":
+            sub.add_argument("--approve-scope")
+            sub.add_argument("--max-cents", type=int)
     create = subparsers.add_parser("create", help="Build albums, reels, a timeline, a documentary and a private Time Capsule from a folder")
     create.add_argument("folder", nargs="?", type=Path, default=Path.cwd())
+    create.add_argument("--reel", type=int, help="One numbered recipe with --only reels (private Mac)")
     stages = create.add_mutually_exclusive_group()
     stages.add_argument("--plan-only", action="store_true", help="Prepare editable plans without rendering")
     stages.add_argument("--stage", choices=("plan", "review", "deliver"), help="Private editorial stages for the repository skill")
-    create.add_argument("--only", choices=("albums", "reels", "documentary", "timeline", "capsule"), help="Limit production to one product")
+    create.add_argument("--only", choices=("albums", "reels", "documentary", "timeline", "capsule", "slideshows"), help="Limit production to one product")
 
     prompt_parser = subparsers.add_parser("prompt-guide", help="List phase prompts for prompt-only usage.")
     prompt_parser.add_argument("--phase", help="Show one phase prompt path by command name, for example reel-builder.")
@@ -580,6 +591,17 @@ def main() -> int:
         parser.print_help()
         return 0
     command = args.command
+    if command in ("transcribe", "speech-review", "audio-preview", "footage-review", "preferences"):
+        import platform
+        launcher = Path(__file__).resolve().parents[1] / "scripts/private_mac.py"
+        if platform.system() != "Darwin" or not launcher.is_file():
+            parser.error(f"{command} requires a trusted Mac checkout")
+        cmd = ["/usr/bin/python3", "-IB", str(launcher), command, str(args.folder.resolve())]
+        if getattr(args, "approve_scope", None):
+            cmd += ["--approve-scope", args.approve_scope]
+        if getattr(args, "max_cents", None) is not None:
+            cmd += ["--max-cents", str(args.max_cents)]
+        return subprocess.run(cmd, check=False).returncode
     if command == "local":
         from memory_curator_engine.operations.local import dispatch
 
@@ -606,9 +628,15 @@ def main() -> int:
             cmd = ["/usr/bin/python3", "-IB", str(launcher), "create", str(args.folder)]
             if args.only:
                 cmd += ["--only", args.only]
+            if getattr(args, "reel", None) is not None:
+                cmd += ["--reel", str(args.reel)]
             if args.stage or args.plan_only:
                 cmd += ["--stage", args.stage or "plan"]
             return subprocess.run(cmd, check=False).returncode
+        if getattr(args, "reel", None) is not None:
+            parser.error("--reel requires the private Mac launcher")
+        if args.only == "slideshows":
+            parser.error("Scored slideshows require the private Mac launcher")
         from memory_curator_engine.automatic import create
         try:
             return create(args.folder, project_root, args.plan_only, stage=args.stage, only=args.only)
