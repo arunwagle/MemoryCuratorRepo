@@ -2,13 +2,13 @@
 
 [ADR register](../V2_DESIGN.md) · [R1 plan](R1_IMPLEMENTATION_PLAN.md) · [Qualification](R1_QUALIFICATION.md)
 
-**Development build on Apple Silicon.** A disposable test drives a two-day collection through real PostgreSQL, Temporal and native media tools. The repository Mac `create` command and skill now run the private V2 workflow. Automatic migration, external publication, installed production services and release approval remain outside the verified path. Explicitly authorized transcription runs separately from offline production. Linux remains unverified.
+**Development build on Apple Silicon.** A disposable test drives a two-day collection through real PostgreSQL, Temporal and native media tools. The repository Mac `create` command and skill now run the private V2 workflow. Automatic migration, external publication, installed production services and release approval remain outside the verified path. Explicitly authorized transcription runs separately from offline production. The [Linux development workflow](PRIVATE_LINUX.md) checks the shared implementation on Ubuntu x86-64.
 
 ## Private source builds
 
 The [private Mac launcher](PRIVATE_MAC.md) provisions the pinned dependencies from an extracted checkout. The collection command uses PostgreSQL, Temporal and isolated offline renderers. The workflow validates proposals and executable plans, records conformance checks and reconciles numbered private editions. Private use does not authorize public distribution.
 
-The installed Mac run verified service restarts, real Keychain-backed credentials, the direct CLI, editable product plans, immutable render revisions, local measurements, first-cut and audio holds, and replay. The synthetic baseline used generated inputs. A subsequent private camera collection exercised source fingerprinting, multilingual listening review, shot selection, the archive and independent export checks. External QA calibration, the complete privacy and retention lifecycle, general hosted routing, release qualification, migration and rollback remain open. Linux stays unverified.
+The installed Mac run verified service restarts, real Keychain-backed credentials, the direct CLI, editable product plans, immutable render revisions, local measurements, first-cut and audio holds, and replay. The synthetic baseline used generated inputs. A subsequent private camera collection exercised source fingerprinting, multilingual listening review, shot selection, the archive and independent export checks. External QA calibration, the complete privacy and retention lifecycle, general hosted routing, release qualification, migration and rollback remain open. Linux CI uses synthetic fixtures only.
 
 ## Long-form review
 

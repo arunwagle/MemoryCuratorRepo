@@ -14,7 +14,7 @@
 | macOS arm64   | 342,882,494 bytes. Verified test signature and native headers. Two builds of the normalized ZIP produced identical bytes.                    | macOS 27.3.1 arm64. The proposed macOS 14 floor was not exercised.                                                           |
 | Linux x86-64  | 411,232,809 bytes. Verified test signature and native headers for the interpreter, database tools, extensions, Temporal server and SQL tool. | Cross-packaged on macOS. No Linux code executed. No Linux dependency, CPU feature, glibc, RPC or clean-host pass is claimed. |
 
-The Linux CI jobs for the design revision exercise R0 only. They cannot qualify these local bundles.
+At this checkpoint the Linux CI jobs exercised R0 only. See the [later Linux development tests](PRIVATE_LINUX.md). They cannot qualify these local bundles.
 
 | Target                                                   | SHA-256 of the final test ZIP                                      |
 | -------------------------------------------------------- | ------------------------------------------------------------------ |

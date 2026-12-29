@@ -2,7 +2,6 @@
 
 import json
 import os
-import platform
 import subprocess
 import sys
 import tempfile
@@ -13,6 +12,8 @@ from unittest.mock import patch
 import imageio_ffmpeg
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from memory_curator_engine.operations import host
+from memory_curator_engine.operations.isolation import isolated
 from memory_curator_engine.studio import production as worker
 
 CYCLES = 24
@@ -44,6 +45,18 @@ def run(root, index):
         "1",
         str(output),
     ]
+    if host.target() == host.LINUX:
+        cmd = isolated(
+            [
+                sys.executable,
+                "-IB",
+                "-c",
+                "import os,sys;os.execv(sys.argv[1],sys.argv[1:])",
+                *cmd,
+            ],
+            [],
+            root,
+        )
     env = {"PATH": os.defpath}
     reason = ("render_cancelled", "render_timeout", "storage_budget")[index % 3]
     started = time.monotonic()
@@ -86,8 +99,8 @@ def run(root, index):
 
 
 def main():
-    if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
-        raise SystemExit("Apple Silicon fixture only")
+    if not host.supported():
+        raise SystemExit("Supported native hosts only")
     start = time.monotonic()
     counts = {}
     print(

@@ -34,12 +34,9 @@ class Contracts(unittest.TestCase):
                     ledger.reserve(uuid4(), Budget(**{name: 101}))
 
     def test_l20(self):
-        with (
-            patch(
-                "memory_curator_engine.operations.resources.command",
-                return_value=str(8 * 2**30),
-            ),
-            patch("os.cpu_count", return_value=8),
+        with patch(
+            "memory_curator_engine.operations.resources.host_capacity",
+            return_value=(8, 8192),
         ):
             self.assertEqual(
                 [

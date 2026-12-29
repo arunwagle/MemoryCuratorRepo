@@ -82,7 +82,12 @@ def restrict(reads, work):
         if Path(name).exists():
             grant(Path(name), read | listing)
     grant(Path("/dev/null"), write | read)
+    package = Path(__file__).resolve().parents[1]
     for path in reads:
+        if Path(path) == package:
+            # Python lists the import root before opening a package. Only
+            # package files are readable, never sibling checkout contents.
+            grant(package.parent, listing)
         grant(Path(path), read | listing)
     if work:
         # No executable creation rights, device nodes, links or UNIX sockets.

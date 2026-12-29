@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="How the Linux branch is tested" id="linux_checks">
+    <mxGraphModel pageWidth="1100" pageHeight="710" grid="0" page="1" background="#f7f9fc">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" value="MEMORYCURATOR    /    PRIVATE STUDIO     +     V2" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#00766b;fontSize=14;fontFamily=Arial;fontStyle=1;align=left;whiteSpace=wrap;">
+          <mxGeometry x="36" y="16" width="1020" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="How the Linux branch is tested" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=32;fontFamily=Arial;fontStyle=1;align=left;whiteSpace=wrap;">
+          <mxGeometry x="36" y="45" width="1020" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="desc" value="GitHub Actions repeats the Linux checks on two clean x86-64 runners. Mac compatibility is checked separately." parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#405774;fontSize=17;fontFamily=Arial;fontStyle=0;align=left;whiteSpace=wrap;">
+          <mxGeometry x="36" y="91" width="1020" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="stage0" value="01   Probe" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="140" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row0col0" value="Ubuntu 22.04   /   Native tools" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="140" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row0col1" value="Ubuntu 24.04   /   Native tools" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#dee9fb;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="655" y="140" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="stage1" value="02   Install" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="240" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row1col0" value="Verify lock and offline archive   →   Stage in a clean home   →   Check installed files" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="240" width="834" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow1col0" source="stage0" target="stage1" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="stage2" value="03   Exercise" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="340" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row2col0" value="CLI plan and review&#10;Synthetic collection" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="340" width="268" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow2col0" source="stage1" target="stage2" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="row2col1" value="Service lifecycle&#10;Identity and restart" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#dee9fb;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="513" y="340" width="268" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow2col1" source="stage1" target="stage2" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="row2col2" value="Media production&#10;Six product families" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#fce9d3;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="795" y="340" width="268" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow2col2" source="stage1" target="stage2" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="stage3" value="04   Recover" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="440" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row3col0" value="Interrupt a delivery receipt and replay&#10;Check persistence and selective retry" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="440" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow3col0" source="stage2" target="stage3" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="row3col1" value="Cancel or time out FFmpeg&#10;Exhaust scratch budget and verify recovery" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#dee9fb;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="655" y="440" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow3col1" source="stage2" target="stage3" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="stage4" value="05   Compare" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="540" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row4col0" value="Linux workflow and base suite" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="540" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow4col0" source="stage3" target="stage4" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="row4col1" value="Mac baseline, contracts and disposable services" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#dee9fb;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="655" y="540" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow4col1" source="stage3" target="stage4" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="Development evidence only. Independent release qualification and signing remain separate." parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#ffedd6;fontColor=#73420e;fontSize=16;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="647" width="1030" height="42" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -36,8 +36,7 @@ class Budget:
         return Budget(**values)
 
 
-def capacity(root, profile="balanced"):
-    # Development ceilings, not benchmark claims. GPU stays unavailable until verified.
+def host_capacity():
     cores = os.cpu_count() or 1
     if sys.platform == "linux":
         cores = len(os.sched_getaffinity(0))
@@ -53,6 +52,12 @@ def capacity(root, profile="balanced"):
                 cores = min(cores, int(quota) // int(period))
     else:
         memory = int(command("/usr/sbin/sysctl", "-n", "hw.memsize")) // 2**20
+    return cores, memory
+
+
+def capacity(root, profile="balanced"):
+    # Development ceilings, not benchmark claims. GPU stays unavailable until verified.
+    cores, memory = host_capacity()
     disk = shutil.disk_usage(root).free // 2**20
     limits = {
         "background": 1,

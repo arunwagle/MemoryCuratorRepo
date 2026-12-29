@@ -114,7 +114,7 @@ When a listening record is supplied, the engine checks its structure, output nam
 
 On Apple Silicon, the installed repository CLI created synthetic two-day plans using the real Keychain helper, PostgreSQL and Temporal. After an editorial decision, it rendered both books, two reels, the timeline, documentary and archive. Delivery replay reused the same edition. An unreviewed video stayed a first cut. An audible synthetic test was held for missing speech analysis. No personal media or paid service was used. A separate disposable lab exercises missing-review rejection and restart with a synthetic credential broker.
 
-This verifies a private development path. See [implementation status](IMPLEMENTATION_REVIEW.md) for release blockers and the unverified Linux target.
+This verifies a private development path. See [implementation status](IMPLEMENTATION_REVIEW.md) for release blockers and the [Linux source workflow](PRIVATE_LINUX.md).
 
 ## Studio preferences
 

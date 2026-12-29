@@ -14,6 +14,12 @@
 
 The [native Mac exercise](MAC_RELEASE.md) covers development versions of L01, L10 and L11. The [C06 L13 method](../../tests/integration/test_model_provisioning.py) now exercises signed synthetic model provisioning on Apple Silicon. [Cost previews](../../tests/integration/test_cost_previews.py) use simulated rates. The [C07 lab](C07_POSTGRES.md#apple-silicon-development-evidence) contributes the database portion of L03. The [C08 lab](C08_PERSISTENCE.md) adds application migrations and the SQL portions of L14 and L17. These development checks do not issue a release pass.
 
+The [Linux development matrix](PRIVATE_LINUX.md) checks the source checkout using synthetic media. Its L1–L9 work phases are distinct from the L01–L22 release cases. Passing Actions cannot grant release approval.
+
+![Linux development checks](../V2_linux_checks.png)
+
+[Edit the Linux checks in draw.io](linux_checks.drawio)
+
 ## Run sequence
 
 1. **Freeze inputs.** Record candidate Git SHA, registry version and digest, fixture versions, dependency locks and the trusted build identity. Build one signed bundle per target. Use the same target-specific bytes for all candidate installation and lab runs. Tie the base installation and R0 wheel to their own artifact identities on the same SHA.

@@ -12,6 +12,16 @@ $memory-curator Use the photos and videos in "/path/to/my/trip".
 
 Replace the example path with your folder. Phone photos and GoPro clips can stay in separate subfolders. The agent uses capture times and any spoken day markers it finds. You don’t need to sort files, label days or write a configuration file.
 
+## Private use on Linux
+
+On an x86-64 Ubuntu workstation, open a trusted checkout and run the same [skill](.agents/skills/memory-curator/SKILL.md) or start with a plan.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/your/collection" --stage plan
+```
+
+See the [Linux setup and verification guide](docs/v2/PRIVATE_LINUX.md) for kernel requirements, offline setup, credentials and review. The [host diagram](docs/V2_private_hosts.png) shows where the platforms differ.
+
 ## Private use on Apple Silicon
 
 Download a trusted copy of this repository and open the extracted folder in Terminal. With macOS 14 or later and Apple's command line tools installed, run the following command.
@@ -76,7 +86,7 @@ The agent then **reviews private drafts** for missing days, repeated footage, aw
 
 ## Privacy and originals
 
-The compatibility CLI uses `.hikes/` in its working directory. The Mac V2 workflow stores plans, drafts and reviews under `~/Library/Application Support/MemoryCurator Source/installation/studio/`. It leaves originals in place and never posts to social media.
+The compatibility CLI uses `.hikes/` in its working directory. Linux V2 uses `~/.local/share/memory-curator/installation/studio/`. Mac V2 stores plans, drafts and reviews under `~/Library/Application Support/MemoryCurator Source/installation/studio/`. It leaves originals in place and never posts to social media.
 
 **Keep the Time Capsule private.** It can contain names, sign text and conversations. It includes previews and references, so keep your original media and backups.
 
