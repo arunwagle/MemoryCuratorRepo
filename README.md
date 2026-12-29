@@ -2,45 +2,25 @@
 
 Turn a folder of photos and videos into a photo book, a reel about one moment, or a complete collection of stories. MemoryCurator runs locally on Apple Silicon Macs and x86-64 Linux. Use the Codex skill for editorial review or the command line for direct control.
 
-[Quick start](#quick-start) · [Prompts](#prompts-to-try) · [Agentic flow](#agentic-flow) · [Architecture](#how-v2-works) · [Documentation](docs/README.md) · [Releases](docs/release/README.md)
+[Quick start](#quick-start) · [Prompts](#prompts-to-try) · [Troubleshooting](#optional-troubleshooting) · [Agentic flow](#agentic-flow) · [Architecture](#how-v2-works) · [Documentation](docs/README.md) · [Releases](docs/release/README.md)
 
 ## Quick start
 
-Download a trusted ZIP of this repository and extract it, or clone it with Git. Keep your photos and videos outside the checkout. Open Terminal in the repository folder.
+**Download → Open in Codex → Prompt**
 
-### Mac
-
-Use macOS 14 or newer on Apple Silicon with Apple’s command line tools installed. If needed, run `xcode-select --install` and finish installation first.
-
-```sh
-/usr/bin/python3 -IB scripts/private_studio.py setup
-/usr/bin/python3 -IB scripts/private_studio.py doctor
-```
-
-Allow about 343 MB of downloads. macOS Keychain stores the local database credentials. [Mac setup and troubleshooting](docs/v2/PRIVATE_MAC.md)
-
-### Linux
-
-Use a regular account on Ubuntu 22.04 or 24.04 x86-64. You need Python 3.10+, curl, tar, OpenSSL, libseccomp2 and a kernel with Landlock ABI 3 or newer. Older Ubuntu kernels may need an update.
-
-```sh
-/usr/bin/python3 -IB scripts/private_studio.py setup
-/usr/bin/python3 -IB scripts/private_studio.py doctor
-```
-
-Allow about 411 MB of downloads. Linux stores local database credentials in owner-only files. [Linux setup and troubleshooting](docs/v2/PRIVATE_LINUX.md)
-
-Both platforms need at least 5 GiB free for setup, plus room for drafts. Look for `"state": "verified"` in the doctor result. The first production can also run setup automatically. No project configuration or cloud account is required.
-
-## Prompts to try
-
-Open the repository in Codex. Copy one prompt and replace the example folder with the parent folder of your media. Phone and camera files can stay in separate subfolders.
-
-**Make one highlights PDF**
+1. **Download** the repository from GitHub using **Code → Download ZIP** and extract it, or clone it with Git.
+2. **Open in Codex.** Select the folder containing this README. Keep your photos and videos outside that folder.
+3. **Prompt** the skill. Replace the example path with your media folder to create one highlights PDF.
 
 ```text
 $memory-curator Create just a photo album from "/path/to/my/trip".
 ```
+
+On the first request, MemoryCurator downloads and verifies its dependencies automatically. You can skip Terminal and project configuration. Allow at least 5 GiB of free space plus room for drafts. Check the [Mac](docs/v2/PRIVATE_MAC.md) or [Linux](docs/v2/PRIVATE_LINUX.md) requirements if needed.
+
+## Prompts to try
+
+Use the parent folder of your media. Phone and camera files can stay in separate subfolders.
 
 **Find one activity across the trip**
 
@@ -71,6 +51,27 @@ For one highlights PDF, run this from the repository on either platform.
 ```
 
 For video, the [skill](.agents/skills/memory-curator/SKILL.md) handles the editorial work between stages. A direct CLI run may stop at a first cut. See [product choices and staged commands](docs/trip-editions.md).
+
+## Optional troubleshooting
+
+If the first run fails, check your system prerequisites.
+
+- [Apple Silicon Mac](docs/v2/PRIVATE_MAC.md) requires macOS 14 or newer and Apple’s command line tools. If missing, run `xcode-select --install`. The first download is about 343 MB.
+- [Ubuntu Linux](docs/v2/PRIVATE_LINUX.md) requires a regular account on 22.04 or 24.04 x86-64, Python 3.10+, curl, tar, OpenSSL, libseccomp2 and Landlock ABI 3 or newer. The first download is about 411 MB.
+
+Both commands below are optional. Run them from the repository folder in Terminal on either platform.
+
+**Check the installation** with `doctor`. A state of `verified` means the installed runtime passed validation. A state of `absent` is normal before the first request.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py doctor
+```
+
+**Preinstall dependencies** with `setup` if you want to finish the download before your first request.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py setup
+```
 
 ## What changed since V1?
 
