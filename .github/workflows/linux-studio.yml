@@ -38,14 +38,17 @@ jobs:
           export HOME="$RUNNER_TEMP/private-home"
           mkdir -m700 "$HOME" "$HOME/trip"
           echo "HOME=$HOME" >> "$GITHUB_ENV"
-          /usr/bin/python3 -IB scripts/private_mac.py setup --archive "$RUNNER_TEMP/bundle/probe.zip"
-          /usr/bin/python3 -IB scripts/private_mac.py doctor
+          /usr/bin/python3 -IB scripts/private_studio.py setup --archive "$RUNNER_TEMP/bundle/probe.zip"
+          /usr/bin/python3 -IB scripts/private_studio.py doctor
           p=$(echo "$HOME"/.local/share/memory-curator/installation/runtimes/*/python/bin/python3.12)
           echo "STUDIO_PYTHON=$p" >> "$GITHUB_ENV"
-          "$p" -IB -c 'from PIL import Image; import os; Image.effect_noise((1280,960),50).convert("RGB").save(os.path.expanduser("~/trip/synthetic.jpg"))'
-          /usr/bin/python3 -IB scripts/private_mac.py create "$HOME/trip" --only albums --stage plan
+          "$p" -IB scripts/linux_smoke.py
+      - name: Check CLI dispatch and restart
+        run: |
+          "$STUDIO_PYTHON" -B -m memory_curator_engine create "$HOME/trip" --only albums --stage plan
+          /usr/bin/python3 -IB scripts/private_studio.py create "$HOME/trip" --only albums --stage review
       - name: Exercise isolation, production, restart and selective recovery
-        if: success() || failure()
+        if: always() && !cancelled() && env.STUDIO_PYTHON != ''
         run: |
           set -eu
           runtime=$(dirname "$(dirname "$(dirname "$STUDIO_PYTHON")")")
@@ -55,9 +58,9 @@ jobs:
           chmod -R u+w "$RUNNER_TEMP/lab/postgres"
           export MC_TEST_PG="$RUNNER_TEMP/lab/postgres"
           export PYTHONPATH="$PWD:$PWD/tests/integration"
-          "$STUDIO_PYTHON" -B -m unittest -v test_linux_studio test_studio test_controls_services test_local_storage test_local_lifecycle test_probe_recovery
+          "$STUDIO_PYTHON" -B -m unittest -v test_linux_studio test_studio test_controls_services test_local_storage test_local_lifecycle test_probe_recovery test_model_provisioning test_local_resources test_local_repair test_local_compatibility
       - name: Verify offline governance and scored media
-        if: success() || failure()
+        if: always() && !cancelled() && env.STUDIO_PYTHON != ''
         run: |
           "$STUDIO_PYTHON" -B scripts/check_studio_controls.py
           "$STUDIO_PYTHON" -B -m unittest discover -s tests/integration -p test_social_album.py

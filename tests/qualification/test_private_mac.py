@@ -9,7 +9,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-import private_mac as mac
+import private_studio as mac
 
 
 class SourceBuild(unittest.TestCase):

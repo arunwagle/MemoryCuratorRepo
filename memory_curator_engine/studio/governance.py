@@ -1,4 +1,4 @@
-"""Private Mac retention and shared production reservations."""
+"""Private studio retention and shared production reservations."""
 
 import json
 import math

@@ -7,7 +7,7 @@ import tarfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from private_mac import fetch, load_lock, private
+from private_studio import fetch, load_lock, private
 
 
 def main(cache):

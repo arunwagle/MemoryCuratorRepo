@@ -593,7 +593,7 @@ def main() -> int:
     command = args.command
     if command in ("transcribe", "speech-review", "audio-preview", "footage-review", "preferences"):
         from memory_curator_engine.operations import host
-        launcher = Path(__file__).resolve().parents[1] / "scripts/private_mac.py"
+        launcher = Path(__file__).resolve().parents[1] / "scripts/private_studio.py"
         if not host.supported() or not launcher.is_file():
             parser.error(f"{command} requires a trusted supported checkout")
         cmd = ["/usr/bin/python3", "-IB", str(launcher), command, str(args.folder.resolve())]
@@ -620,7 +620,7 @@ def main() -> int:
 
         from memory_curator_engine.operations import host
         checkout = Path(__file__).resolve().parents[1]
-        launcher = checkout / "scripts/private_mac.py"
+        launcher = checkout / "scripts/private_studio.py"
         if (host.target() is not None
                 and (project_root == checkout or Path(sys.prefix).resolve() == checkout / ".venv")
                 and launcher.is_file()):

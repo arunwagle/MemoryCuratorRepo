@@ -138,7 +138,7 @@ def system_id(bin_dir, data):
 
 
 def process(data, exe, identity):
-    """Bind the pidfile to the macOS executable and owner before attempting SQL."""
+    """Bind the pidfile to the native executable and owner before attempting SQL."""
     lines = read(data / "postmaster.pid").decode().splitlines()
     if len(lines) < 8 or lines[7].strip() != "ready":
         raise Hold("not_ready")

@@ -3,7 +3,6 @@
 import hashlib
 import io
 import os
-import platform
 import subprocess
 import time
 import unittest
@@ -13,6 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
+from memory_curator_engine.operations import host
 from memory_curator_engine.operations.models import (
     Model,
     Policy,
@@ -33,8 +33,8 @@ def openssl(*args, data=b""):
 
 
 @unittest.skipUnless(
-    platform.system() == "Darwin" and platform.machine() == "arm64",
-    "Apple Silicon fixture",
+    host.supported(),
+    "Supported native fixture",
 )
 class Contracts(unittest.TestCase):
     def setUp(self):
@@ -63,7 +63,7 @@ class Contracts(unittest.TestCase):
             "speech",
             "fixture",
             "r1",
-            "macos-arm64",
+            host.target(),
             "MIT",
             hashlib.sha256(self.body).hexdigest(),
             len(self.body),
@@ -72,7 +72,7 @@ class Contracts(unittest.TestCase):
             int(time.time()) + 300,
         )
         self.policy = Policy(
-            "macos-arm64",
+            host.target(),
             frozenset({"MIT"}),
             frozenset({self.model.identity}),
             1000,
@@ -186,7 +186,9 @@ class Contracts(unittest.TestCase):
         )
         for m in (
             replace(self.model, expires=1),
-            replace(self.model, target="linux-x86_64"),
+            replace(
+                self.model, target=host.LINUX if host.target() == host.MAC else host.MAC
+            ),
             replace(self.model, quality=79),
         ):
             pin = frozenset({m.identity})
