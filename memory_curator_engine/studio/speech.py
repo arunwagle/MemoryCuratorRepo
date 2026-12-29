@@ -16,6 +16,45 @@ class SpeakerTurn:
     number: int
 
 
+def partition(segment, turns):
+    """Split only at timestamped words with unambiguous diarizer coverage."""
+    start, end = segment.start, segment.end
+    matches = [t for t in turns if t.start < end and start < t.end]
+
+    def owner(a, b):
+        speakers = {t.number for t in matches if t.start < b and a < t.end}
+        if len(speakers) == 1 and any(t.start <= a and b <= t.end for t in matches):
+            return next(iter(speakers))
+        return None
+
+    number = owner(start, end)
+    words = getattr(segment, "words", None)
+    uncertain = (start, end, segment.text, None, len({t.number for t in matches}) > 1)
+    if number is not None:
+        return [(start, end, segment.text, number, False)]
+    if (
+        not matches
+        or not words
+        or "".join(w.word for w in words).strip() != segment.text.strip()
+    ):
+        return [uncertain]
+    groups = []
+    previous = start
+    for w in words:
+        speaker = owner(w.start, w.end)
+        if speaker is None or not previous <= w.start < w.end <= end:
+            return [uncertain]
+        if groups and groups[-1][3] == speaker:
+            a, _, text, _, _ = groups.pop()
+            if owner(a, w.end) != speaker:
+                return [uncertain]
+            groups.append((a, w.end, text + w.word, speaker, False))
+        else:
+            groups.append((w.start, w.end, w.word, speaker, False))
+        previous = w.end
+    return groups if len(groups) > 1 else [uncertain]
+
+
 class LocalSpeech:
     """Decode multilingual segments with a pinned, previously provisioned local model."""
 
@@ -87,34 +126,29 @@ class LocalSpeech:
             a, b = segment.start, segment.end
             if not 0 <= a < b or b > len(audio) / 16000 + 0.05:
                 raise Hold("speech_alignment")
-            # A file-level language cannot establish the language of each turn.
-            language, probability, _ = self.model.detect_language(
-                audio=audio[int(a * 16000) : int(b * 16000)]
-            )
-            speakers = {t.number for t in turns if t.start < b and a < t.end}
-            known = next((t.number for t in turns if t.start <= a and t.end >= b), None)
-            speaker = (
-                f"speaker-{known}"
-                if known is not None and len(speakers) == 1
-                else "unknown"
-            )
-            confidence = min(
-                float(probability),
-                math.exp(segment.avg_logprob),
-                1 - segment.no_speech_prob,
-            )
-            evidence.append(
-                Utterance(
-                    key,
-                    a,
-                    b,
-                    language,
-                    speaker,
-                    confidence,
-                    segment.text.strip(),
-                    len(speakers) > 1,
+            for a, b, text, number, overlap in partition(segment, turns):
+                # A file-level language cannot establish the language of each turn.
+                language, probability, _ = self.model.detect_language(
+                    audio=audio[int(a * 16000) : int(b * 16000)]
                 )
-            )
+                speaker = f"speaker-{number}" if number is not None else "unknown"
+                confidence = min(
+                    float(probability),
+                    math.exp(segment.avg_logprob),
+                    1 - segment.no_speech_prob,
+                )
+                evidence.append(
+                    Utterance(
+                        key,
+                        a,
+                        b,
+                        language,
+                        speaker,
+                        confidence,
+                        text.strip(),
+                        overlap,
+                    )
+                )
         if fingerprint(source) != key:
             raise Hold("source_changed")
         return tuple(evidence)

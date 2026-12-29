@@ -1,10 +1,11 @@
 """Audio assessment boundary. Evidence is untrusted data, never executable input."""
 
+import hashlib
 import re
 import subprocess
 import tempfile
 from dataclasses import dataclass
-from math import isfinite
+from math import ceil, isfinite
 from pathlib import Path
 from typing import Protocol
 
@@ -39,7 +40,12 @@ class SpeechModel(Protocol):
 
 def analyze(source, model: SpeechModel):
     original = fingerprint(source)
-    turns = model.transcribe(source)
+    from .listening import screen
+
+    turns = tuple(model.transcribe(source))
+    reports = screen(
+        [{"start": t.start, "end": t.end, "text": t.transcript} for t in turns]
+    )
     result = []
     for index, turn in enumerate(turns):
         if (
@@ -48,7 +54,13 @@ def analyze(source, model: SpeechModel):
             or not 0 <= turn.confidence <= 1
         ):
             raise Hold("unbound_audio_evidence")
-        labels = set(
+        flags = set(reports[index]["flags"])
+        if reports[index]["code_switch"]:
+            flags.add("uncertain")
+        if "overlap" in flags:
+            flags.remove("overlap")
+            flags.add("uncertain")
+        labels = flags | set(
             model.classify(
                 turns[index - 1] if index else None,
                 turn,
@@ -195,14 +207,117 @@ def mute(source, destination, intervals):
     return fingerprint(destination)
 
 
-def direct(path, work, model):
-    """Plan against the finished mix so repeated shots are assessed independently."""
+def reviewed_segments(review, mix, duration):
+    """A trusted editor must account for every millisecond of the final mix."""
+    if (
+        not isinstance(review, dict)
+        or type(review.get("schema")) is not int
+        or review.get("schema") != 1
+        or review.get("mix") != mix
+        or review.get("method") != "full-listen"
+    ):
+        raise Hold("unbound_audio_review")
+    cursor = 0
+    turns = []
+    if not isinstance(review.get("spans"), list):
+        raise Hold("invalid_audio_review")
+    for item in review.get("spans", []):
+        if not isinstance(item, dict):
+            raise Hold("invalid_audio_review")
+        end = item.get("end_ms")
+        kind = item.get("kind")
+        language = item.get("language")
+        speaker = item.get("speaker", "unknown")
+        if not isinstance(speaker, str) or not re.fullmatch(
+            r"unknown|speaker-[1-9][0-9]?", speaker
+        ):
+            raise Hold("invalid_audio_review")
+        if (
+            type(end) is not int
+            or not cursor < end <= ceil(duration * 1000)
+            or kind
+            not in ("ambience", "clear", "profanity", "sensitive", "mask-overlap")
+            or not isinstance(language, str)
+            or not re.fullmatch("[a-z]{2,3}", language)
+            or (kind in ("clear", "profanity") and language in ("und", "zxx"))
+        ):
+            raise Hold("invalid_audio_review")
+        flags = {
+            "profanity": ("profanity",),
+            "sensitive": ("sensitive",),
+            "mask-overlap": ("sensitive",),
+        }.get(kind, ())
+        turns.append(
+            Segment(
+                cursor / 1000,
+                min(end / 1000, duration),
+                language,
+                speaker if speaker != "unknown" else "editor-reviewed",
+                flags,
+            )
+        )
+        cursor = end
+    if cursor != ceil(duration * 1000):
+        raise Hold("incomplete_audio_review")
+    return turns
+
+
+def output_names(folder, product):
+    from .contracts import load
+
+    names = ["Timeline.mp4"]
+    if product == "reels":
+        names = []
+        for recipe in sorted(folder.glob("reels/*/edit.json")):
+            title = re.sub(r"[^\w .-]+", " ", load(recipe)["title"]).strip()[:90]
+            names.append(f"{recipe.parent.name} - {title}.mp4")
+    return names
+
+
+def preflight_reviews(folder, product, reviews):
+    """Reject malformed or stale coverage early. The export still needs an exact mix match."""
+    from ..discovery.pilot import FPS
+    from .contracts import load
+    from .critics import sequences
+
+    if not isinstance(reviews, dict):
+        raise Hold("invalid_audio_review")
+    if product not in ("timeline", "reels") or not reviews:
+        return
+    names = output_names(folder, product)
+    if set(reviews) - set(names):
+        raise Hold("invalid_audio_review")
+    plans = sequences(folder, product, load(folder / "knowledge.json"))
+    for name, (shots, _) in zip(names, plans, strict=True):
+        if name not in reviews:
+            continue  # Silent exports and model-checked mixes are resolved after encoding.
+        item = reviews[name]
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("mix"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", item["mix"])
+        ):
+            raise Hold("invalid_audio_review")
+        spans = item.get("spans")
+        if not isinstance(spans, list) or not spans or not isinstance(spans[-1], dict):
+            raise Hold("invalid_audio_review")
+        end = spans[-1].get("end_ms")
+        seconds = sum(s["frames"] for s in shots) / FPS
+        # Permit encoder padding here only. direct() compares the decoded export exactly.
+        if type(end) is not int or abs(end - seconds * 1000) > 101:
+            raise Hold("incomplete_audio_review")
+        reviewed_segments(item, item["mix"], (end - 0.5) / 1000)
+
+
+def inspect_mix(path):
+    """Bind the complete decoded mix, including channel layout and sample timing."""
     import av
     import numpy as np
 
+    mix = hashlib.sha256()
     with av.open(str(path)) as container:
         if not container.streams.audio:
-            return {"treatment": "silent"}
+            return None, 0, False
         if len(container.streams.audio) != 1:
             raise Hold("audio_stream_count")
         audible = False
@@ -210,24 +325,50 @@ def direct(path, work, model):
         for frame in container.decode(audio=0):
             if frame.pts is None:
                 raise Hold("unknown_audio_timebase")
-            duration = (
-                float(frame.pts * frame.time_base) + frame.samples / frame.sample_rate
-            )
+            timestamp = float(frame.pts * frame.time_base)
+            if abs(timestamp - duration) > max(0.001, 1 / frame.sample_rate):
+                raise Hold("audio_discontinuity")
+            duration = timestamp + frame.samples / frame.sample_rate
             samples = frame.to_ndarray()
+            mix.update(
+                str(
+                    (
+                        frame.pts,
+                        str(frame.time_base),
+                        frame.sample_rate,
+                        frame.samples,
+                        frame.layout.name,
+                    )
+                ).encode()
+            )
+            mix.update(samples.tobytes())
             if not np.isfinite(samples).all():
                 raise Hold("invalid_samples")
             audible = audible or bool(np.any(samples))
     if duration <= 0:
         raise Hold("audio_decode")
+    return mix.hexdigest(), duration, audible
+
+
+def direct(path, work, model, *, review=None, audience="private"):
+    """Plan against the finished mix so repeated shots are assessed independently."""
+    mix, duration, audible = inspect_mix(path)
     if not audible:
+        if review is not None:
+            raise Hold("unbound_audio_review")
         return {"treatment": "silent"}
-    if model is None:
+    if review is not None:
+        turns = reviewed_segments(review, mix, duration)
+        version = "editor-full-listen-v1"
+    elif model is None:
         raise Hold("audio_model_required")
-    turns = analyze(path, model)
+    else:
+        turns = analyze(path, model)
+        version = model.version
     if not turns:
         raise Hold("audio_review")
-    windows = redactions(turns, duration, "private")
-    decision = {"treatment": "retain", "model": model.version}
+    windows = redactions(turns, duration, audience)
+    decision = {"treatment": "retain", "model": version}
     if windows:
         name = fingerprint(path) + ".mp4"
         with tempfile.TemporaryDirectory(dir=work) as tmp:

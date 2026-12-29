@@ -1,9 +1,37 @@
 """Choose independent, chronological, wide shots with their original audio."""
 
+import re
 from collections import defaultdict
+from pathlib import Path
 
 from ..discovery import pilot
 from ..discovery.index import read, save
+
+
+def capture_order(data):
+    # Export metadata can be reversed. Use complete, explicit day labels and
+    # continuous GoPro clip numbers when the entire set supports that ordering.
+    names = list(data["sources"])
+    days = [
+        re.fullmatch(r"Day (\d+)(?: .*?)?", data["sources"][n].get("day", ""))
+        for n in names
+    ]
+    if names and all(days):
+        camera = [
+            re.fullmatch(r"G[XH](\d{2})(\d{4})", Path(n).stem, re.IGNORECASE)
+            for n in names
+        ]
+        numbers = [(int(m[2]), int(m[1])) for m in camera if m]
+        use_numbers = (
+            len(numbers) == len(names) == len(set(numbers))
+            and max(numbers)[0] - min(numbers)[0] < 5000
+        )
+        order = sorted(
+            range(len(names)),
+            key=lambda i: (int(days[i][1]), numbers[i] if use_numbers else i),
+        )
+        names = [names[i] for i in order]
+    return {name: i for i, name in enumerate(names)}
 
 
 def propose(data):
@@ -20,7 +48,7 @@ def propose(data):
             return m["documentary_rank"] + 0.08 * bool(m.get("speech"))
 
         chosen.append(max(group, key=score))
-    order = {name: i for i, name in enumerate(data["sources"])}
+    order = capture_order(data)
     chosen.sort(key=lambda mid: (order[moments[mid]["file"]], moments[mid]["start"]))
     timeline, options, ends = [], {}, {}
     for mid in chosen:
@@ -54,7 +82,7 @@ def validate(folder, data):
         raise ValueError("Timeline needs wide shots and original sound")
     subset, story = pilot.sequence(data, {}, edit)
     shots = pilot.plan(subset, story, edit)
-    order = {name: i for i, name in enumerate(data["sources"])}
+    order = capture_order(data)
     positions, days = [], set()
     for shot in shots:
         if len(shot["layers"]) != 1:
