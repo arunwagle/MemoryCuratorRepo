@@ -2,7 +2,7 @@
 
 Turn a folder of photos and videos into a photo book, a reel about one moment, or a complete collection of stories. MemoryCurator runs locally on Apple Silicon Macs and x86-64 Linux. Use the Codex skill for editorial review or the command line for direct control.
 
-[Quick start](#quick-start) · [Prompts](#prompts-to-try) · [Troubleshooting](#optional-troubleshooting) · [Agentic flow](#agentic-flow) · [Architecture](#how-v2-works) · [Documentation](docs/README.md) · [Releases](docs/release/README.md)
+[Quick start](#quick-start) · [Without Codex](#appendix-running-without-codex) · [Prompts](#prompts-to-try) · [Troubleshooting](#optional-troubleshooting) · [Agentic flow](#agentic-flow) · [Architecture](#how-v2-works) · [Documentation](docs/README.md) · [Releases](docs/release/README.md)
 
 ## Quick start
 
@@ -42,37 +42,6 @@ $memory-curator Use the photos and videos in "/path/to/my/trip" to make all appl
 
 The full workflow can produce highlights and complete photo books, scored daily slideshows, daily reels, a chronological timeline, one chaptered documentary and a searchable Time Capsule. Missing footage, music rights or review evidence can hold an individual product.
 
-### Prefer Terminal?
-
-For one highlights PDF, run this from the repository on either platform.
-
-```sh
-/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/my/trip" --request "a photo album"
-```
-
-For video, the [skill](.agents/skills/memory-curator/SKILL.md) handles the editorial work between stages. A direct CLI run may stop at a first cut. See [product choices and staged commands](docs/trip-editions.md).
-
-## Optional troubleshooting
-
-If the first run fails, check your system prerequisites.
-
-- [Apple Silicon Mac](docs/v2/PRIVATE_MAC.md) requires macOS 14 or newer and Apple’s command line tools. If missing, run `xcode-select --install`. The first download is about 343 MB.
-- [Ubuntu Linux](docs/v2/PRIVATE_LINUX.md) requires a regular account on 22.04 or 24.04 x86-64, Python 3.10+, curl, tar, OpenSSL, libseccomp2 and Landlock ABI 3 or newer. The first download is about 411 MB.
-
-Both commands below are optional. Run them from the repository folder in Terminal on either platform.
-
-**Check the installation** with `doctor`. A state of `verified` means the installed runtime passed validation. A state of `absent` is normal before the first request.
-
-```sh
-/usr/bin/python3 -IB scripts/private_studio.py doctor
-```
-
-**Preinstall dependencies** with `setup` if you want to finish the download before your first request.
-
-```sh
-/usr/bin/python3 -IB scripts/private_studio.py setup
-```
-
 ## What changed since V1?
 
 V1 could rank shots, render recipes and check individual files. It relied on the editor to coordinate the work. Three gaps shaped V2.
@@ -107,3 +76,52 @@ For example, if a proposed reel repeats the same scene, a critic can flag it. Th
 Originals stay in place. Nothing posts to social media. Optional paid transcription needs separate approval for the audio and cost. Keep the Time Capsule private because it may include names, conversations and location details.
 
 [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE) · [Third-party notices](NOTICE.md)
+
+## Appendix: Running without Codex
+
+### Cursor and other IDEs
+
+Open the repository root in a local agent session that can read your media and run terminal commands. In [Cursor](https://cursor.com/changelog/2-4) or [VS Code with GitHub Copilot](https://code.visualstudio.com/docs/agent-customization/agent-skills), type `/` in chat and look for `memory-curator`. If listed, select it and add your request.
+
+```text
+/memory-curator Create just a photo album from "/path/to/my/trip".
+```
+
+Skill discovery varies by agent and version. If the skill is missing, try pointing the agent directly to the instructions.
+
+```text
+Read and follow .agents/skills/memory-curator/SKILL.md to create just a photo album from "/path/to/my/trip".
+```
+
+Check your agent’s data-sharing settings before giving it access to private media. For video review, the agent also needs to inspect the relevant frames and audio. If your editor has no agent, use its integrated terminal.
+
+### Prefer Terminal?
+
+No IDE or AI assistant is required. Open a terminal in the extracted repository on a supported Mac or Linux machine. Replace the example path and run this command for one highlights PDF. The first run installs dependencies automatically.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/my/trip" --request "a photo album"
+```
+
+For video, the [skill](.agents/skills/memory-curator/SKILL.md) handles the editorial work between stages. A direct CLI run may stop at a first cut. See [product choices and staged commands](docs/trip-editions.md).
+
+## Optional troubleshooting
+
+If the first run fails, check your system prerequisites.
+
+- [Apple Silicon Mac](docs/v2/PRIVATE_MAC.md) requires macOS 14 or newer and Apple’s command line tools. If missing, run `xcode-select --install`. The first download is about 343 MB.
+- [Ubuntu Linux](docs/v2/PRIVATE_LINUX.md) requires a regular account on 22.04 or 24.04 x86-64, Python 3.10+, curl, tar, OpenSSL, libseccomp2 and Landlock ABI 3 or newer. The first download is about 411 MB.
+
+Both commands below are optional. Run them from the repository folder in Terminal on either platform.
+
+**Check the installation** with `doctor`. A state of `verified` means the installed runtime passed validation. A state of `absent` is normal before the first request.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py doctor
+```
+
+**Preinstall dependencies** with `setup` if you want to finish the download before your first request.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py setup
+```
