@@ -353,6 +353,21 @@ def main():
                 and (path.stat().st_uid != os.geteuid() or path.stat().st_mode & 0o022)
             ):
                 raise ValueError("unsafe_studio_parent")
+        # Detect missing kernel isolation before acquiring dependencies or
+        # opening a collection. Never retry the worker without confinement.
+        try:
+            subprocess.run(
+                isolated([sys.executable, "-IB", "-c", "pass"], []),
+                env=ENV,
+                cwd="/",
+                timeout=10,
+                check=True,
+                capture_output=True,
+            )
+        except (OSError, subprocess.SubprocessError):
+            raise ValueError(
+                "Linux worker isolation unavailable. Check Landlock ABI 3 and libseccomp2."
+            ) from None
     base = root / "installation"
     if args.action == "audio-preview":
         args.folder = args.folder.resolve(strict=True)

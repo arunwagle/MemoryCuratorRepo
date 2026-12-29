@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from uuid import uuid4
 
 from test_local_storage import ClusterCase
@@ -12,7 +13,6 @@ class Studio(ClusterCase):
         install(self.pg)
         store = Store(runtime, uuid4())
         foreign = Store(runtime, uuid4())
-        from unittest.mock import patch
 
         from memory_curator_engine.studio.exclusions import decisions
 
@@ -238,7 +238,6 @@ class Studio(ClusterCase):
 
         # This lab runs entirely inside a loopback-only seatbelt profile.
         # macOS rejects nested sandbox-exec, so inherit the controller sandbox.
-        from unittest.mock import patch
 
         from memory_curator_engine.studio.production import _spawn
 

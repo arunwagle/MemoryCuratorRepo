@@ -36,12 +36,18 @@ class Budget:
         return Budget(**values)
 
 
-def host_capacity():
-    cores = os.cpu_count() or 1
-    if sys.platform == "linux":
-        cores = len(os.sched_getaffinity(0))
-        memory = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") // 2**20
-        group = Path("/sys/fs/cgroup")
+def cgroup_capacity(cores, memory, root, membership):
+    """Clamp to each visible cgroup v2 ancestor, including the container root."""
+    groups = [root]
+    if membership.is_file():
+        for line in membership.read_text().splitlines():
+            if line.startswith("0::/"):
+                for component in Path(line[4:]).parts:
+                    if component in ("..", "/"):
+                        break
+                    groups.append(groups[-1] / component)
+                break
+    for group in groups:
         if (group / "memory.max").exists():
             limit = (group / "memory.max").read_text().strip()
             if limit != "max":
@@ -50,6 +56,17 @@ def host_capacity():
             quota, period = (group / "cpu.max").read_text().split()
             if quota != "max":
                 cores = min(cores, int(quota) // int(period))
+    return cores, memory
+
+
+def host_capacity():
+    cores = os.cpu_count() or 1
+    if sys.platform == "linux":
+        cores = len(os.sched_getaffinity(0))
+        memory = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") // 2**20
+        return cgroup_capacity(
+            cores, memory, Path("/sys/fs/cgroup"), Path("/proc/self/cgroup")
+        )
     else:
         memory = int(command("/usr/sbin/sysctl", "-n", "hw.memsize")) // 2**20
     return cores, memory

@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from memory_curator_engine.operations.credentials import (
     CredentialHold,
@@ -18,6 +19,37 @@ from memory_curator_engine.operations.postgres_identity import Hold, birth_us
 
 
 class Boundary(unittest.TestCase):
+    def test_ancestor_limits(self):
+        from memory_curator_engine.operations.resources import cgroup_capacity
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            group = root / "user" / "job"
+            group.mkdir(parents=True)
+            membership = root / "membership"
+            membership.write_text("0::/user/job\n")
+            (root / "memory.max").write_text("max")
+            (group.parent / "memory.max").write_text(str(4096 * 2**20))
+            (group.parent / "cpu.max").write_text("450000 100000")
+            (group / "cpu.max").write_text("max 100000")
+            self.assertEqual(cgroup_capacity(16, 16384, root, membership), (4, 4096))
+
+    def test_provider_lookup(self):
+        from memory_curator_engine.studio import transcription
+
+        with (
+            patch.object(sys, "platform", "linux"),
+            patch.object(subprocess, "run") as run,
+        ):
+            run.return_value = subprocess.CompletedProcess([], 0, b"sk-fixture")
+            self.assertEqual(transcription.keychain(), "sk-fixture")
+            self.assertEqual(
+                run.call_args.args[0][:2], ["/usr/bin/secret-tool", "lookup"]
+            )
+            run.return_value = subprocess.CompletedProcess([], 1, b"")
+            with self.assertRaises(ValueError):
+                transcription.keychain()
+
     def test_file_broker(self):
         with tempfile.TemporaryDirectory() as d:
             vault = FileBroker(Path(d))
