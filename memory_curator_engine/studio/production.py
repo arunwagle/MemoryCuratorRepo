@@ -85,7 +85,7 @@ RENDER_CODES = {
 }
 
 
-def render(source, work, stage, product, timeout):
+def render(source, work, stage, product, timeout, *, scenario=False):
     """Dedicated process group. No shell, inherited API credentials or network."""
     if sys.platform not in ("darwin", "linux"):
         raise Hold("unverified_platform")
@@ -103,10 +103,10 @@ def render(source, work, stage, product, timeout):
 from pathlib import Path
 sys.path.insert(0,sys.argv.pop(1))
 from memory_curator_engine.automatic import create
-source,product,stage=sys.argv[1:]
+source,product,stage,scenario=sys.argv[1:]
 import subprocess
 try:
-    sys.exit(create(Path(source),Path.cwd(),False,only=product,stage=stage,reuse_analysis=True))
+    sys.exit(create(Path(source),Path.cwd(),False,only=product,stage=stage,reuse_analysis=True,scenario=scenario=="1"))
 except subprocess.CalledProcessError:
     sys.exit(44)
 except ValueError as error:
@@ -126,6 +126,7 @@ except ValueError as error:
             str(source),
             product,
             stage,
+            "1" if scenario else "0",
         ],
         [Path(__file__).resolve().parents[1], source],
         work,
@@ -253,8 +254,10 @@ class Studio:
         speech=None,
         exclusions=None,
         reel=None,
+        intent=None,
         profile=None,
     ):
+        self.intent = intent
         self.reel = reel
         self.profile = profile or {"version": VERSION, "effective": dict(DEFAULT)}
         self.exclusions = exclusions or {}
@@ -293,6 +296,15 @@ class Studio:
     def _check_exclusions(self, folder, product):
         from .exclusions import Exclusions
 
+        request = folder / "request.json"
+        if (contracts.load(request) if request.exists() else None) != self.intent:
+            raise Hold("request_changed")
+        if self.intent and product != self.intent["product"]:
+            raise Hold("scope_denied")
+        if self.intent and product == "albums":
+            book = contracts.load(folder / "albums/book.json")
+            if book.get("social") or "motion" in book:
+                raise Hold("album_only_requested")
         if product == "reels":
             scope_file = folder / "reel-scope.json"
             if self.reel:
@@ -572,10 +584,24 @@ class Studio:
             contracts.write(work / "source-speech.json", self.speech)
         if self.exclusions and product not in PHOTO_PRODUCTS:
             contracts.write(work / "footage-exclusions.json", self.exclusions)
-        render(self.source, work, "plan", product, self._timeout(180))
+        render(
+            self.source,
+            work,
+            "plan",
+            product,
+            self._timeout(180),
+            scenario=bool(self.intent and product == "reels"),
+        )
         (folder,) = (work / ".hikes").glob("auto-*")
         if product not in PHOTO_PRODUCTS and not self.speech and not self.exclusions:
             analysis_cache.seal(folder, self.root, self.source, current)
+        if self.intent:
+            contracts.write(folder / "request.json", self.intent)
+            if product == "reels":
+                from .scenario import initialize
+
+                initialize(folder)
+            return folder
         analysis = folder / "knowledge.json"
         if analysis.exists() and product in ("reels", "timeline", "documentary"):
             data = json.loads(analysis.read_bytes())
@@ -672,7 +698,14 @@ class Studio:
         if (folder / RECORD).exists():
             restore(self, key, product, folder)
         else:
-            render(self.source, work, "review", product, timeout)
+            render(
+                self.source,
+                work,
+                "review",
+                product,
+                timeout,
+                scenario=bool(self.intent and product == "reels"),
+            )
         cancellation_point()
         for name, expected_hash in inputs_by_name.items():
             if fingerprint(folder / name) != expected_hash:
@@ -886,6 +919,17 @@ class Studio:
             except Hold as exc:
                 # Only stable reason codes are permitted in scoped event records.
                 if str(exc) in {
+                    "request_changed",
+                    "album_only_requested",
+                    "scenario_review_required",
+                    "invalid_scenario_match",
+                    "no_confirmed_matches",
+                    "scenario_evidence_required",
+                    "invalid_scenario_recipe",
+                    "scenario_selection_mismatch",
+                    "unreviewed_scenario_layer",
+                    "invalid_scenario_cut",
+                    "scenario_too_long",
                     "slideshow_music_required",
                     "slideshow_day_limit",
                     "stage_deadline",

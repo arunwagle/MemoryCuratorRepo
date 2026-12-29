@@ -24,6 +24,7 @@ def main():
     suite = loader.loadTestsFromNames(
         [
             "test_studio_controls",
+            "test_requests",
             "test_private_boundaries",
             "test_advisory_models",
             "test_social_album.SocialAlbum.test_sampling_and_scope",

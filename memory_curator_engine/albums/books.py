@@ -304,7 +304,7 @@ def run(folder, args):
             raise ValueError(f"Invalid photo {name}")
     if args.execute:
         with tempfile.TemporaryDirectory(dir=out) as tmp:
-            for edition in ("short", "complete"):
+            for edition in getattr(args,"editions",("short","complete")):
                 path = Path(tmp) / (edition + ".pdf")
                 print(
                     edition,

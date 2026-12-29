@@ -445,7 +445,7 @@ def render_documentary(folder, project):
 
 
 def create(
-    root, project, plan_only=False, *, stage=None, only=None, reuse_analysis=False
+    root, project, plan_only=False, *, stage=None, only=None, reuse_analysis=False, scenario=False
 ):
     root = root.expanduser().resolve()
     if (root / "memory_curator_engine/cli.py").is_file() or root in (
@@ -566,7 +566,9 @@ def create(
             )
         except books.NoUsablePhotos as exc:
             warnings.append(str(exc))
-    if videos and (timeline_requested or film or reels_requested):
+    if scenario and not (reuse_analysis and only == "reels"):
+        raise ValueError("Invalid scenario scope")
+    if videos and not scenario and (timeline_requested or film or reels_requested):
         data = selection.widescreen_data(data, sources)
         excluded = [
             name for name, source in data["sources"].items() if not source["widescreen"]
@@ -632,6 +634,7 @@ def create(
         photos = []
     if plan_only or stage == "plan" or only == "intelligence":
         return 0
+    request = read(folder / "request.json", {}) if reuse_analysis else {}
     selection.validate_plans(
         folder,
         root,
@@ -639,6 +642,7 @@ def create(
         bool(photos),
         bool(videos) and reels_requested,
         bool(videos) and film,
+        scenario=scenario,
         reel_scope=read(folder / "reel-scope.json", None)
         if reuse_analysis and only == "reels" and (folder / "reel-scope.json").is_file()
         else None,
@@ -655,6 +659,13 @@ def create(
         from .albums.social import render as render_social
 
         output.update(render_social(folder, read(book), scored_only=True))
+    elif photos and request.get("edition"):
+        from .intent import ALBUM_FILES
+
+        edition = request["edition"]
+        name = ALBUM_FILES[edition]
+        books.run(folder, SimpleNamespace(photos=None, execute=True, editions=(edition,)))
+        output[name] = folder / "albums" / (edition + ".pdf")
     elif photos:
         books.run(folder, SimpleNamespace(photos=None, execute=True))
         book_plan = read(book)

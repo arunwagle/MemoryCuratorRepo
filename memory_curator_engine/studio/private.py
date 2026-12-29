@@ -101,7 +101,13 @@ def semantic_review(base, home, workspace):
         return {"advisory": True, "state": "unavailable"}
 
 
-async def run(root, source, action, products, reviews=None, reel=None):
+async def run(root, source, action, products, reviews=None, reel=None, intent=None):
+    if intent is not None and (
+        reel
+        or products != (intent["product"],)
+        or products not in (("albums",), ("reels",))
+    ):
+        raise Hold("invalid_request")
     if reel is not None and (
         products != ("reels",) or type(reel) is not int or reel < 1
     ):
@@ -148,6 +154,8 @@ async def run(root, source, action, products, reviews=None, reel=None):
     assets = {sha: p for p, sha in files if p.suffix.lower() in VIDEO_EXTENSIONS}
     snapshot = digest([(str(p.relative_to(source)), sha) for p, sha in files])
     operation = uuid5(experience, digest([snapshot, products, "private-source-v1"]))
+    if intent:
+        operation = uuid5(operation, digest(["intent-v1", intent]))
     if reel:
         operation = uuid5(operation, f"single-reel-v1/{reel}")
     speech = None if action == "preferences" else published(root.parent, source)
@@ -220,6 +228,7 @@ async def run(root, source, action, products, reviews=None, reel=None):
             speech=speech,
             exclusions=active,
             reel=reel,
+            intent=intent,
             profile=profile,
         )
         service = Temporal(pg, pg.runtime.parent / "temporal")
@@ -263,6 +272,12 @@ async def run(root, source, action, products, reviews=None, reel=None):
                             critique["anchor"],
                         )
                     item["semantic_review"] = critique
+                    if intent and "topic" in intent:
+                        item["scenario"] = {
+                            "topic": intent["topic"],
+                            "status": "review_required",
+                            "coverage": "inspect_all_sources",
+                        }
         return report
 
 
@@ -310,6 +325,11 @@ def main():
         )
         if len(extra) > 1:
             raise Hold("invalid_reel_scope")
+        intent = (
+            json.loads(extra.pop()[7:])
+            if extra and extra[0].startswith("intent=")
+            else None
+        )
         report = asyncio.run(
             run(
                 Path(base),
@@ -318,6 +338,7 @@ def main():
                 products,
                 reviews,
                 int(extra[0]) if extra else None,
+                intent,
             )
         )
         print(json.dumps(report, indent=2))

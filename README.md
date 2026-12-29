@@ -12,6 +12,19 @@ $memory-curator Use the photos and videos in "/path/to/my/trip".
 
 Replace the example path with your folder. Phone photos and GoPro clips can stay in separate subfolders. The agent uses capture times and any spoken day markers it finds. You don’t need to sort files, label days or write a configuration file.
 
+## Ask for one thing
+
+Ask the skill for a photo album to get just `Highlights.pdf`, or a complete photo album for just `Complete.pdf`. The full collection workflow remains the default for an unrestricted trip request.
+
+For a custom reel try “Make an Instagram video of all the pushups we did during the trip.” The skill reviews candidates across days, checks each action against its source and compares story orders. The optional local visual model ranks sampled moments. A candidate still needs editorial confirmation. Missing evidence or no confirmed matches holds the reel.
+
+The private CLI accepts one request at a time. Repeat the same request through plan, review and delivery. The skill handles those stages and editorial decisions for you.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/collection" --request "a photo album" --stage plan
+/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/collection" --request "a reel about pushups" --stage plan
+```
+
 ## Private use on Linux
 
 On an x86-64 Ubuntu workstation, open a trusted checkout and run the same [skill](.agents/skills/memory-curator/SKILL.md) or start with a plan.

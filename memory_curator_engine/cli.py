@@ -138,7 +138,8 @@ def build_parser() -> argparse.ArgumentParser:
             sub.add_argument("--max-cents", type=int)
     create = subparsers.add_parser("create", help="Build albums, reels, a timeline, a documentary and a private Time Capsule from a folder")
     create.add_argument("folder", nargs="?", type=Path, default=Path.cwd())
-    create.add_argument("--reel", type=int, help="One numbered recipe with --only reels (private Mac)")
+    create.add_argument("--request", help="One natural-language product or themed Instagram reel (private studio)")
+    create.add_argument("--reel", type=int, help="One numbered recipe with --only reels (private studio)")
     stages = create.add_mutually_exclusive_group()
     stages.add_argument("--plan-only", action="store_true", help="Prepare editable plans without rendering")
     stages.add_argument("--stage", choices=("plan", "review", "deliver"), help="Private editorial stages for the repository skill")
@@ -627,6 +628,8 @@ def main() -> int:
             if not args.folder.is_dir():
                 parser.error(f"Missing collection folder: {args.folder}")
             cmd = ["/usr/bin/python3", "-IB", str(launcher), "create", str(args.folder)]
+            if getattr(args, "request", None) is not None:
+                cmd.append("--request=" + args.request)
             if args.only:
                 cmd += ["--only", args.only]
             if getattr(args, "reel", None) is not None:
@@ -634,6 +637,8 @@ def main() -> int:
             if args.stage or args.plan_only:
                 cmd += ["--stage", args.stage or "plan"]
             return subprocess.run(cmd, check=False).returncode
+        if getattr(args, "request", None) is not None:
+            parser.error("--request requires a trusted studio checkout")
         if getattr(args, "reel", None) is not None:
             parser.error("--reel requires the private source launcher")
         if args.only == "slideshows":

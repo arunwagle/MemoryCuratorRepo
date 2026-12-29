@@ -307,8 +307,27 @@ def main():
         "--approve-scope", help="Authorize this exact GoPro audio quote"
     )
     parser.add_argument("--max-cents", type=int)
+    parser.add_argument(
+        "--request", help="One product or a themed reel, in natural language"
+    )
     parser.add_argument("--reel", type=int)
     args = parser.parse_args()
+    intent = None
+    if args.request is not None:
+        from memory_curator_engine.intent import resolve
+
+        if args.action != "create" or args.only or args.reel is not None:
+            parser.error("Use --request alone with create")
+        try:
+            route = resolve(args.request)
+        except ValueError as exc:
+            parser.error(str(exc))
+        args.only = route["product"]
+        args.reel = route.get("reel")
+        if "topic" in route or "edition" in route:
+            intent = "intent=" + json.dumps(route)
+        if "topic" in route and not args.stage:
+            args.stage = "plan"
     if args.reel is not None and (
         args.action != "create" or args.only != "reels" or args.reel < 1
     ):
@@ -547,6 +566,7 @@ sys.exit(main())
                 args.folder,
                 args.only or "all",
                 *([str(args.reel)] if args.reel else []),
+                *([intent] if intent else []),
             ],
             env={**ENV, "HOME": str(home)},
             cwd=base,

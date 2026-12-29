@@ -88,7 +88,9 @@ def order(folder, product):
         book = load(folder / "documentaries.json")
         (chosen,) = [s for s in book["stories"] if s["title"] == book["selected"]]
         return [beat[0] for chapter in chosen["chapters"] for beat in chapter["beats"]]
-    if product == "reels" and (folder / "direction.json").exists():
+    if product == "reels" and (
+        (folder / "direction.json").exists() or (folder / "request.json").exists()
+    ):
         # Serialized option maps may be sorted. Story beats own playback order.
         stories = {s["title"]: s for s in load(folder / "stories.json")["ranked"]}
         return [
@@ -110,7 +112,8 @@ def plan(folder, product, source, *, preferences=None):
     write(folder / "evidence-catalog.json", data)
     beats = order(folder, product)
     alternatives = []
-    if product in NARRATIVE:
+    scenario = product == "reels" and (folder / "request.json").exists()
+    if product in NARRATIVE and not scenario:
         if not beats or set(beats) - data["moments"].keys():
             raise Hold("invalid_selection")
         alternatives = [{"beats": beats, "rationale": "Existing edit in shot order"}]
@@ -135,6 +138,15 @@ def plan(folder, product, source, *, preferences=None):
         "alternatives": alternatives,
         "selected": 0,
     }
+    if scenario:
+        proposal.update(
+            mode="awaiting_visual_review",
+            reviewed_sources={
+                a["sha256"]: None
+                for a in data["assets"].values()
+                if a["kind"] == "video" and a["status"] == "candidate"
+            },
+        )
     write(folder / "story-proposal.json", proposal)
     if alternatives and (folder / "direction.json").exists():
         from .story_review import compare
@@ -191,6 +203,11 @@ def compile_plan(folder, product, source, expected, *, preferences=None):
         or proposal["product"] != product
     ):
         raise Hold("stale_proposal")
+    scenario = product == "reels" and (folder / "request.json").exists()
+    if scenario:
+        from .scenario import validate
+
+        validate(folder)
     beats = order(folder, product)
     first = False
     if product in NARRATIVE:
@@ -243,6 +260,7 @@ def compile_plan(folder, product, source, expected, *, preferences=None):
         "chapter-review.json",
         "footage-exclusions.json",
         "reel-scope.json",
+        "request.json",
         "direction.json",
         "score-*.wav",
         "timeline/edit.json",
@@ -261,15 +279,24 @@ def compile_plan(folder, product, source, expected, *, preferences=None):
                 raise Hold("unsafe_plan")
             inputs[str(path.relative_to(folder))] = fingerprint(path)
     metrics = {}
-    if product in NARRATIVE and "direction.json" in inputs:
+    if product in NARRATIVE and (scenario or "direction.json" in inputs):
         from .critics import review
         from .story_review import check_quotes, compare
 
-        metrics = review(folder, product)
         knowledge = load(folder / "knowledge.json")
-        critique = compare(
-            knowledge, options, load(folder / "direction.json")["signals"], preferences
-        )
+        if scenario:
+            from .direction import scenes
+
+            # Judge coverage against confirmed action, not unrelated trip days.
+            knowledge = {
+                **knowledge,
+                "moments": {mid: knowledge["moments"][mid] for mid in beats},
+            }
+            signals = scenes(folder, knowledge, ())
+        else:
+            metrics = review(folder, product)
+            signals = load(folder / "direction.json")["signals"]
+        critique = compare(knowledge, options, signals, preferences)
         critique["grounded_captions"] = check_quotes(
             folder, knowledge, product, (preferences or {}).get("audience", "private")
         )
@@ -319,7 +346,7 @@ def compile_plan(folder, product, source, expected, *, preferences=None):
 
 def bindings(folder):
     names = ["evidence-catalog.json", "story-proposal.json", "render-plan.json"]
-    for name in ("lens-review.json", "review-decisions.json"):
+    for name in ("request.json", "lens-review.json", "review-decisions.json"):
         if (folder / name).exists():
             names.append(name)
     if (folder / "compiled-critique.json").exists():

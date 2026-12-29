@@ -213,7 +213,7 @@ def widescreen_data(data, inventory):
     return {**data, "sources": sources, "moments": moments}
 
 
-def validate_plans(folder, root, report, albums, reels, film, *, reel_scope=None):
+def validate_plans(folder, root, report, albums, reels, film, *, reel_scope=None, scenario=False):
     """Resolve edits against the inspected sources before starting any encoder."""
     from .discovery import pilot
     from .discovery.editor import overlap
@@ -259,7 +259,8 @@ def validate_plans(folder, root, report, albums, reels, film, *, reel_scope=None
             or not 0 <= m["start"] < m["end"] <= src["duration"] + 0.02
         ):
             raise ValueError(f"Invalid source, day or time range for {mid}")
-    data = widescreen_data(data, sources)
+    if not scenario:
+        data = widescreen_data(data, sources)
     ordered = list(dict.fromkeys(m["day"] for m in data["moments"].values()))
     days = set(ordered)
     ranked = read(folder / "stories.json")["ranked"]
@@ -282,7 +283,7 @@ def validate_plans(folder, root, report, albums, reels, film, *, reel_scope=None
             for shot in shots:
                 for name, start, _ in shot["layers"]:
                     src = data["sources"][name]
-                    if src["day"] != story["day"]:
+                    if not scenario and src["day"] != story["day"]:
                         raise ValueError(f"Wrong day in {edit['title']}")
                     covered.add(src["day"])
                     interval = {
@@ -296,7 +297,11 @@ def validate_plans(folder, root, report, albums, reels, film, *, reel_scope=None
                         )
                     prior.append(interval)
             selections[edit["title"]] = [s["id"] for s in shots]
-        if reel_scope is not None:
+        if scenario:
+            if len(selections) != 1 or reel_scope or not covered:
+                raise ValueError("Invalid scenario scope")
+            ordered = [day for day in ordered if day in covered]
+        elif reel_scope is not None:
             if covered != {reel_scope["day"]} or len(selections) != 1:
                 raise ValueError("Wrong single reel scope")
             ordered = [reel_scope["day"]]

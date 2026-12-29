@@ -32,7 +32,7 @@ def unit(x):
     return x / norm
 
 
-def encoder():
+def encoder(themes=THEMES):
     import numpy as np
     import onnxruntime as ort
     from tokenizers import Tokenizer
@@ -58,7 +58,7 @@ def encoder():
 
     tokenizer = Tokenizer.from_file(str(root / "tokenizer.json"))
     tokenizer.enable_padding(pad_id=49407, pad_token="<|endoftext|>")
-    tokens = tokenizer.encode_batch(["a photo of " + s for s in THEMES])
+    tokens = tokenizer.encode_batch(["a photo of " + s for s in themes])
     text = unit(
         session("text").run(
             None, {"input_ids": np.array([t.ids for t in tokens], dtype=np.int64)}
@@ -137,6 +137,23 @@ def critique(ids, vectors, beats, labels, *, positions=None, full=None):
     }
 
 
+def rank_scenario(ids, vectors, query, total):
+    """Rank verified frame references. Even the top score is only a suggestion."""
+    import numpy as np
+
+    scores = vectors @ query
+    return {
+        "advisory": True,
+        "model": REVISION,
+        "sampled": len(ids),
+        "eligible": total,
+        "candidates": [
+            {"id": ids[i], "similarity": round(float(scores[i]), 5)}
+            for i in np.argsort(-scores, kind="stable")
+        ],
+    }
+
+
 def review(folder, *, include_vectors=False):
     import numpy as np
     from PIL import Image, ImageOps
@@ -176,8 +193,25 @@ def review(folder, *, include_vectors=False):
         from .chapters import relabel
 
         catalog = relabel(catalog, read("chapter-review.json"))
-    ids, samples = allocate(proposal["alternatives"], set(catalog["moments"]))
-    encode, text = encoder()
+    topic = (
+        read("request.json").get("topic")
+        if (folder / "request.json").exists()
+        else None
+    )
+    if topic:
+        # Sample across the entire collection, independent of the daily story shortlist.
+        eligible = list(moments)
+        if not eligible or set(eligible) != set(catalog["moments"]):
+            raise ValueError("invalid_scenario_evidence")
+        ids = (
+            [eligible[round(i * (len(eligible) - 1) / 511)] for i in range(512)]
+            if len(eligible) > 512
+            else eligible
+        )
+        encode, text = encoder((topic,))
+    else:
+        ids, samples = allocate(proposal["alternatives"], set(catalog["moments"]))
+        encode, text = encoder()
     vectors = []
     hashes = {}
     for key in ids:
@@ -214,6 +248,8 @@ def review(folder, *, include_vectors=False):
                 )
             )
     vectors = np.stack(vectors)
+    if topic:
+        return rank_scenario(ids, vectors, text[0], len(eligible))
     labels = [THEMES[i] for i in (vectors @ text.T).argmax(axis=1)]
     return {
         **(

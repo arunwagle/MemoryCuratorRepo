@@ -20,6 +20,22 @@ def narrative(folder, payload, outputs):
         days = {s["day"] for s in shots}
         if not days or {s["day"] for s in shots if s["id"] in observations} != days:
             raise Hold("unreviewed_day")
+        if product == "reels" and (folder / "request.json").exists():
+            from .scenario import validate
+
+            if len(outputs) != 1:
+                raise Hold("scenario_output_mismatch")
+            measured = validate(folder)
+            import av
+
+            with av.open(str(next(iter(outputs.values())))) as media:
+                stream = media.streams.video[0]
+                if (
+                    abs(float(stream.duration * stream.time_base) - measured["seconds"])
+                    > 0.1
+                ):
+                    raise Hold("render_duration_mismatch")
+            return measured
         if product == "timeline":
             import re
 
@@ -81,6 +97,13 @@ def narrative(folder, payload, outputs):
             if product == "albums"
             else set(scored)
         )
+        if product == "albums" and (folder / "request.json").exists():
+            from ..intent import ALBUM_FILES
+
+            edition = load(folder / "request.json")["edition"]
+            if extra or scored:
+                raise Hold("album_only_requested")
+            expected = {ALBUM_FILES[edition]}
         if set(outputs) != expected:
             raise Hold("incomplete_books")
         result = {"sections": len(book["complete"])}
@@ -142,7 +165,9 @@ def visual(folder, outputs):
             ):
                 raise Hold("derivative_changed")
         scan_path = picture.parent / "sanitation/scan.json"
-        if (folder / "direction.json").is_file() and not scan_path.is_file():
+        if (
+            (folder / "direction.json").is_file() or (folder / "request.json").is_file()
+        ) and not scan_path.is_file():
             raise Hold("missing_visual_evidence")
         scan = load(scan_path) if scan_path.is_file() else None
         if scan and scan["priority"]:
