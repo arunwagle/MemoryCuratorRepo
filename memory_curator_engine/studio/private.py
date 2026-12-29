@@ -11,6 +11,7 @@ from uuid import UUID, uuid5
 
 from ..common.media import PHOTO_EXTENSIONS, VIDEO_EXTENSIONS, inputs
 from ..discovery.index import fingerprint
+from ..operations.isolation import isolated
 from ..operations.locking import coordinator
 from ..operations.postgres import Postgres
 from ..operations.postgres_identity import Hold, private_dir, read
@@ -64,19 +65,23 @@ def semantic_review(base, home, workspace):
         return {"advisory": True, "state": "unavailable"}
     try:
         result = subprocess.run(
-            [
-                "/usr/bin/sandbox-exec",
-                "-p",
-                "(version 1)(allow default)(deny network*)(deny file-write*)",
-                local,
-                "-I",
-                "-B",
-                "-c",
-                "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('memory_curator_engine.studio.semantic',run_name='__main__')",
-                Path(__file__).resolve().parents[2],
-                workspace,
-                "--private-index",
-            ],
+            isolated(
+                [
+                    local,
+                    "-I",
+                    "-B",
+                    "-c",
+                    "import sys,runpy;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('memory_curator_engine.studio.semantic',run_name='__main__')",
+                    Path(__file__).resolve().parents[2],
+                    workspace,
+                    "--private-index",
+                ],
+                [
+                    Path(__file__).resolve().parents[1],
+                    workspace,
+                    home / ".cache/huggingface",
+                ],
+            ),
             cwd=base,
             env={
                 "PATH": "/usr/bin:/bin",
@@ -163,7 +168,7 @@ async def run(root, source, action, products, reviews=None, reel=None):
     ):
         workspace = private_dir(root / "studio", create=True)
         ledger = Ledger(workspace, capacity(workspace))
-        ledger.reserve(tenant, CORE)
+        available = ledger.reserve(tenant, CORE)
         cleanup.callback(ledger.release, tenant, confirmed=True)
         pg = Postgres(root)
 
@@ -220,7 +225,12 @@ async def run(root, source, action, products, reviews=None, reel=None):
         service = Temporal(pg, pg.runtime.parent / "temporal")
         cleanup.callback(service.stop)
         client = await service.start()
-        async with production_worker(client, studio, experience) as submit:
+        async with production_worker(
+            client,
+            studio,
+            experience,
+            available=available if sys.platform == "linux" else None,
+        ) as submit:
             report = await produce(
                 studio,
                 submit,

@@ -103,12 +103,21 @@ def quote(rows):
 
 def keychain():
     print(
-        "Waiting for macOS Keychain access to MemoryCurator.OpenAI",
+        "Waiting for credential store access to MemoryCurator.OpenAI",
         file=sys.stderr,
         flush=True,
     )
     result = subprocess.run(
         [
+            "/usr/bin/secret-tool",
+            "lookup",
+            "service",
+            "MemoryCurator.OpenAI",
+            "account",
+            getpass.getuser(),
+        ]
+        if sys.platform == "linux"
+        else [
             "/usr/bin/security",
             "find-generic-password",
             "-a",

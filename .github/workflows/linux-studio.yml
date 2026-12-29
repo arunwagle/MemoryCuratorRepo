@@ -44,3 +44,20 @@ jobs:
           echo "STUDIO_PYTHON=$p" >> "$GITHUB_ENV"
           "$p" -IB -c 'from PIL import Image; import os; Image.effect_noise((1280,960),50).convert("RGB").save(os.path.expanduser("~/trip/synthetic.jpg"))'
           /usr/bin/python3 -IB scripts/private_mac.py create "$HOME/trip" --only albums --stage plan
+      - name: Exercise isolation, production, restart and selective recovery
+        if: success() || failure()
+        run: |
+          set -eu
+          runtime=$(dirname "$(dirname "$(dirname "$STUDIO_PYTHON")")")
+          mkdir -m700 "$RUNNER_TEMP/lab"
+          cp -R "$runtime/temporal/." "$RUNNER_TEMP/lab/"
+          cp -R "$runtime/postgres" "$RUNNER_TEMP/lab/"
+          chmod -R u+w "$RUNNER_TEMP/lab/postgres"
+          export MC_TEST_PG="$RUNNER_TEMP/lab/postgres"
+          export PYTHONPATH="$PWD:$PWD/tests/integration"
+          "$STUDIO_PYTHON" -B -m unittest -v test_linux_studio test_studio test_controls_services test_local_storage test_local_lifecycle test_probe_recovery
+      - name: Verify offline governance and scored media
+        if: success() || failure()
+        run: |
+          "$STUDIO_PYTHON" -B scripts/check_studio_controls.py
+          "$STUDIO_PYTHON" -B -m unittest discover -s tests/integration -p test_social_album.py

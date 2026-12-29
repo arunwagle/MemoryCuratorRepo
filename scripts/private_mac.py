@@ -21,6 +21,7 @@ from build_local_bundle import assemble, digest, load_lock, verify
 
 sys.path.insert(0, str(HERE.parent))
 from memory_curator_engine.operations import host
+from memory_curator_engine.operations.isolation import isolated
 
 TARGET = host.target()
 ENV = {
@@ -409,21 +410,20 @@ def main():
             )
             runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.audio_preview import main;sys.exit(main())"
             return subprocess.run(
-                [
-                    "/usr/bin/sandbox-exec",
-                    "-D",
-                    "OUT=" + str(folder),
-                    "-p",
-                    '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath (param "OUT")) (literal "/dev/null"))',
-                    python,
-                    "-I",
-                    "-B",
-                    "-c",
-                    runner,
-                    HERE.parent,
-                    args.folder,
+                isolated(
+                    [
+                        python,
+                        "-I",
+                        "-B",
+                        "-c",
+                        runner,
+                        HERE.parent,
+                        args.folder,
+                        folder,
+                    ],
+                    [HERE.parent / "memory_curator_engine", args.folder],
                     folder,
-                ],
+                ),
                 env={**ENV, "HOME": str(folder), "TMPDIR": str(folder)},
                 cwd=folder,
                 check=False,
@@ -452,21 +452,24 @@ def main():
                 if len(caches) == 1:
                     tool = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.offline_review import main;sys.exit(main())"
                     result = subprocess.run(
-                        [
-                            "/usr/bin/sandbox-exec",
-                            "-D",
-                            "CACHE=" + str(caches[0]),
-                            "-p",
-                            '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath (param "CACHE")) (literal "/dev/null"))',
-                            local,
-                            "-I",
-                            "-B",
-                            "-c",
-                            tool,
-                            HERE.parent,
-                            args.folder,
+                        isolated(
+                            [
+                                local,
+                                "-I",
+                                "-B",
+                                "-c",
+                                tool,
+                                HERE.parent,
+                                args.folder,
+                                caches[0],
+                            ],
+                            [
+                                HERE.parent / "memory_curator_engine",
+                                args.folder,
+                                home / ".cache/huggingface",
+                            ],
                             caches[0],
-                        ],
+                        ),
                         env={**ENV, "HOME": str(home)},
                         cwd=base,
                         check=False,
@@ -481,6 +484,11 @@ def main():
                 check=False,
             ).returncode
         if action == "transcribe":
+            bus = {
+                k: os.environ[k]
+                for k in ("DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR")
+                if TARGET == host.LINUX and k in os.environ
+            }
             runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.transcription import main;sys.exit(main())"
             return subprocess.run(
                 [
@@ -495,7 +503,7 @@ def main():
                     args.approve_scope or "",
                     str(args.max_cents if args.max_cents is not None else 100),
                 ],
-                env={**ENV, "HOME": str(home)},
+                env={**ENV, **bus, "HOME": str(home)},
                 cwd=base,
                 check=False,
             ).returncode

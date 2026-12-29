@@ -1,4 +1,4 @@
-"""Apple Silicon only, disposable C07 fixture. No user data or real keychain."""
+"""Native hosts, disposable C07 fixture. No user data or real keychain."""
 
 import fcntl
 import hashlib
@@ -40,8 +40,10 @@ class Vault:
 
 
 @unittest.skipUnless(
-    SOURCE and platform.system() == "Darwin" and platform.machine() == "arm64",
-    "set MC_TEST_PG to the verified Apple Silicon fixture",
+    SOURCE
+    and (platform.system(), platform.machine())
+    in {("Darwin", "arm64"), ("Linux", "x86_64")},
+    "set MC_TEST_PG to the verified native fixture",
 )
 class ClusterCase(unittest.TestCase):
     def setUp(self):

@@ -20,6 +20,7 @@ from temporalio.exceptions import ApplicationError
 from .. import editorial
 from ..common.media import inputs
 from ..discovery.index import fingerprint
+from ..operations.isolation import isolated
 from ..operations.postgres_identity import Hold, atomic, private_dir
 from ..operations.resources import Budget, Ledger, capacity
 from . import analysis_cache, contracts, guard
@@ -86,7 +87,7 @@ RENDER_CODES = {
 
 def render(source, work, stage, product, timeout):
     """Dedicated process group. No shell, inherited API credentials or network."""
-    if sys.platform != "darwin":
+    if sys.platform not in ("darwin", "linux"):
         raise Hold("unverified_platform")
     if (
         product not in PRODUCTS
@@ -114,22 +115,21 @@ except ValueError as error:
         "Changed footage":46}
     sys.exit(next((value for prefix,value in reasons.items() if str(error).startswith(prefix)),47))
 """
-    cmd = [
-        "/usr/bin/sandbox-exec",
-        "-D",
-        "WORK=" + str(work),
-        "-p",
-        '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath (param "WORK")) (literal "/dev/null"))',
-        sys.executable,
-        "-I",
-        "-B",
-        "-c",
-        runner,
-        str(Path(__file__).resolve().parents[2]),
-        str(source),
-        product,
-        stage,
-    ]
+    cmd = isolated(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            "-c",
+            runner,
+            str(Path(__file__).resolve().parents[2]),
+            str(source),
+            product,
+            stage,
+        ],
+        [Path(__file__).resolve().parents[1], source],
+        work,
+    )
     env = {
         "HOME": str(work),
         "TMPDIR": str(work),

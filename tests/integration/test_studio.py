@@ -230,6 +230,12 @@ class Studio(ClusterCase):
                     len(list((studio.root / "editions").iterdir())), len(PRODUCTS)
                 )
 
+        import sys
+
+        if sys.platform == "linux":
+            asyncio.run(asyncio.wait_for(production(), 420))
+            return
+
         # This lab runs entirely inside a loopback-only seatbelt profile.
         # macOS rejects nested sandbox-exec, so inherit the controller sandbox.
         from unittest.mock import patch

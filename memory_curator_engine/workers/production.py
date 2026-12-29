@@ -19,7 +19,7 @@ from ..studio.storage import digest
 
 
 @asynccontextmanager
-async def production_worker(client, studio, experience):
+async def production_worker(client, studio, experience, *, available=None):
     queue = (
         "studio-"
         + studio.store.tenant.hex
@@ -28,14 +28,21 @@ async def production_worker(client, studio, experience):
         + "-"
         + digest([studio.profile, studio.reel, studio.exclusions, studio.speech])[:24]
     )
-    with ThreadPoolExecutor(max_workers=Limits().workers) as executor:
+    workers = Limits().workers
+    if available is not None:
+        workers = min(
+            workers, available.cpu, available.workers, available.ram_mib // 2048
+        )
+        if workers < 1:
+            raise Hold("capacity_busy")
+    with ThreadPoolExecutor(max_workers=workers) as executor:
         async with Worker(
             client,
             task_queue=queue,
             workflows=[Production, Product],
             activities=[studio.execute],
             activity_executor=executor,
-            max_concurrent_activities=Limits().workers,
+            max_concurrent_activities=workers,
             max_concurrent_workflow_tasks=3,
             max_heartbeat_throttle_interval=timedelta(seconds=3),
         ):

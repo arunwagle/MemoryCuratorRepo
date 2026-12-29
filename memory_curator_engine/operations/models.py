@@ -7,13 +7,13 @@ import os
 import re
 import secrets
 import stat
-import sys
 import time
 from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from typing import BinaryIO
 
+from . import host
 from .state import check_private
 
 
@@ -196,9 +196,8 @@ def ensure_capability(
         return Resolution("hold", reason)
 
     if (
-        sys.platform != "darwin"
-        or os.uname().machine != "arm64"
-        or policy.target != "macos-arm64"
+        not host.supported()
+        or policy.target != host.target()
         or not all(
             isinstance(grant, frozenset)
             for grant in (policy.licenses, policy.approved, policy.downloads)
