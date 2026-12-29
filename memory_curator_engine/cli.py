@@ -592,10 +592,10 @@ def main() -> int:
         return 0
     command = args.command
     if command in ("transcribe", "speech-review", "audio-preview", "footage-review", "preferences"):
-        import platform
+        from memory_curator_engine.operations import host
         launcher = Path(__file__).resolve().parents[1] / "scripts/private_mac.py"
-        if platform.system() != "Darwin" or not launcher.is_file():
-            parser.error(f"{command} requires a trusted Mac checkout")
+        if not host.supported() or not launcher.is_file():
+            parser.error(f"{command} requires a trusted supported checkout")
         cmd = ["/usr/bin/python3", "-IB", str(launcher), command, str(args.folder.resolve())]
         if getattr(args, "approve_scope", None):
             cmd += ["--approve-scope", args.approve_scope]
@@ -614,13 +614,14 @@ def main() -> int:
                 parser.error("Phase filters apply to custom YAML workflows only")
             args.folder, args.plan_only = project_root, not args.execute
             args.stage, args.only = None, None
-        # A repository invocation on Apple Silicon owns provisioning. Isolated
+        # A repository invocation on supported hosts owns provisioning. Isolated
         # renderer processes run in product workspaces and cannot recurse.
-        import platform
         import sys
+
+        from memory_curator_engine.operations import host
         checkout = Path(__file__).resolve().parents[1]
         launcher = checkout / "scripts/private_mac.py"
-        if (platform.system() == "Darwin" and platform.machine() == "arm64"
+        if (host.target() is not None
                 and (project_root == checkout or Path(sys.prefix).resolve() == checkout / ".venv")
                 and launcher.is_file()):
             if not args.folder.is_dir():
@@ -634,9 +635,9 @@ def main() -> int:
                 cmd += ["--stage", args.stage or "plan"]
             return subprocess.run(cmd, check=False).returncode
         if getattr(args, "reel", None) is not None:
-            parser.error("--reel requires the private Mac launcher")
+            parser.error("--reel requires the private source launcher")
         if args.only == "slideshows":
-            parser.error("Scored slideshows require the private Mac launcher")
+            parser.error("Scored slideshows require the private source launcher")
         from memory_curator_engine.automatic import create
         try:
             return create(args.folder, project_root, args.plan_only, stage=args.stage, only=args.only)

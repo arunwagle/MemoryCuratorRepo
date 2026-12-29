@@ -42,7 +42,7 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def inventory(root, *, dependencies_only=False):
+def inventory(root, *, dependencies_only=False, target=TARGET):
     tracked = (
         set()
         if dependencies_only
@@ -64,6 +64,9 @@ def inventory(root, *, dependencies_only=False):
             continue
         for path in sorted(folder.rglob("*")):
             rel = path.relative_to(folder)
+            if path.is_symlink() and target == "linux-x86_64" and path.is_file():
+                path = path.resolve(strict=True)
+                path.relative_to(folder.resolve())
             if path.is_symlink() or not path.is_file():
                 continue
             if "__pycache__" in rel.parts or path.suffix in (".pyc", ".a", ".pyo"):
@@ -111,7 +114,7 @@ def inventory(root, *, dependencies_only=False):
             "migrations/" + name,
             ROOT / "memory_curator_engine/persistence/migrations" / name,
         )
-    yield "sbom.json", LOCAL / "locks/macos-arm64.json"
+    yield "sbom.json", LOCAL / f"locks/{target}.json"
 
 
 def assemble(root, out, build, release, signer=None):
@@ -193,8 +196,8 @@ def assemble(root, out, build, release, signer=None):
     print(f"Prepared {len(files)} files for signing. Manifest bytes {len(raw)}")
 
 
-def prepare(archive, root):
-    raw, items = load_lock(TARGET)
+def prepare(archive, root, *, target=TARGET):
+    raw, items = load_lock(target)
     copy = root / "probe.zip"
     shutil.copyfile(archive, copy)
     verify(copy, raw, items)
@@ -206,19 +209,20 @@ def prepare(archive, root):
         with tool.open("xb") as stream:
             stream.write(source.read("pgserver/pginstall/bin/pg_controldata"))
         tool.chmod(0o700)
-    subprocess.run(
-        [
-            "/usr/bin/swiftc",
-            "-warnings-as-errors",
-            "-module-cache-path",
-            root / "swift-cache",
-            LOCAL / "postgres/Keychain.swift",
-            "-o",
-            pg / "bin/keychain-helper",
-        ],
-        check=True,
-        timeout=120,
-    )
+    if target == TARGET:
+        subprocess.run(
+            [
+                "/usr/bin/swiftc",
+                "-warnings-as-errors",
+                "-module-cache-path",
+                root / "swift-cache",
+                LOCAL / "postgres/Keychain.swift",
+                "-o",
+                pg / "bin/keychain-helper",
+            ],
+            check=True,
+            timeout=120,
+        )
     shutil.copy(LOCAL / "temporal/identity.cnf", root / "identity.cnf")
     return python
 

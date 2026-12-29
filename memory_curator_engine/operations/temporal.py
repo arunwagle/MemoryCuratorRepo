@@ -7,6 +7,7 @@ import os
 import secrets
 import socket
 import subprocess
+import sys
 import time
 
 import yaml
@@ -38,6 +39,13 @@ PINS = {
     "temporal-sql-tool": "e486f4527cc8a145d9dd2fed7a9c5155fa2723d1b981afb039b26025b58f6108",
     "config/development-postgres12.yaml": "a1ff7c05cc7ff52dd683f4106fa1409389cd0dd7c683d8534451574d270fc301",
 }
+if sys.platform == "linux":
+    PINS.update(
+        {
+            "temporal-server": "1bee42ac9fde6172a55df0c781d612fa07bb6ee74e3e209820fdb4688396ceed",
+            "temporal-sql-tool": "80c671da33edf483bb22a81561544c93c47f9443ba830a6bf675dcb7e219e37d",
+        }
+    )
 SCHEMAS = "9a23e3d92e4e1be62fee39508bd7b276c8babc124c570f17007e230be770b40e"
 
 

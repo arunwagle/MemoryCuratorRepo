@@ -1,4 +1,4 @@
-"""Private PostgreSQL state and macOS process identity. No SQL dependencies."""
+"""Private PostgreSQL state and native process identity. No SQL dependencies."""
 
 import ctypes
 import hashlib
@@ -7,6 +7,7 @@ import os
 import secrets
 import stat
 import subprocess
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -171,6 +172,31 @@ class _BSDInfo(ctypes.Structure):
 
 
 def birth_us(pid, exe):
+    if sys.platform == "linux":
+        proc = Path("/proc") / str(pid)
+        try:
+
+            def ticks():
+                return int((proc / "stat").read_bytes().rsplit(b") ", 1)[1].split()[19])
+
+            start = ticks()
+            if (
+                pid <= 1
+                or proc.stat().st_uid != os.geteuid()
+                or os.readlink(proc / "exe") != str(exe)
+                or ticks() != start
+            ):
+                raise Hold("foreign_process")
+            boot = int(
+                next(
+                    line.split()[1]
+                    for line in Path("/proc/stat").read_bytes().splitlines()
+                    if line.startswith(b"btime ")
+                )
+            )
+            return boot * 1000000 + start * 1000000 // os.sysconf("SC_CLK_TCK")
+        except (OSError, ValueError, IndexError, StopIteration):
+            raise Hold("foreign_process") from None
     lib = ctypes.CDLL("/usr/lib/libproc.dylib")
     info = _BSDInfo()
     size = ctypes.sizeof(info)

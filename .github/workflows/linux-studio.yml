@@ -32,3 +32,15 @@ jobs:
           df -h "$RUNNER_TEMP"
           python -IB scripts/linux_inputs.py "$RUNNER_TEMP/cache"
           python -IB scripts/build_local_bundle.py linux-x86_64 --cache "$RUNNER_TEMP/cache" --output "$RUNNER_TEMP/bundle" --probe
+      - name: Install offline and start private services from a clean home
+        run: |
+          set -eu
+          export HOME="$RUNNER_TEMP/private-home"
+          mkdir -m700 "$HOME" "$HOME/trip"
+          echo "HOME=$HOME" >> "$GITHUB_ENV"
+          /usr/bin/python3 -IB scripts/private_mac.py setup --archive "$RUNNER_TEMP/bundle/probe.zip"
+          /usr/bin/python3 -IB scripts/private_mac.py doctor
+          p=$(echo "$HOME"/.local/share/memory-curator/installation/runtimes/*/python/bin/python3.12)
+          echo "STUDIO_PYTHON=$p" >> "$GITHUB_ENV"
+          "$p" -IB -c 'from PIL import Image; import os; Image.effect_noise((1280,960),50).convert("RGB").save(os.path.expanduser("~/trip/synthetic.jpg"))'
+          /usr/bin/python3 -IB scripts/private_mac.py create "$HOME/trip" --only albums --stage plan

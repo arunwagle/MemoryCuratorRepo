@@ -3,12 +3,12 @@
 import hashlib
 import json
 import os
-import platform
 import socket
 from contextlib import contextmanager
 from pathlib import Path
 
-from .credentials import Broker, Keychain, generate, resolve_credential
+from . import host
+from .credentials import Broker, FileBroker, Keychain, generate, resolve_credential
 from .locking import require_coordinator
 from .postgres_identity import (
     Hold,
@@ -101,11 +101,7 @@ def connect_local(data, ident, db, role, secret, *, autocommit):
 
 class Postgres:
     def __init__(self, root: Path, broker: Broker | None = None):
-        if (
-            platform.system() != "Darwin"
-            or platform.machine() != "arm64"
-            or root.resolve() != root
-        ):
+        if not host.supported() or root.resolve() != root:
             raise Hold("unsupported_installation")
         self.root = private_dir(root)
         self.journal = require_coordinator(root)
@@ -117,6 +113,8 @@ class Postgres:
         self._check_generation()
         self.bin = self.runtime / "bin"
         self.exe = self.bin / "postgres"
+        if broker is None and host.target() == host.LINUX:
+            broker = FileBroker(private_dir(root / "state/credentials", create=True))
         self.broker = (
             Keychain(self.bin / "keychain-helper") if broker is None else broker
         )

@@ -1,11 +1,10 @@
-"""Run a trusted source checkout on a private Apple Silicon Mac."""
+"""Run a trusted source checkout on a supported private workstation."""
 
 import argparse
 import fcntl
 import hashlib
 import json
 import os
-import platform
 import shutil
 import stat
 import subprocess
@@ -20,7 +19,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from build_local_bundle import assemble, digest, load_lock, verify
 
-TARGET = "macos-arm64"
+sys.path.insert(0, str(HERE.parent))
+from memory_curator_engine.operations import host
+
+TARGET = host.target()
 ENV = {
     "PATH": "/usr/bin:/bin",
     "LC_ALL": "C",
@@ -115,9 +117,9 @@ def stage(work, archive, destination):
     # Invoked only by the pinned Python after the bootstrap verified its bytes.
     from build_mac_kit import inventory, prepare
 
-    prepare(archive, work)
+    prepare(archive, work, target=TARGET)
     files = {}
-    for name, source in inventory(work, dependencies_only=True):
+    for name, source in inventory(work, dependencies_only=True, target=TARGET):
         out = destination / name
         out.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with source.open("rb") as src, out.open("xb") as dest:
@@ -142,7 +144,7 @@ def provision(root, raw, items, offline):
         else:
             cache = private(root / "dependencies")
             print(
-                "Preparing pinned private dependencies (343 MB on a fresh Mac).",
+                "Preparing pinned private dependencies.",
                 file=sys.stderr,
             )
             for item in items:
@@ -321,13 +323,9 @@ def main():
         parser.error("Audio approval only applies to transcribe")
     if args.stage and args.action != "create":
         parser.error("--stage is only for create")
-    if (
-        platform.system() != "Darwin"
-        or platform.machine() != "arm64"
-        or int(platform.mac_ver()[0].split(".")[0]) < 14
-    ):
+    if not host.supported() or (TARGET == host.LINUX and os.geteuid() == 0):
         parser.error(
-            "Private source setup currently supports Apple Silicon macOS 14 or newer"
+            "Use Apple Silicon macOS 14+ or non-root Linux x86-64 with glibc 2.35+"
         )
     if (
         args.action
@@ -345,8 +343,15 @@ def main():
         parser.error(f"Supply a folder for {args.action}")
     os.umask(0o077)
     home = Path.home().resolve()
-    parent = home / "Library/Application Support"
-    root = parent / "MemoryCurator Source"
+    root = host.studio_home(home)
+    parent = root.parent
+    if TARGET == host.LINUX:
+        for path in (home, home / ".local", parent):
+            if path.is_symlink() or (
+                path.exists()
+                and (path.stat().st_uid != os.geteuid() or path.stat().st_mode & 0o022)
+            ):
+                raise ValueError("unsafe_studio_parent")
     base = root / "installation"
     if args.action == "audio-preview":
         args.folder = args.folder.resolve(strict=True)

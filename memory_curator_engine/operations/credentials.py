@@ -1,11 +1,15 @@
 """Database credential boundary. Only trusted setup code may supply the broker."""
 
+import hashlib
+import os
 import re
 import secrets
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
+
+from .postgres_identity import private_dir, read
 
 
 class CredentialHold(RuntimeError):
@@ -56,3 +60,41 @@ def resolve_credential(broker, reference):
     if not isinstance(secret, bytes) or not re.fullmatch(rb"[0-9a-f]{64}", secret):
         raise CredentialHold("credential_unavailable")
     return secret
+
+
+@dataclass(frozen=True)
+class FileBroker:
+    """Owner-only database secrets for headless workstations."""
+
+    directory: Path
+
+    def _path(self, reference):
+        return (
+            private_dir(self.directory) / hashlib.sha256(reference.encode()).hexdigest()
+        )
+
+    def add(self, reference, value):
+        try:
+            path = self._path(reference)
+            with os.fdopen(
+                os.open(
+                    path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
+                ),
+                "wb",
+            ) as stream:
+                stream.write(value)
+                stream.flush()
+                os.fsync(stream.fileno())
+            fd = os.open(path.parent, os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        except (OSError, ValueError):
+            raise CredentialHold("credential_unavailable") from None
+
+    def get(self, reference):
+        try:
+            return read(self._path(reference), 64)
+        except (OSError, ValueError):
+            raise CredentialHold("credential_unavailable") from None

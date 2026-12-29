@@ -4,8 +4,10 @@ import fcntl
 import json
 import os
 import shutil
+import sys
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from uuid import UUID
 
 from .postgres_identity import Hold, atomic, command, private_dir, read
@@ -37,7 +39,20 @@ class Budget:
 def capacity(root, profile="balanced"):
     # Development ceilings, not benchmark claims. GPU stays unavailable until verified.
     cores = os.cpu_count() or 1
-    memory = int(command("/usr/sbin/sysctl", "-n", "hw.memsize")) // 2**20
+    if sys.platform == "linux":
+        cores = len(os.sched_getaffinity(0))
+        memory = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") // 2**20
+        group = Path("/sys/fs/cgroup")
+        if (group / "memory.max").exists():
+            limit = (group / "memory.max").read_text().strip()
+            if limit != "max":
+                memory = min(memory, int(limit) // 2**20)
+        if (group / "cpu.max").exists():
+            quota, period = (group / "cpu.max").read_text().split()
+            if quota != "max":
+                cores = min(cores, int(quota) // int(period))
+    else:
+        memory = int(command("/usr/sbin/sysctl", "-n", "hw.memsize")) // 2**20
     disk = shutil.disk_usage(root).free // 2**20
     limits = {
         "background": 1,
