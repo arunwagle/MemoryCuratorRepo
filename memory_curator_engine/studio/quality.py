@@ -43,7 +43,20 @@ def require_quality(revision, evaluations, *, measurements=None):
             raise Hold("quality_hold")
 
 
-def technical(path):
+def technical(path, *, slideshow=False, scored=False):
+    if path.suffix == ".jpg":
+        from PIL import Image
+
+        with Image.open(path) as im:
+            if (
+                im.format != "JPEG"
+                or im.size != (1080, 1350)
+                or im.mode != "RGB"
+                or im.getexif()
+            ):
+                raise Hold("invalid_carousel")
+            im.load()
+        return
     if path.suffix == ".pdf":
         with path.open("rb") as f:
             if f.read(5) != b"%PDF-":
@@ -60,7 +73,19 @@ def technical(path):
 
         with av.open(str(path)) as media:
             stream = media.streams.video[0]
-            if stream.codec_context.width * 9 != stream.codec_context.height * 16:
+            stream.codec_context.thread_count = 3
+            stream.codec_context.thread_type = "AUTO"
+            if slideshow:
+                if (
+                    (stream.codec_context.width, stream.codec_context.height)
+                    != (1080, 1920)
+                    or stream.codec_context.name != "h264"
+                    or len(media.streams.video) != 1
+                    or len(media.streams.audio) != int(scored)
+                    or (scored and media.streams.audio[0].codec_context.name != "aac")
+                ):
+                    raise Hold("invalid_slideshow")
+            elif stream.codec_context.width * 9 != stream.codec_context.height * 16:
                 raise Hold("frame_coverage")
             frames = sum(1 for _ in media.decode(video=0))
             if not frames or frames != stream.frames:

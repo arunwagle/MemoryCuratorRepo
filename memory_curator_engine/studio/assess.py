@@ -7,7 +7,7 @@ from ..discovery.index import fingerprint
 from ..operations.postgres_identity import Hold
 from .audio import verify_silence
 from .contracts import NARRATIVE, load
-from .quality import Evaluation, technical
+from .quality import Evaluation
 
 
 def narrative(folder, payload, outputs):
@@ -20,21 +20,96 @@ def narrative(folder, payload, outputs):
         days = {s["day"] for s in shots}
         if not days or {s["day"] for s in shots if s["id"] in observations} != days:
             raise Hold("unreviewed_day")
-        if product == "timeline" and [s["day"] for s in shots] != sorted(
-            s["day"] for s in shots
-        ):
-            raise Hold("timeline_order")
+        if product == "timeline":
+            import re
+
+            labels = [s["day"] for s in shots]
+            changes = [d for i, d in enumerate(labels) if i == 0 or d != labels[i - 1]]
+            if len(changes) != len(days) or (
+                all(re.fullmatch(r"Day [0-9]+", d) for d in changes)
+                and changes != sorted(changes, key=lambda d: int(d.split()[1]))
+            ):
+                raise Hold("timeline_order")
+        planned = load(folder / "render-plan.json").get("measurements")
+        if planned:
+            import av
+
+            from .contracts import digest
+            from .critics import review
+
+            measured = review(folder, product)
+            if digest(measured) != digest(planned):
+                raise Hold("direction_changed")
+            actual = []
+            for _, path in sorted(outputs.items()):
+                with av.open(str(path)) as media:
+                    stream = media.streams.video[0]
+                    actual.append(float(stream.duration * stream.time_base))
+            if len(actual) != len(measured["durations"]) or any(
+                abs(a - b) > 0.1 for a, b in zip(actual, measured["durations"])
+            ):
+                raise Hold("render_duration_mismatch")
+            return measured
         return {"days": len(days), "shots": len(shots)}
-    if product == "albums":
+    if product in ("albums", "slideshows"):
         book = load(folder / "albums/book.json")
         if (
             not book["cover"]
             or not book["short"]
             or not book["complete"]
-            or len(outputs) != 2
+            or (product == "slideshows" and "motion" not in book)
         ):
             raise Hold("incomplete_books")
-        return {"sections": len(book["complete"])}
+        from ..albums.social import (
+            FPS,
+            HOLD,
+            MOVIE,
+            chapters,
+        )
+        from ..albums.social import outputs as social_outputs
+
+        extra = social_outputs(book) if product == "albums" else []
+        scored = {}
+        if "motion" in book:
+            from ..albums.motion import critique
+
+            scored = critique(folder, book)
+            if scored != load(folder / "compiled-critique.json"):
+                raise Hold("stale_assessment")
+        expected = (
+            {"Complete.pdf", "Highlights.pdf", *extra, *scored}
+            if product == "albums"
+            else set(scored)
+        )
+        if set(outputs) != expected:
+            raise Hold("incomplete_books")
+        result = {"sections": len(book["complete"])}
+        if extra or scored:
+            import av
+
+            count = sum(len(s["photos"]) for s in chapters(book))
+            if extra:
+                result.update(carousel_pages=len(extra) - 1, slideshow_photos=count)
+                with av.open(str(outputs[MOVIE])) as media:
+                    stream = media.streams.video[0]
+                    if stream.frames != count * HOLD or stream.average_rate != FPS:
+                        raise Hold("incomplete_slideshow")
+            for name, cut in scored.items():
+                with av.open(str(outputs[name])) as media:
+                    video = media.streams.video[0]
+                    track = media.streams.audio[0]
+                    if (
+                        video.average_rate != FPS
+                        or video.frames != cut["frames"]
+                        or abs(
+                            float(track.duration * track.time_base) - video.frames / FPS
+                        )
+                        > 0.05
+                    ):
+                        raise Hold("incomplete_slideshow")
+            if scored:
+                result.update(scored_shows=scored)
+        return result
     if product != "capsule" or len(outputs) != 1:
         raise Hold("invalid_product")
     with ZipFile(next(iter(outputs.values()))) as archive:
@@ -51,17 +126,36 @@ def visual(folder, outputs):
     import numpy as np
 
     checked = 0
-    for path in outputs.values():
+    for name, path in outputs.items():
         if path.suffix != ".mp4":
             continue
-        scan = (
-            load(path.parent / "sanitation/scan.json")
-            if (path.parent / "sanitation/scan.json").exists()
-            else None
-        )
+        # Muting produces a separate MP4. Keep the original picture scan bound
+        # to that source, and decode the delivered derivative independently.
+        picture = path
+        if (folder / "review-draft.json").is_file():
+            record = load(folder / "review-draft.json")["files"][name]
+            picture = folder / record["path"]
+            if (
+                picture.resolve() != picture
+                or not picture.is_relative_to(folder)
+                or (picture != path and fingerprint(picture) != record["sha256"])
+            ):
+                raise Hold("derivative_changed")
+        scan_path = picture.parent / "sanitation/scan.json"
+        if (folder / "direction.json").is_file() and not scan_path.is_file():
+            raise Hold("missing_visual_evidence")
+        scan = load(scan_path) if scan_path.is_file() else None
         if scan and scan["priority"]:
-            raise Hold("visual_review_required")
+            from .visual_review import RECORD, inspect
+
+            if not (folder / RECORD).is_file():
+                raise Hold("visual_review_required")
+            inspect(folder, picture, scan)
         with av.open(str(path)) as media:
+            media.streams.video[0].codec_context.thread_count = 3
+            media.streams.video[0].codec_context.thread_type = "AUTO"
+            if scan and scan["frames"] != media.streams.video[0].frames:
+                raise Hold("incomplete_visual_scan")
             step = max(1, media.streams.video[0].frames // 120)
             for i, frame in enumerate(media.decode(video=0)):
                 if i % step:
@@ -150,8 +244,7 @@ def evaluate(studio, key, product, row):
             "audio": audio(payload, outputs),
             "authenticity": authenticity(studio.source, folder),
         }
-        for path in outputs.values():
-            technical(path)
+        # Studio._verify already decoded every output under the same lock.
         observations["technical"] = {"decoded_outputs": len(outputs)}
         # Binary conformance only. No subjective or calibrated model score.
         checks = [
