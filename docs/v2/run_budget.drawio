@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="How a production stays within budget" id="run_budget">
+    <mxGraphModel pageWidth="1100" pageHeight="710" grid="0" page="1" background="#f7f9fc">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" value="MEMORYCURATOR    /    PRIVATE STUDIO     +     V2" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#00766b;fontSize=14;fontFamily=Arial;fontStyle=1;align=left;whiteSpace=wrap;">
+          <mxGeometry x="36" y="16" width="1020" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="How a production stays within budget" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=32;fontFamily=Arial;fontStyle=1;align=left;whiteSpace=wrap;">
+          <mxGeometry x="36" y="45" width="1020" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="desc" value="The skill shows expected MemoryCurator API charges before production. Only separately approved audio can leave the studio." parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#405774;fontSize=17;fontFamily=Arial;fontStyle=0;align=left;whiteSpace=wrap;">
+          <mxGeometry x="36" y="91" width="1020" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="stage0" value="01   Scope" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="140" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row0col0" value="Local products and existing transcripts&#10;$0 in new provider charges" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="140" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row0col1" value="Optional OpenAI transcription&#10;Quote each audio scope once" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#dee9fb;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="655" y="140" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="stage1" value="02   Estimate" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="240" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row1col0" value="Decode audio locally&#10;Count seconds and requests" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="240" width="268" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow1col0" source="stage0" target="stage1" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="row1col1" value="Check the rate card&#10;Show range and upper bound" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#dee9fb;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="513" y="240" width="268" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row1col2" value="No valid quote?&#10;Pause paid work" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#fce9d3;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="795" y="240" width="268" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="stage2" value="03   Check budget" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="340" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row2col0" value="Existing reservations + new upper bound  ≤  approved run cap&#10;Example   /   $0.62 reserved + $0.48 maximum = $1.10 needed" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="340" width="834" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow2col0" source="stage1" target="stage2" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="stage3" value="04   Decide" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="440" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row3col0" value="Within both limits&#10;Confirm permission for this audio" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="440" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow3col0" source="stage2" target="stage3" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="row3col1" value="Over a $1.00 cap by $0.10&#10;Ask to raise the cap, narrow scope or stay local" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#dee9fb;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="655" y="440" width="410" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="stage4" value="05   If approved" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=17;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="540" width="181" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row4col0" value="Reserve before upload&#10;Keep the same run ID" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d5eeea;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="231" y="540" width="268" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="erow4col0" source="stage3" target="stage4" parent="1" edge="1" style="endArrow=block;strokeWidth=2;strokeColor=#102944;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="row4col1" value="Reuse verified receipts&#10;Count each scope once" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#dee9fb;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="513" y="540" width="268" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="row4col2" value="Uncertain response?&#10;Hold for reconciliation" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#fce9d3;fontColor=#102944;fontSize=17;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="795" y="540" width="268" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="Reservations are estimates. Codex usage, subscriptions and device costs are outside this budget." parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#ffedd6;fontColor=#73420e;fontSize=16;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="35" y="647" width="1030" height="42" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

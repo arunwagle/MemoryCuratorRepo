@@ -3,7 +3,6 @@
 import hashlib
 import re
 import subprocess
-import tempfile
 from dataclasses import dataclass
 from math import ceil, isfinite
 from pathlib import Path
@@ -11,6 +10,7 @@ from typing import Protocol
 
 from ..discovery.index import fingerprint
 from ..operations.postgres_identity import Hold
+from ..operations.scratch import temporary
 from .quality import Segment, redactions
 
 
@@ -371,7 +371,7 @@ def direct(path, work, model, *, review=None, audience="private"):
     decision = {"treatment": "retain", "model": version}
     if windows:
         name = fingerprint(path) + ".mp4"
-        with tempfile.TemporaryDirectory(dir=work) as tmp:
+        with temporary(work) as (tmp, _):
             result = Path(tmp) / name
             mute(path, result, windows)
             result.replace(work / name)

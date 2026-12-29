@@ -122,6 +122,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     subparsers = parser.add_subparsers(dest="command")
+    cleanup = subparsers.add_parser("cleanup", help="Preview abandoned private studio scratch")
+    cleanup.add_argument("--apply", action="store_true", help="Remove eligible scratch directories")
     local = subparsers.add_parser("local", help="Manage the private local runtime")
     local.add_argument("local_action", choices=("setup", "start", "status", "doctor", "stop"))
     local.add_argument("--json", action="store_true")
@@ -136,6 +138,8 @@ def build_parser() -> argparse.ArgumentParser:
         if action == "transcribe":
             sub.add_argument("--approve-scope")
             sub.add_argument("--max-cents", type=int)
+            sub.add_argument("--run-id")
+            sub.add_argument("--run-budget-cents", type=int)
     create = subparsers.add_parser("create", help="Build albums, reels, a timeline, a documentary and a private Time Capsule from a folder")
     create.add_argument("folder", nargs="?", type=Path, default=Path.cwd())
     create.add_argument("--request", help="One natural-language product or themed Instagram reel (private studio)")
@@ -592,16 +596,25 @@ def main() -> int:
         parser.print_help()
         return 0
     command = args.command
-    if command in ("transcribe", "speech-review", "audio-preview", "footage-review", "preferences"):
+    if command in ("cleanup", "transcribe", "speech-review", "audio-preview", "footage-review", "preferences"):
         from memory_curator_engine.operations import host
         launcher = Path(__file__).resolve().parents[1] / "scripts/private_studio.py"
         if not host.supported() or not launcher.is_file():
             parser.error(f"{command} requires a trusted supported checkout")
-        cmd = ["/usr/bin/python3", "-IB", str(launcher), command, str(args.folder.resolve())]
+        cmd = ["/usr/bin/python3", "-IB", str(launcher), command]
+        if command == "cleanup":
+            if args.apply:
+                cmd.append("--apply")
+        else:
+            cmd.append(str(args.folder.resolve()))
         if getattr(args, "approve_scope", None):
             cmd += ["--approve-scope", args.approve_scope]
         if getattr(args, "max_cents", None) is not None:
             cmd += ["--max-cents", str(args.max_cents)]
+        if getattr(args, "run_id", None) is not None:
+            cmd.append("--run-id=" + args.run_id)
+        if getattr(args, "run_budget_cents", None) is not None:
+            cmd += ["--run-budget-cents", str(args.run_budget_cents)]
         return subprocess.run(cmd, check=False).returncode
     if command == "local":
         from memory_curator_engine.operations.local import dispatch

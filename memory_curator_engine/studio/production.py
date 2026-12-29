@@ -23,6 +23,7 @@ from ..discovery.index import fingerprint
 from ..operations.isolation import isolated
 from ..operations.postgres_identity import Hold, atomic, private_dir
 from ..operations.resources import Budget, Ledger, capacity
+from ..operations.scratch import temporary
 from . import analysis_cache, contracts, guard
 from .audio import direct, preflight_reviews, verified_mix
 from .editor import Evidence, ExecutiveProducer
@@ -140,9 +141,9 @@ except ValueError as error:
         "OPENBLAS_NUM_THREADS": "1",
         "LC_ALL": "C",
     }
-    with tempfile.TemporaryDirectory(dir=work, prefix=".render-") as scratch:
-        env["TMPDIR"] = scratch
-        _spawn(cmd, work, env, timeout)
+    with temporary(work) as (scratch, lease):
+        env["TMPDIR"] = str(scratch)
+        _spawn(cmd, work, env, timeout, pass_fds=(lease,))
     guard.checkpoint(storage=True)
 
 
@@ -178,12 +179,13 @@ def activity_liveness():
         monitor.join()
 
 
-def _spawn(cmd, work, env, timeout):
+def _spawn(cmd, work, env, timeout, *, pass_fds=()):
     with subprocess.Popen(
         cmd,
         cwd=work,
         env=env,
         start_new_session=True,
+        pass_fds=pass_fds,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -544,7 +546,7 @@ class Studio:
         with self.workspace(old, product) as previous_work:
             before = inventory(previous_work)
             self._verify(previous_work, original)
-            with tempfile.TemporaryDirectory(dir=work) as scratch:
+            with temporary(work) as (scratch, _):
                 copy = Path(scratch) / "copy"
                 shutil.copytree(
                     previous_work,

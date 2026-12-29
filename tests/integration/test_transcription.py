@@ -33,6 +33,88 @@ class SpeechTests(unittest.TestCase):
     def execute(self):
         tx.execute(self.root, self.root, self.rows, self.scope, 100)
 
+    def test_itemized_quote_matches_scope_without_exposing_names(self):
+        rows = [
+            ("GX010123.MP4", 0, "a", tx.CHUNK),
+            ("GX010123.MP4", 1, "b", tx.BPS // 2),
+            ("GX020123.MP4", 0, "c", 12 * tx.BPS),
+        ]
+        items = tx.breakdown(rows)
+        self.assertEqual([i["requests"] for i in items], [2, 1])
+        self.assertEqual(items[0]["audio_seconds"], 600.5)
+        self.assertEqual(items[0]["bounded_seconds"], 611)
+        self.assertEqual(
+            sum(i["bounded_nano_usd"] for i in items), tx.quote(rows).maximum
+        )
+        self.assertNotIn("GX", str(items))
+        self.send.assert_not_called()
+
+    def test_shared_run_holds_before_keychain_then_resumes_with_approved_increase(self):
+        from memory_curator_engine.studio.run_budget import budget
+
+        run = "1" * 32
+        tx.execute(
+            self.root, self.root, self.rows, self.scope, 1, run_id=run, run_cap=1
+        )
+        self.decode.return_value = [bytes(125 * tx.BPS)]
+        rows = tx.manifest(tx.clips(self.root))
+        quote = tx.quote(rows)
+        report = budget(self.root, quote, run, None)
+        self.assertEqual(report["approved_cents"], 1)
+        self.assertEqual(report["minimum_total_cents"], 2)
+        self.assertEqual(report["shortfall_cents"], 1)
+        self.key.reset_mock()
+        self.send.reset_mock()
+        with self.assertRaisesRegex(ValueError, "run_budget_approval_required"):
+            tx.execute(self.root, self.root, rows, quote.scope_sha256, 1, run_id=run)
+        self.key.assert_not_called()
+        self.send.assert_not_called()
+        self.assertEqual(budget(self.root, quote, run, 2)["approved_cents"], 1)
+        for _ in range(2):
+            tx.execute(
+                self.root, self.root, rows, quote.scope_sha256, 1, run_id=run, run_cap=2
+            )
+        self.send.assert_called_once()
+        self.assertEqual(budget(self.root, quote, run, None)["additional_nano_usd"], 0)
+
+    def test_no_budget_reset_or_unsafe_run(self):
+        from memory_curator_engine.studio.run_budget import budget
+
+        quote = tx.quote(self.rows)
+        with self.assertRaises(ValueError):
+            budget(self.root, quote, "../outside", 100)
+        run = "2" * 32
+        self.assertEqual(budget(self.root, quote, run, None)["approved_cents"], 0)
+        self.send.side_effect = TimeoutError
+        with self.assertRaises(TimeoutError):
+            tx.execute(
+                self.root, self.root, self.rows, self.scope, 1, run_id=run, run_cap=1
+            )
+        self.assertEqual(
+            budget(self.root, quote, run, None)["reserved_nano_usd"], quote.maximum
+        )
+        with self.assertRaisesRegex(ValueError, "reconcile"):
+            tx.execute(self.root, self.root, self.rows, self.scope, 1, run_id=run)
+        self.send.assert_called_once()
+
+    def test_preview_is_read_only_and_reports_the_run_shortfall(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+
+        out = io.StringIO()
+        args = ["transcribe", str(self.root), str(self.root), "", "0", "3" * 32, ""]
+        with patch("sys.argv", args), redirect_stdout(out):
+            self.assertEqual(tx.main(), 0)
+        quote = json.loads(out.getvalue())
+        self.assertFalse(quote["paid_execution_enabled"])
+        self.assertEqual(quote["run_budget"]["shortfall_cents"], 1)
+        self.assertEqual(quote["run_budget"]["approved_cents"], 0)
+        self.assertEqual(quote["clip_breakdown"][0]["requests"], 1)
+        self.assertFalse((self.root / "run-budgets").exists())
+        self.key.assert_not_called()
+        self.send.assert_not_called()
+
     def test_budget_and_binding(self):
         for scope, cents in [("wrong", 100), (self.scope, 0), (self.scope, 101)]:
             with self.assertRaises(ValueError):

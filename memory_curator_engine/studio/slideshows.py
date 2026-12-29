@@ -1,12 +1,12 @@
 """Plan a separate private scored-photo product. Never infer listening approval."""
 
 import hashlib
-import tempfile
 import wave
 from pathlib import Path
 
 from ..albums import motion, social
 from ..operations.postgres_identity import Hold
+from ..operations.scratch import temporary
 from .contracts import load, write
 from .direction import library
 
@@ -77,7 +77,7 @@ def plan(folder, root):
         )
         sources[i] = pool.pop(chosen)[1]
     try:
-        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        with temporary(root) as (tmp, _):
             preview = Path(tmp) / "auditions"
             proposed = motion.prepare(folder, book, sources, preview)
             target = folder / "slideshow-auditions"

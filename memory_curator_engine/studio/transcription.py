@@ -15,6 +15,8 @@ import wave
 from pathlib import Path
 
 from ..operations.costs import Offer, PriceCard, Units, Work, estimate
+from .run_budget import CENT
+from .run_budget import budget as run_budget
 
 MODEL = "gpt-transcribe"
 RATE = 75000  # nano-USD per second
@@ -99,6 +101,28 @@ def quote(rows):
         expected_stages=frozenset(["transcribe"]),
         now=int(time.time()),
     )
+
+
+def breakdown(rows):
+    """Explain the full-scope quote without disclosing filenames or rounding each clip to cents."""
+    clips = {}
+    for name, _, _, size in rows:
+        item = clips.setdefault(
+            name, {"requests": 0, "pcm_bytes": 0, "bounded_seconds": 0}
+        )
+        item["requests"] += 1
+        item["pcm_bytes"] += size
+        item["bounded_seconds"] += bound(size)
+    return [
+        {
+            "clip": number,
+            "requests": item["requests"],
+            "audio_seconds": item["pcm_bytes"] / BPS,
+            "bounded_seconds": item["bounded_seconds"],
+            "bounded_nano_usd": item["bounded_seconds"] * RATE,
+        }
+        for number, item in enumerate(clips.values(), 1)
+    ]
 
 
 def keychain():
@@ -186,13 +210,13 @@ def save(path, data):
         os.close(fd)
 
 
-def execute(folder, root, rows, approval, cents):
+def execute(folder, root, rows, approval, cents, *, run_id=None, run_cap=None):
     preview = quote(rows)
     from .policy import VERSION, Limits
 
     if type(cents) is not int:
         raise ValueError("approval_or_budget")
-    ceiling = cents * 10000000
+    ceiling = cents * CENT
     if (
         not 0 < cents <= 100
         or preview.maximum > ceiling
@@ -212,6 +236,12 @@ def execute(folder, root, rows, approval, cents):
         "ceiling_nano_usd": ceiling,
         "operation_maximum": budget.nano_usd,
     }
+    if run_id is None:
+        # Existing one-scope callers still reserve the full approved operation.
+        run_id = approval[:32]
+        if run_cap is None:
+            run_cap = cents
+    run_budget(root, preview, run_id, run_cap, reserve=True)
     cache = root / approval
     cache.mkdir(mode=0o700, exist_ok=True)
     if cache.resolve() != cache or cache.stat().st_mode & 0o077:
@@ -288,25 +318,50 @@ def execute(folder, root, rows, approval, cents):
 
 
 def main():
-    root, source, approval, limit = sys.argv[1:]
+    root, source, approval, limit, run_id, proposed = sys.argv[1:]
     folder = Path(source)
     try:
         paths = clips(folder)
         rows = manifest(paths)
         preview = quote(rows)
+        run_cap = int(proposed) if proposed else None
+        summary = run_budget(Path(root), preview, run_id, run_cap)
+        # Preserve a one-scope CLI approval. Existing runs never raise their cap implicitly.
+        if approval and run_cap is None and not summary["approved_cents"]:
+            run_cap = int(limit)
+            summary = run_budget(Path(root), preview, run_id, run_cap)
         print(
             json.dumps(
                 dict(
-                    preview.review(int(limit) * 10000000),
+                    preview.review(
+                        (
+                            int(limit)
+                            if approval
+                            else min(100, summary["proposed_cents"])
+                        )
+                        * CENT
+                    ),
+                    run_budget=summary,
                     clips=len(paths),
                     with_audio=len({r[0] for r in rows}),
                     requests=len(rows),
+                    nano_usd_per_second=RATE,
+                    audio_seconds=sum(row[-1] for row in rows) / BPS,
+                    clip_breakdown=breakdown(rows),
                 )
             ),
             flush=True,
         )
         if approval:
-            execute(folder, Path(root), rows, approval, int(limit))
+            execute(
+                folder,
+                Path(root),
+                rows,
+                approval,
+                int(limit),
+                run_id=run_id,
+                run_cap=run_cap,
+            )
             print('{"state":"speech_evidence_only"}')
         return 0
     except subprocess.TimeoutExpired:

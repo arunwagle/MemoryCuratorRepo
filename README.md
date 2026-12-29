@@ -18,6 +18,8 @@ $memory-curator Create just a photo album from "/path/to/my/trip".
 
 On the first request, MemoryCurator downloads and verifies its dependencies automatically. You can skip Terminal and project configuration. Allow at least 5 GiB of free space plus room for drafts. Check the [Mac](docs/v2/PRIVATE_MAC.md) or [Linux](docs/v2/PRIVATE_LINUX.md) requirements if needed.
 
+The skill shows [estimated new API charges](docs/v2/AUDIO.md#what-a-prompt-costs) before production. Local processing adds no provider charges. Paid transcription needs separate approval. The skill asks before exceeding the [run budget](docs/v2/AUDIO.md#one-budget-across-the-run). Assistant usage is outside this estimate.
+
 ## Prompts to try
 
 Use the parent folder of your media. Phone and camera files can stay in separate subfolders.
@@ -106,6 +108,8 @@ No IDE or AI assistant is required. Open a terminal in the extracted repository 
 For video, the [skill](.agents/skills/memory-curator/SKILL.md) handles the editorial work between stages. A direct CLI run may stop at a first cut. See [product choices and staged commands](docs/trip-editions.md).
 
 ## Optional troubleshooting
+
+The studio automatically removes its managed scratch files. After an interrupted run, you can [preview and reclaim temporary storage](docs/v2/CONTROLS.md#temporary-storage).
 
 If the first run fails, check your system prerequisites.
 

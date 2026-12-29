@@ -7,6 +7,22 @@ description: Use MemoryCurator for single-product requests such as a photo album
 
 Act as the editor. A bare invocation means produce every applicable edition. Honor narrower requests. No questionnaire, configuration, title, shot list, credits, soundtrack or day labels are required from the user.
 
+## Show costs before starting
+
+For every production or revision prompt, first show a short user-visible estimate before setup, planning or rendering. Group the entire request into one breakdown. Include one line for each requested product and count shared operations only once.
+
+- Label the total **Estimated new MemoryCurator API charges**. Private V2 production, local analysis and reuse of existing evidence add $0.00 in API charges. Show Codex or other assistant usage and device costs as unknown and excluded. Never present $0.00 as the total cost of the interaction. Proceed without confirmation for local work.
+- For requested paid speech analysis, first mark the combined estimate pending. Run only the [local transcription preview](../../../docs/v2/AUDIO.md#optional-gopro-audio-evidence) to determine the price. Before production, show the combined range, upper bound, provider, model, audio duration, request count, cap and coverage. Include each paid operation once even if several products use its results. A stale or unavailable quote means unknown cost. Never infer authorization from a quote or use an account-wide charge as the cost of this request.
+- If scope or pricing changes, refresh the estimate and require matching authorization before any paid call. Keep estimates separate from settled charges.
+
+### Enforce one budget per request
+
+Default to zero new paid charges. A spending cap alone does not grant permission to send voices. Use the first audio preview’s `run_budget.run_id` with `--run-id` on every subsequent quote, approval and retry for this request. Use one ID across all folders and products. Do not start a new ID to avoid a hold. For a resumed request, recover the original ID from the earlier quote or pause paid work.
+
+1. Preview every distinct paid scope before execution. Show the user the total estimate and conservative maximum, existing reservations, remaining budget and any shortfall in dollars. Sum exact amounts before rounding. Never double count an already reserved scope or count its reuse as a new payment.
+2. When the maximum exceeds the remaining budget, pause and ask whether to raise the run cap to at least the required total, reduce scope or continue locally. Wait for explicit approval. Never silently raise the budget, divide work to avoid the limit or assume a prior trip’s authorization applies.
+3. Use `--run-budget-cents` for the explicitly agreed total and `--max-cents` for the approved individual scope alongside `--approve-scope`. Recheck before each paid operation. A held or uncertain attempt keeps its reservation. A paid operation cannot exceed the individual scope limit even if the run has more room.
+
 ## Route a natural-language request
 
 Derive scope from the user’s conversation only. Keep the original collection intact. An explicit product, subject or exclusion takes precedence over full-trip defaults. Run just the requested scopes, separately when several are requested. Preserve the same flags for plan, review and delivery. The user supplies no configuration. Translate paraphrases into a supported request yourself. Never silently expand an ambiguous or unsupported request.
@@ -23,6 +39,8 @@ Derive scope from the user’s conversation only. Keep the original collection i
 4. Apply the normal editorial, audio, sanitation and verification steps below. Check one reel and the original request against each other. Report uncertain or missing events honestly. If verified footage exceeds the single-reel limit, hold and report the constraint rather than silently dropping events or producing additional editions.
 
 ## Manage local services
+
+For a temporary storage report run `/usr/bin/python3 -IB scripts/private_studio.py cleanup`. Add `--apply` only when the user asks to reclaim scratch space. Report eligible, removed and skipped directories and bytes. Do not search or purge system temporary folders. Stop after a cleanup-only request.
 
 For a private source checkout use `/usr/bin/python3 -IB scripts/private_studio.py doctor` or `setup`. Services start and stop with the command. For an explicit packaged service request use `memory-curator local status --json`, `memory-curator local doctor --json`, `memory-curator local setup --json`, `memory-curator local start --json` or `memory-curator local stop --json`. Return the reported state and next action. Stop here for a lifecycle request. Never reset a cluster or bypass a release hold. Ordinary media requests continue through the production commands below until V2 qualification and maintainer promotion.
 

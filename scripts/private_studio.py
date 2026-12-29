@@ -9,7 +9,6 @@ import shutil
 import stat
 import subprocess
 import sys
-import tempfile
 import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -20,7 +19,7 @@ sys.path.insert(0, str(HERE))
 from build_local_bundle import assemble, digest, load_lock, verify
 
 sys.path.insert(0, str(HERE.parent))
-from memory_curator_engine.operations import host
+from memory_curator_engine.operations import host, scratch
 from memory_curator_engine.operations.isolation import isolated
 
 TARGET = host.target()
@@ -67,7 +66,7 @@ def fetch(cache, item):
         with target.open("rb") as stream:
             if digest(stream) == item["sha256"]:
                 return
-    with tempfile.TemporaryDirectory(dir=cache) as d:
+    with scratch.temporary(cache) as (d, lease):
         candidate = Path(d) / "artifact"
         subprocess.run(
             [
@@ -96,6 +95,7 @@ def fetch(cache, item):
             check=True,
             env=ENV,
             timeout=1900,
+            pass_fds=(lease,),
         )
         with candidate.open("rb") as stream:
             if (
@@ -137,8 +137,7 @@ def stage(work, archive, destination):
 def provision(root, raw, items, offline):
     if shutil.disk_usage(root).free < 5 * 1024**3:
         raise ValueError("need_5_gib_free")
-    with tempfile.TemporaryDirectory(dir=root) as d:
-        temp = Path(d)
+    with scratch.temporary(root) as (temp, lease):
         archive = temp / "verified.zip"
         if offline:
             shutil.copyfile(offline, archive)
@@ -159,6 +158,7 @@ def provision(root, raw, items, offline):
             ["/usr/bin/tar", "-xf", temp / py["path"], "-C", temp],
             env=ENV,
             timeout=90,
+            pass_fds=(lease,),
             check=True,
         )
         install = private(temp / "installation")
@@ -188,7 +188,8 @@ Path(sys.argv[5]).write_bytes(encoded(stage(*map(Path,sys.argv[2:5]))))
             ],
             check=True,
             timeout=480,
-            env={**ENV, "HOME": d, "TMPDIR": d},
+            env={**ENV, "HOME": str(temp), "TMPDIR": str(temp)},
+            pass_fds=(lease,),
             stdout=sys.stderr,
         )
         files = json.loads((temp / "index").read_bytes())
@@ -273,6 +274,24 @@ def validate(base, raw):
     return runtime / "python/bin/python3.12"
 
 
+def show_private_cost(product, edition):
+    """The private production policy permits no paid tokens or automatic egress."""
+    from memory_curator_engine.intent import ALBUM_FILES, PRODUCTS
+
+    scopes = [ALBUM_FILES[edition]] if edition else ([product] if product else PRODUCTS)
+    print(
+        "Estimated new MemoryCurator API charges: $0.00 (local production)",
+        file=sys.stderr,
+    )
+    for name in scopes:
+        print(f"  {name}: $0.00", file=sys.stderr)
+    print(
+        "Separate paid transcription is excluded. Assistant usage and device costs are unknown.",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -283,6 +302,7 @@ def main():
         choices=[
             "setup",
             "doctor",
+            "cleanup",
             "audio-preview",
             "speech-review",
             "footage-review",
@@ -308,11 +328,29 @@ def main():
     )
     parser.add_argument("--max-cents", type=int)
     parser.add_argument(
+        "--run-id", help="Reuse the first transcription preview's run ID"
+    )
+    parser.add_argument(
+        "--run-budget-cents",
+        type=int,
+        help="Total cap across approved scopes in this run",
+    )
+    parser.add_argument(
         "--request", help="One product or a themed reel, in natural language"
     )
     parser.add_argument("--reel", type=int)
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Remove abandoned studio scratch with cleanup",
+    )
     args = parser.parse_args()
+    if args.apply and args.action != "cleanup":
+        parser.error("--apply requires cleanup")
+    if args.action == "cleanup" and (args.archive or args.only):
+        parser.error("cleanup accepts only --apply")
     intent = None
+    edition = None
     if args.request is not None:
         from memory_curator_engine.intent import resolve
 
@@ -323,6 +361,7 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
         args.only = route["product"]
+        edition = route.get("edition")
         args.reel = route.get("reel")
         if "topic" in route or "edition" in route:
             intent = "intent=" + json.dumps(route)
@@ -334,6 +373,10 @@ def main():
         parser.error("--reel requires create --only reels and a positive recipe number")
     if args.action in ("footage-review", "preferences") and args.only:
         parser.error("This action covers the entire collection")
+    if args.action != "transcribe" and (
+        args.run_id is not None or args.run_budget_cents is not None
+    ):
+        parser.error("Run budgets apply to transcribe only")
     if args.action == "transcribe":
         if args.only or bool(args.approve_scope) != (args.max_cents is not None):
             parser.error(
@@ -361,10 +404,15 @@ def main():
         )
     ) != bool(args.folder) or (args.only and not args.folder):
         parser.error(f"Supply a folder for {args.action}")
+    if args.action in ("create", "draft"):
+        show_private_cost(args.only, edition)
     os.umask(0o077)
     home = Path.home().resolve()
     root = host.studio_home(home)
     parent = root.parent
+    if args.action == "cleanup" and not os.path.lexists(root):
+        print(json.dumps(scratch.sweep(root, apply=args.apply)))
+        return 0
     if TARGET == host.LINUX:
         for path in (home, home / ".local", parent):
             if path.is_symlink() or (
@@ -410,15 +458,22 @@ def main():
             or args.folder == HERE.parent
         ):
             parser.error("Choose a separate collection directory")
-    raw, items = load_lock(TARGET)
     if args.action == "doctor" and not base.exists():
         print('{"profile":"private-source","state":"absent"}')
         return 3
     parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    private(root)
+    private(root, create=args.action != "cleanup")
     lock = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.action == "cleanup":
+            print(json.dumps(scratch.sweep(root, apply=args.apply)))
+            return 0
+        if args.action != "doctor":
+            report = scratch.sweep(root, apply=True)
+            if report["removed"] or report["skipped"]:
+                print("Scratch cleanup:", json.dumps(report), file=sys.stderr)
+        raw, items = load_lock(TARGET)
         if not os.path.lexists(base):
             if args.action == "deliver":
                 raise ValueError("no_private_draft")
@@ -436,6 +491,19 @@ def main():
                 )
             )
             return 0
+
+        # Keep the lease alive if the launcher exits before its child.
+        def run_child(command, *, env, cwd, check):
+            parent = cwd if args.action == "audio-preview" else root
+            with scratch.temporary(parent) as (directory, lease):
+                return subprocess.run(
+                    command,
+                    env={**env, "TMPDIR": str(directory)},
+                    cwd=cwd,
+                    check=check,
+                    pass_fds=(lock, lease),
+                )
+
         action = args.action
         if action == "audio-preview":
             destination = private(root / "auditions")
@@ -443,7 +511,7 @@ def main():
                 destination / hashlib.sha256(str(args.folder).encode()).hexdigest()
             )
             runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.audio_preview import main;sys.exit(main())"
-            return subprocess.run(
+            return run_child(
                 isolated(
                     [
                         python,
@@ -458,7 +526,7 @@ def main():
                     [HERE.parent / "memory_curator_engine", args.folder],
                     folder,
                 ),
-                env={**ENV, "HOME": str(folder), "TMPDIR": str(folder)},
+                env={**ENV, "HOME": str(folder)},
                 cwd=folder,
                 check=False,
             ).returncode
@@ -511,7 +579,7 @@ def main():
                     if result.returncode:
                         return 3
             runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.speech_review import main;sys.exit(main())"
-            return subprocess.run(
+            return run_child(
                 [python, "-I", "-B", "-c", runner, HERE.parent, root, args.folder],
                 env={**ENV, "HOME": str(home)},
                 cwd=base,
@@ -524,7 +592,7 @@ def main():
                 if TARGET == host.LINUX and k in os.environ
             }
             runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.transcription import main;sys.exit(main())"
-            return subprocess.run(
+            return run_child(
                 [
                     python,
                     "-I",
@@ -535,7 +603,11 @@ def main():
                     root,
                     args.folder,
                     args.approve_scope or "",
-                    str(args.max_cents if args.max_cents is not None else 100),
+                    str(args.max_cents if args.max_cents is not None else 0),
+                    args.run_id if args.run_id is not None else uuid.uuid4().hex,
+                    str(args.run_budget_cents)
+                    if args.run_budget_cents is not None
+                    else "",
                 ],
                 env={**ENV, **bus, "HOME": str(home)},
                 cwd=base,
@@ -553,7 +625,7 @@ sys.path.insert(0,sys.argv.pop(1))
 from memory_curator_engine.studio.private import main
 sys.exit(main())
 """
-        result = subprocess.run(
+        result = run_child(
             [
                 python,
                 "-I",

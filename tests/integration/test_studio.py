@@ -241,13 +241,17 @@ class Studio(ClusterCase):
 
         from memory_curator_engine.studio.production import _spawn
 
-        def inherited(cmd, work, env, timeout):
+        def inherited(cmd, work, env, timeout, *, pass_fds):
             self.assertEqual(
                 cmd[:4], ["/usr/bin/sandbox-exec", "-D", "WORK=" + str(work), "-p"]
             )
             self.assertIn("(deny network*)", cmd[4])
             self.assertIn("(deny file-write*)", cmd[4])
-            return _spawn(cmd[5:], work, env, timeout)
+            import os
+
+            (lease,) = pass_fds
+            self.assertTrue(os.path.samestat(os.fstat(lease), os.stat(env["TMPDIR"])))
+            return _spawn(cmd[5:], work, env, timeout, pass_fds=pass_fds)
 
         with patch("memory_curator_engine.studio.production._spawn", inherited):
             asyncio.run(asyncio.wait_for(production(), 420))

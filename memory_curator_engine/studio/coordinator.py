@@ -3,12 +3,12 @@
 import asyncio
 import os
 import shutil
-import tempfile
 from pathlib import Path
 from uuid import uuid5
 
 from ..discovery.index import fingerprint
 from ..operations.postgres_identity import Hold, private_dir
+from ..operations.scratch import temporary
 from .assess import evaluate
 from .contracts import POLICY, load
 from .edition import publish_private
@@ -61,7 +61,7 @@ def branch(studio, parent, products):
         with studio.workspace(parent, product) as work:
             dest = private_dir(studio.root / key.hex, create=True) / product
             if not os.path.lexists(dest):
-                with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+                with temporary(dest.parent) as (tmp, _):
                     copied = Path(tmp) / "work"
                     shutil.copytree(
                         work,

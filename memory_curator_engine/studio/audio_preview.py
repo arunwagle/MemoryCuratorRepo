@@ -1,11 +1,11 @@
 """Audition the same local AAC mix before encoding pictures. Final bytes are rechecked."""
 
 import re
-import tempfile
 from math import ceil
 from pathlib import Path
 
 from ..discovery import pilot
+from ..operations.scratch import temporary
 from .audio import inspect_mix
 from .contracts import load, write
 
@@ -32,7 +32,7 @@ def preview(folder, product, output):
     for number, recipe in enumerate(recipes):
         edit = load(recipe)
         stem = f"{product}-{number}"
-        with tempfile.TemporaryDirectory(dir=output) as tmp:
+        with temporary(output) as (tmp, _):
             work = Path(tmp)
             raw = work / "audio.raw"
             if product == "documentary":

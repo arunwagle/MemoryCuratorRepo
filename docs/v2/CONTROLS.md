@@ -2,6 +2,24 @@
 
 [Studio guide](../trip-editions.md) · [Architecture](README.md)
 
+## Temporary storage
+
+Private runs release their managed temporary directories on completion and ordinary errors. After a crash, the next production or setup command checks for abandoned scratch before starting work. The [cleanup code](../../memory_curator_engine/operations/scratch.py) requires a matching ownership marker and an exclusive lock. It examines known private working locations only. It leaves older unmarked folders, system temp folders, original media, editions, approvals, recovery records and persistent caches alone.
+
+Preview the cleanup without installing dependencies or starting services.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py cleanup
+```
+
+To remove eligible scratch immediately, run the following from the checkout.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py cleanup --apply
+```
+
+The repository CLI also accepts `memory-curator cleanup` and `memory-curator cleanup --apply`. The JSON report shows eligible and removed directory counts, their logical bytes and skipped candidates. Disk space recovered may differ on compressed or shared storage. If the studio is busy, wait for the active run. Never delete a lock to force cleanup.
+
 ## Studio preferences
 
 The skill and CLI use the same [policy](../../memory_curator_engine/studio/policy.py). No preferences are needed for private use. Read both scopes by piping `{}` to `memory-curator preferences COLLECTION`. To save explicit feedback, send a single replacement on standard input.

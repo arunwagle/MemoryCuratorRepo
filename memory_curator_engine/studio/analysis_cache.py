@@ -2,12 +2,12 @@
 
 import os
 import shutil
-import tempfile
 from pathlib import Path
 
 from ..common.media import inputs
 from ..discovery.index import fingerprint
 from ..operations.postgres_identity import Hold, private_dir
+from ..operations.scratch import temporary
 from .contracts import load, write
 from .storage import digest
 
@@ -41,7 +41,7 @@ def seal(folder, root, source, snapshot):
         return
     if load(folder / "settings.json")["input"] != str(source):
         raise Hold("source_changed")
-    with tempfile.TemporaryDirectory(dir=root) as tmp:
+    with temporary(root) as (tmp, _):
         stage = Path(tmp) / "analysis"
         stage.mkdir(mode=0o700)
         manifest = {}
