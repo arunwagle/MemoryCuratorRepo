@@ -1,6 +1,6 @@
 # R0 · Compatibility and regression
 
-[Design index](README.md) · [R0 work packages and case definitions](../R0_COMPATIBILITY_PLAN.md#work-packages)
+[Design index](README.md) · [R0 work packages and case definitions](../plans/R0_COMPATIBILITY_PLAN.md#work-packages)
 
 ## Existing dispatch at acebf7f
 
@@ -35,4 +35,4 @@ The [two-day smoke scenario](../../scripts/smoke_trip.py) expects two intentiona
 
 [Editable draw.io source](qualification.drawio) · [Full-size PNG](../V2_qualification.png)
 
-The [workflow](../../.github/workflows/ci.yml) runs the installed package outside the checkout. It reads tests and skill files from the checkout. Each job reports its environment, revision and case results. Linux release and macOS 3.12 also repeat the contracts and compare two decoded smoke runs. Check the [baseline report](R0_BASELINE.md) for interpretation and sign-off.
+The [workflow](../../.github/workflows/ci.yml) runs the installed package outside the checkout. It reads tests and skill files from the checkout. Each job reports its environment, revision and case results. Linux release and macOS 3.12 also repeat the contracts and compare two decoded smoke runs. Check the [baseline report](../release/R0_BASELINE.md) for interpretation and sign-off.

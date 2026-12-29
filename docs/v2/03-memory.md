@@ -1,6 +1,6 @@
 # Governed memory and authorization
 
-[Design index](README.md) · [ADR-003 controls](../V2_DESIGN.md#3-bounded-autonomy) · [ADR-004 ownership matrix](../V2_DESIGN.md#persistence-ownership-matrix)
+[Design index](README.md) · [ADR-003 controls](decisions/ADR-003.md#3-bounded-autonomy) · [ADR-004 ownership matrix](decisions/ADR-004.md#persistence-ownership-matrix)
 
 ## Target record relationships
 
@@ -28,4 +28,4 @@ Suppose the editor verifies that an utterance in a clip refers to the following 
 
 Personal preferences never grant capabilities. Transcripts, OCR and metadata cannot change budgets or select a destination. Withdrawing permission stops future access. Authorized deletion also propagates to managed projections, derived media, cache versions and migration exclusions under the retention policy.
 
-**Verification.** Use two synthetic tenants with identical file bytes. Confirm that correcting a caption in one tenant affects neither the other tenant's search results nor unrelated visuals. Verify that a software rollback does not revive an erased record. See the [workspace migration procedure](../V2_DESIGN.md#migration-from-existing-workspaces).
+**Verification.** Use two synthetic tenants with identical file bytes. Confirm that correcting a caption in one tenant affects neither the other tenant's search results nor unrelated visuals. Verify that a software rollback does not revive an erased record. See the [workspace migration procedure](decisions/ADR-004.md#migration-from-existing-workspaces).

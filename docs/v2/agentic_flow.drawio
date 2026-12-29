@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Narrative supervision" id="supervision">
+    <mxGraphModel pageWidth="1120" pageHeight="576" grid="0" page="1" background="#f7f9fc">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="request" value="Your request through the MemoryCurator skill or CLI" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#006d67;fontSize=21;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="20" y="8" width="1080" height="41" as="geometry" />
+        </mxCell>
+        <mxCell id="producer" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#102944;fontColor=#ffffff;fontSize=12;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="296" y="79" width="528" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="producertitle" value="Executive Producer  /  Supervisor" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#ffffff;fontSize=22;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="296" y="89" width="528" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="producerdetail" value="Directs the edit and works within a revision limit" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#ffffff;fontSize=18;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="296" y="124" width="528" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="start" parent="1" edge="1" source="request" target="producer" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#436681;strokeWidth=3;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tool0" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#deebfa;fontColor=#102944;fontSize=12;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="34" y="222" width="336" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="tool0title" value="Story planning" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=22;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="34" y="232" width="336" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="tool0detail" value="Propose a story from real clips" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=18;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="34" y="267" width="336" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="task0" parent="1" edge="1" source="producer" target="tool0" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#436681;strokeWidth=3;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="193" />
+              <mxPoint x="202" y="193" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tool1" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#deebfa;fontColor=#102944;fontSize=12;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="392" y="222" width="336" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="tool1title" value="Edit direction" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=22;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="392" y="232" width="336" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="tool1detail" value="Choose shots, pacing and music" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=18;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="392" y="267" width="336" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="task1" parent="1" edge="1" source="producer" target="tool1" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#436681;strokeWidth=3;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="193" />
+              <mxPoint x="560" y="193" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tool2" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#deebfa;fontColor=#102944;fontSize=12;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="750" y="222" width="336" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="tool2title" value="Independent critics" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=22;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="750" y="232" width="336" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="tool2detail" value="Flag repetition and weak coverage" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=18;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="750" y="267" width="336" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="task2" parent="1" edge="1" source="producer" target="tool2" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#436681;strokeWidth=3;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="193" />
+              <mxPoint x="918" y="193" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edit" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#d2ede9;fontColor=#102944;fontSize=12;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="266" y="365" width="588" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="edittitle" value="Editorial review  /  MemoryCurator skill" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=22;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="266" y="375" width="588" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="editdetail" value="Check the originals, choose a cut or request changes" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=18;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="266" y="410" width="588" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="result0" parent="1" edge="1" source="tool0" target="edit" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#436681;strokeWidth=3;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="202" y="336" />
+              <mxPoint x="560" y="336" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="result1" parent="1" edge="1" source="tool1" target="edit" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#436681;strokeWidth=3;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="336" />
+              <mxPoint x="560" y="336" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="result2" parent="1" edge="1" source="tool2" target="edit" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#436681;strokeWidth=3;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="918" y="336" />
+              <mxPoint x="560" y="336" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gate" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=#ffebd2;fontColor=#102944;fontSize=12;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="104" y="482" width="912" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="gatetitle" value="Runtime enforcement" parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=22;fontFamily=Arial;fontStyle=1;align=center;whiteSpace=wrap;">
+          <mxGeometry x="104" y="492" width="912" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="gatedetail" value="Check permissions and budgets throughout. Deliver only the verified revision." parent="1" vertex="1" style="rounded=1;arcSize=18;strokeColor=none;fillColor=none;fontColor=#102944;fontSize=18;fontFamily=Arial;fontStyle=0;align=center;whiteSpace=wrap;">
+          <mxGeometry x="104" y="527" width="912" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="check" parent="1" edge="1" source="edit" target="gate" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#436681;strokeWidth=3;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

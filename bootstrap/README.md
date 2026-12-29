@@ -1,10 +1,10 @@
 # MemoryCurator host probe
 
-C03 adds a standalone, read-only development launcher for Apple Silicon. The [local lifecycle](../docs/v2/IMPLEMENTATION_REVIEW.md) adds a signed setup and start handoff. Development builds deliberately have no release authority. See the [bootstrap decisions](../docs/v2/C03_BOOTSTRAP_REVIEW.md) for the installation sequence.
+C03 adds a standalone, read-only development launcher for Apple Silicon. The [local lifecycle](../docs/release/IMPLEMENTATION_REVIEW.md) adds a signed setup and start handoff. Development builds deliberately have no release authority. See the [bootstrap decisions](../docs/plans/C03_BOOTSTRAP_REVIEW.md) for the installation sequence.
 
 ## Build and check on macOS arm64
 
-Run from the repository root with Go 1.27.5 on the developer path. The host inspection package uses the standard library. The [C04 acquisition library](../docs/v2/C04_ACQUISITION.md) uses pinned Go modules. On a connected build host, populate the module cache first. Tests use a temporary loopback TLS listener. The [C05 installation suite](../docs/v2/C05_INSTALLATION.md) also uses a developer Python 3 interpreter for the descriptor handoff test. Staging itself runs in Go. The resulting executable requires neither Go nor Python.
+Run from the repository root with Go 1.27.5 on the developer path. The host inspection package uses the standard library. The [C04 acquisition library](../docs/plans/C04_ACQUISITION.md) uses pinned Go modules. On a connected build host, populate the module cache first. Tests use a temporary loopback TLS listener. The [C05 installation suite](../docs/plans/C05_INSTALLATION.md) also uses a developer Python 3 interpreter for the descriptor handoff test. Staging itself runs in Go. The resulting executable requires neither Go nor Python.
 
 ```sh
 cd bootstrap

@@ -1,5 +1,7 @@
 # C07 · Private PostgreSQL
 
+> Planning record. For what runs today, see the [private studio architecture](../v2/README.md).
+
 [Accepted decisions](R1_LOCAL_FOUNDATIONS.md#accepted-postgresql-decisions) · [Commit plan](R1_IMPLEMENTATION_PLAN.md)
 
 One local cluster owns three isolated databases. C07 owns initialization, credentials, connection identity, extensions and safe restart. Application migrations belong to C08, Temporal schemas to C09 and coordinated shutdown to C12. Linux execution remains unverified.
@@ -8,7 +10,7 @@ One local cluster owns three isolated databases. C07 owns initialization, creden
 
 ![Managed PostgreSQL lifecycle](../V2_r1_postgres.png)
 
-[Editable lifecycle](r1_postgres.drawio) · [Store diagram](../V2_r1_stores.png) · [Editable stores](r1_stores.drawio)
+[Editable lifecycle](../v2/r1_postgres.drawio) · [Store diagram](../V2_r1_stores.png) · [Editable stores](../v2/r1_stores.drawio)
 
 The [Postgres manager](../../memory_curator_engine/operations/postgres.py) is internal. C14 will connect the CLI and skill. The intended user supplies no path, database name, password, port or configuration file. No other PostgreSQL installation is discovered or adopted.
 

@@ -1,5 +1,7 @@
 # Designing an AI That Understands Memories, Not Just Media
 
+[V1 architecture](README.md) · [Run V2 today](../../README.md#quick-start)
+
 I built the first version of MemoryCurator in about a week. This is how a folder of vacation photos became a reusable workflow for trips, albums, reels and documentaries.
 
 ## 1. Why I Built It
@@ -52,7 +54,7 @@ The third decision was to separate outputs by purpose. Album Builder optimizes f
 
 The repository skill `$memory-curator` takes a trip from original media through planning, review and delivery. It reads capture times and optional spoken markers, inspects contact sheets and edits private drafts before delivering a numbered edition. The Python engine also retains its configurable phase commands for existing workflows.
 
-![The MemoryCurator agent plans, reviews and delivers a trip](MemoryCurator_Flow_Diagram.png)
+![The MemoryCurator agent plans, reviews and delivers a trip](../V2_current.png)
 
 The skill stores plans, transcripts, review sheets and rendered drafts in the private `.hikes/` workspace. The trip's `MemoryCurator Output/` directory contains finished editions. The optional phase commands keep their separate report layout.
 
@@ -90,7 +92,7 @@ Those questions make the system feel less like a generic editor and more like a 
 
 ## 7. Designing MemoryCurator
 
-The [technical design](TECHNICAL_DESIGN.md) describes all eleven phases. Here’s what each one contributes to the trip.
+The [technical design](REFERENCE.md) describes all eleven phases. Here’s what each one contributes to the trip.
 
 | Phase                  | What I wanted to preserve                                                                                                          |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -122,7 +124,7 @@ The fourth lesson is that **media curation is not one problem.** It is many prod
 
 ## 9. Try it on your own trip
 
-Open the [MemoryCurator repository](https://github.com/arunwagle/MemoryCuratorRepo) in Codex and follow the [quick start](../README.md#start-in-codex). A folder is enough to get started. The optional YAML workflow gives developers control over activity profiles, model paths and rendering rules.
+Open the [MemoryCurator repository](https://github.com/arunwagle/MemoryCuratorRepo) in Codex and follow the [quick start](../../README.md#quick-start). A folder is enough to get started. The optional YAML workflow gives developers control over activity profiles, model paths and rendering rules.
 
 ## 10. What I want to improve
 

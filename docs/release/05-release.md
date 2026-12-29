@@ -1,12 +1,12 @@
 # Delivery recovery and release governance
 
-[Design index](README.md) · [ADR-005 recovery](../V2_DESIGN.md#recoverable-delivery-and-publication) · [Migration and rollback](../V2_DESIGN.md#migration-and-rollback)
+[Design index](../v2/README.md) · [ADR-005 recovery](../v2/decisions/ADR-005.md#recoverable-delivery-and-publication) · [Migration and rollback](../plans/ROADMAP.md#migration-and-rollback)
 
 ## Target delivery protocol
 
 ![Recovering a delivery](../V2_delivery.png)
 
-[Editable draw.io source](delivery.drawio) · [Full-size PNG](../V2_delivery.png)
+[Editable draw.io source](../v2/delivery.drawio) · [Full-size PNG](../V2_delivery.png)
 
 The conditional sections show mutually exclusive outcomes. The application reserves the edition number and operation ID in PostgreSQL. A staged manifest binds the exact outputs. If a process dies after rename, compare the reserved directory, manifest and hashes before allocating another number. An existing mismatched edition remains untouched.
 
@@ -28,4 +28,4 @@ The [R1 qualification procedure](R1_QUALIFICATION.md) separates the engineering 
 4. Verify that compatible workers can resume with existing stores. Preserve revocations and deletions. Verify every retained object before enabling effects.
 5. Record the tested build, measurements, failed or missing checks and rollback outcome. Block promotion if mandatory evidence is absent.
 
-R3 proves the five [P0 safeguards](../V2_DESIGN.md#implementation-priorities) on disposable media. R6 repeats them against the candidate build. R7 integrations remain disabled until separately qualified. All evidence is available through files, the existing skill or the CLI.
+R3 proves the five [P0 safeguards](../plans/ROADMAP.md#implementation-priorities) on disposable media. R6 repeats them against the candidate build. R7 integrations remain disabled until separately qualified. All evidence is available through files, the existing skill or the CLI.

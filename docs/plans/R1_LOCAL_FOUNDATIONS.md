@@ -1,12 +1,14 @@
 # R1 · Local foundations
 
-[End-to-end development review](IMPLEMENTATION_REVIEW.md) · [Editable managed service diagram](r1_services_lab.drawio)
+> Planning record. For what runs today, see the [private studio architecture](../v2/README.md).
+
+[End-to-end development review](../release/IMPLEMENTATION_REVIEW.md) · [Editable managed service diagram](../v2/r1_services_lab.drawio)
 
 [Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results).
 
-**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. [C05](C05_INSTALLATION.md) stages a private candidate without activating it. [C06](C06_MODELS_AND_COSTS.md) provisions synthetic models and previews simulated costs. [C07](C07_POSTGRES.md) provisions isolated PostgreSQL stores on Apple Silicon. R1 qualification is pending. Proposed commands and paths below describe the target.
+**Design and implementation plan accepted.** R1 has 40 baseline requirements across installation (6), storage and orchestration (10), lifecycle (10) and qualification (14). The twelve [bootstrap decisions](#accepted-bootstrap-decisions) refine these requirements. R1.6 defines the scope of local rollback and fresh installation. The maintainer [accepted R0](../release/R0_BASELINE.md#maintainer-decision) at `55af2a5`. C01 isolates R0 discovery. C02 builds test bundles and probes native feasibility. C03 provides host detection. [C04](C04_ACQUISITION.md) verifies synthetic releases before installation. [C05](C05_INSTALLATION.md) stages a private candidate without activating it. [C06](C06_MODELS_AND_COSTS.md) provisions synthetic models and previews simulated costs. [C07](C07_POSTGRES.md) provisions isolated PostgreSQL stores on Apple Silicon. R1 qualification is pending. Proposed commands and paths below describe the target.
 
-[Review the 19 commits](R1_IMPLEMENTATION_PLAN.md) · [Qualification procedure](R1_QUALIFICATION.md) · [Dependency graph](#dependency-order-and-change-sets) · [Case matrix](#acceptance-matrix) · [V2 architecture](../V2_DESIGN.md)
+[Review the 19 commits](R1_IMPLEMENTATION_PLAN.md) · [Qualification procedure](../release/R1_QUALIFICATION.md) · [Dependency graph](#dependency-order-and-change-sets) · [Case matrix](#acceptance-matrix) · [V2 architecture](../V2_DESIGN.md)
 
 ## What R1 delivers
 
@@ -24,7 +26,7 @@ A trusted launcher provisions a private local stack on demand. A short synthetic
 
 ![Go probe reports host compatibility without installing anything](../V2_r1_bootstrap.png)
 
-[Editable draw.io source](r1_bootstrap.drawio) · [Full-size PNG](../V2_r1_bootstrap.png)
+[Editable draw.io source](../v2/r1_bootstrap.drawio) · [Full-size PNG](../V2_r1_bootstrap.png)
 
 | ID     | Accepted requirement                                                                                                                                                        | Qualification |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
@@ -60,7 +62,7 @@ The [technology comparison and signing design](C03_BOOTSTRAP_REVIEW.md) records 
 
 ![Distribution units, signing authorities and offline and connected delivery](../V2_r1_distribution.png)
 
-[Editable draw.io source](r1_distribution.drawio) · [Full-size PNG](../V2_r1_distribution.png)
+[Editable draw.io source](../v2/r1_distribution.drawio) · [Full-size PNG](../V2_r1_distribution.png)
 
 ## Accepted acquisition decisions
 
@@ -85,7 +87,7 @@ These fourteen refinements of R1-Z03 retain the 19-commit plan. [C04 evaluation 
 
 ![Acquisition channels and verification before handoff](../V2_r1_acquisition.png)
 
-[Editable draw.io source](r1_acquisition.drawio) · [Full-size PNG](../V2_r1_acquisition.png)
+[Editable draw.io source](../v2/r1_acquisition.drawio) · [Full-size PNG](../V2_r1_acquisition.png)
 
 ## Accepted staging decisions
 
@@ -111,11 +113,11 @@ These fourteen refinements of R1-Z03 retain the 19-commit plan. [C04 evaluation 
 
 ![Private generation staging and handoff](../V2_r1_staging.png)
 
-[Editable staging diagram](r1_staging.drawio) · [Full size](../V2_r1_staging.png)
+[Editable staging diagram](../v2/r1_staging.drawio) · [Full size](../V2_r1_staging.png)
 
 ![Reconciliation and rollback boundaries](../V2_r1_reconcile.png)
 
-[Editable recovery diagram](r1_reconcile.drawio) · [Full size](../V2_r1_reconcile.png)
+[Editable recovery diagram](../v2/r1_reconcile.drawio) · [Full size](../V2_r1_reconcile.png)
 
 ## Accepted model and spending decisions
 
@@ -146,11 +148,11 @@ These fourteen refinements of R1-Z03 retain the 19-commit plan. [C04 evaluation 
 
 ![Local model selection, verification and fallback](../V2_r1_models.png)
 
-[Editable provisioning diagram](r1_models.drawio) · [Full size](../V2_r1_models.png)
+[Editable provisioning diagram](../v2/r1_models.drawio) · [Full size](../V2_r1_models.png)
 
 ![Cost estimation and later spending controls](../V2_r1_cost.png)
 
-[Editable spending diagram](r1_cost.drawio) · [Full size](../V2_r1_cost.png)
+[Editable spending diagram](../v2/r1_cost.drawio) · [Full size](../V2_r1_cost.png)
 
 ## Accepted storage and orchestration decisions
 
@@ -181,7 +183,7 @@ These fourteen refinements of R1-Z03 retain the 19-commit plan. [C04 evaluation 
 
 ![Implementation prerequisites across C01 through C19](../V2_r1_dependencies.png)
 
-[Editable draw.io source](r1_dependencies.drawio) · [Full-size PNG](../V2_r1_dependencies.png) · [Commit scopes and proof](R1_IMPLEMENTATION_PLAN.md#dependency-graph)
+[Editable draw.io source](../v2/r1_dependencies.drawio) · [Full-size PNG](../V2_r1_dependencies.png) · [Commit scopes and proof](R1_IMPLEMENTATION_PLAN.md#dependency-graph)
 
 Each row describes a work package. C01 establishes test isolation and case registration before feature work. The two branches after staging join at C12. Final activation requires real service checks. Keep the [R0 checks](../../scripts/check_r0.py) running throughout. Paths under `operations/`, `persistence/`, `workers/` and `orchestration/` are relative to `memory_curator_engine/`.
 
@@ -212,7 +214,7 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 ![Bundle verification, lock, reusable resources and activation](../V2_r1_setup.png)
 
-[Editable draw.io source](r1_setup.drawio) · [Full-size PNG](../V2_r1_setup.png)
+[Editable draw.io source](../v2/r1_setup.drawio) · [Full-size PNG](../V2_r1_setup.png)
 
 1. Use the launcher’s verified local package from the acquisition step. Accept a supplied bundle for air-gapped transfers. No YAML, database password prompt or media input is required.
 2. Preflight OS, architecture, permissions, execution policy, ports and free space including staging and recovery headroom. Use a private per-user state root under macOS Application Support or Linux XDG state storage outside the checkout, originals and `.hikes`. Reject unexpected ownership and symlink traversal.
@@ -224,7 +226,7 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 ![Separate migration and runtime ownership for three PostgreSQL databases](../V2_r1_stores.png)
 
-[Editable draw.io source](r1_stores.drawio) · [Full-size PNG](../V2_r1_stores.png)
+[Editable draw.io source](../v2/r1_stores.drawio) · [Full-size PNG](../V2_r1_stores.png)
 
 **Accepted design.** Use one private cluster per installation with three databases. This keeps local provisioning and upgrades simple. A cluster outage affects all three, so set connection limits per role and reserve capacity for recovery. Revisit separate instances if measured contention justifies the extra operations.
 
@@ -261,7 +263,7 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 ![Private PostgreSQL startup, verification and safe holds](../V2_r1_postgres.png)
 
-[Editable lifecycle diagram](r1_postgres.drawio) · [Full size](../V2_r1_postgres.png)
+[Editable lifecycle diagram](../v2/r1_postgres.drawio) · [Full size](../V2_r1_postgres.png)
 
 ### Accepted application persistence decisions
 
@@ -292,11 +294,11 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 ![Application-only migrations and runtime connections](../V2_r1_persistence.png)
 
-[Editable persistence diagram](r1_persistence.drawio) · [Full size](../V2_r1_persistence.png)
+[Editable persistence diagram](../v2/r1_persistence.drawio) · [Full size](../V2_r1_persistence.png)
 
 ![Transaction and replay outcomes](../V2_r1_idempotency.png)
 
-[Editable retry diagram](r1_idempotency.drawio) · [Full size](../V2_r1_idempotency.png)
+[Editable retry diagram](../v2/r1_idempotency.drawio) · [Full size](../V2_r1_idempotency.png)
 
 ### Ownership and credentials
 
@@ -312,7 +314,7 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 ![A retry recovers the committed SQL result and the same workflow resumes after reboot](../V2_r1_resume.png)
 
-[Editable draw.io source](r1_resume.drawio) · [Full-size PNG](../V2_r1_resume.png)
+[Editable draw.io source](../v2/r1_resume.drawio) · [Full-size PNG](../V2_r1_resume.png)
 
 **Accepted design.** Start one persistent self-hosted Temporal Service after the R1.3 checks. Authenticate the SDK client, verify the expected namespace and poll a dedicated probe queue from a native worker. Refuse a foreign namespace or incompatible endpoint. No development server, production queue or provider credential is required.
 
@@ -332,7 +334,7 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 ![Verify database and workflow compatibility, then reserve capacity across the three runtime components](../V2_r1_limits.png)
 
-[Editable draw.io source](r1_limits.drawio) · [Full-size PNG](../V2_r1_limits.png)
+[Editable draw.io source](../v2/r1_limits.drawio) · [Full-size PNG](../V2_r1_limits.png)
 
 **R1-D09.** Propose a versioned resource profile in the target lock. Derive limits automatically from measured host capacity. Reserve OS, maintenance and recovery headroom first. Bound aggregate SQL connection pools including Temporal clients, PostgreSQL memory, Temporal concurrency and memory, worker CPU slots, resident memory and scratch bytes. Count each allocation once. Under the admission lock subtract existing reservations and check each requested dimension before dispatch. Reduce optional parallelism first. If a single task cannot fit, defer it with a reason and preserve running work. If the core services cannot fit, block startup. Release reservations after confirmed completion or reconciled worker loss. Record enforced limits and observed peaks separately. Set numerical defaults only after testing both host targets.
 
@@ -344,7 +346,7 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 ![Separate paths for observation, bounded repair and controlled stop](../V2_r1_health.png)
 
-[Editable draw.io source](r1_health.drawio) · [Full-size PNG](../V2_r1_health.png)
+[Editable draw.io source](../v2/r1_health.drawio) · [Full-size PNG](../V2_r1_health.png)
 
 | Accepted decision    | Default behavior                                                                                                                                                                              | Check         |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
@@ -361,7 +363,7 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 ![Lifecycle commands, resource admission and production intent have separate owners](../V2_r1_operations.png)
 
-[Editable draw.io source](r1_operations.drawio) · [Full-size PNG](../V2_r1_operations.png)
+[Editable draw.io source](../v2/r1_operations.drawio) · [Full-size PNG](../V2_r1_operations.png)
 
 **Resource profiles.** Use Balanced when no preference is supplied. Derive the effective profile from measured capacity and report it with the admission decision. Background can reduce parallelism. Performance may use more eligible slots but cannot consume the host or recovery reserve. R1 tests admission with synthetic requests. R4B qualifies adaptive scheduling on actual hardware.
 
@@ -373,7 +375,7 @@ Separate the connected build from offline execution. The builder emits a signed 
 
 ![Mandatory checks, optional capability degradation and reverse shutdown](../V2_r1_start.png)
 
-[Editable draw.io source](r1_start.drawio) · [Full-size PNG](../V2_r1_start.png)
+[Editable draw.io source](../v2/r1_start.drawio) · [Full-size PNG](../V2_r1_start.png)
 
 Propose a single `memory-curator local` command family in `build_parser()` and `main()`. Dispatch before trip discovery or configuration loading. Both console and module entry points share the handler. The skill invokes these same operations for an explicit lifecycle request. No additional interaction surface is required.
 
@@ -402,7 +404,7 @@ Proposed `--json` result fields are `schema_version`, `operation_id`, `state`, `
 
 ![Choose between a fresh run, a restart with intact state and a local software rollback](../V2_r1_fresh.png)
 
-[Editable draw.io source](r1_fresh.drawio) · [Full-size PNG](../V2_r1_fresh.png)
+[Editable draw.io source](../v2/r1_fresh.drawio) · [Full-size PNG](../V2_r1_fresh.png)
 
 - **New installation.** Follow R1-Z01 through R1-Z06. No prior database, recovery key, backup destination or account is required. Preserve originals and existing editions. Do not inherit publication grants or replay old external actions. R1 tests bootstrap and synthetic input isolation. Production curation stays on the existing path until its V2 cutover.
 - **Interrupted run on the same machine.** Keep the accepted R1-D05 through R1-D08 behavior. With intact state, resume verified work after a crash or reboot. Unexpected missing or conflicting state in a known installation blocks that operation. Never silently reset it as a fresh install.
@@ -412,7 +414,7 @@ Proposed `--json` result fields are `schema_version`, `operation_id`, `state`, `
 
 ![Engineering evidence flows to a separate maintainer decision](../V2_r1_qualification.png)
 
-[Editable draw.io source](r1_qualification.drawio) · [Full-size PNG](../V2_r1_qualification.png) · [Detailed qualification procedure](R1_QUALIFICATION.md)
+[Editable draw.io source](../v2/r1_qualification.drawio) · [Full-size PNG](../V2_r1_qualification.png) · [Detailed qualification procedure](../release/R1_QUALIFICATION.md)
 
 The first column identifies accepted requirements. The last column identifies proposed commits and verification evidence. A passing design review alone grants no engineering pass.
 
@@ -433,7 +435,7 @@ The first column identifies accepted requirements. The last column identifies pr
 | R1-Q13 | Separate engineering checks, maintainer acceptance and software release.                  | C19 · record independent dispositions against the exact SHA                     |
 | R1-Q14 | Trace each decision to implementation files, tests and results.                           | C01, C18–C19 · cross-check this register, the commit plan and the case registry |
 
-The 22 functional cases and qualification controls are complementary. Governance checks such as rejecting stale evidence are mandatory even though they do not add a media scenario. [Performance figures](R1_QUALIFICATION.md#measurement-and-budget-policy) remain provisional.
+The 22 functional cases and qualification controls are complementary. Governance checks such as rejecting stale evidence are mandatory even though they do not add a media scenario. [Performance figures](../release/R1_QUALIFICATION.md#measurement-and-budget-policy) remain provisional.
 
 ## Acceptance matrix
 

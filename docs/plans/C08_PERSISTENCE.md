@@ -1,5 +1,7 @@
 # C08 · Application persistence
 
+> Planning record. For what runs today, see the [private studio architecture](../v2/README.md).
+
 [Accepted decisions](R1_LOCAL_FOUNDATIONS.md#accepted-application-persistence-decisions) · [Commit plan](R1_IMPLEMENTATION_PLAN.md)
 
 C08 proves a synthetic application result can be committed once and retrieved after restart. Keep application migrations separate from Temporal. C10 demonstrates workflow recovery. R2 and R3 own business effects and paid request reconciliation. Linux remains unverified.
@@ -8,7 +10,7 @@ C08 proves a synthetic application result can be committed once and retrieved af
 
 ![Application ownership and migration boundaries](../V2_r1_persistence.png)
 
-[Edit the persistence diagram](r1_persistence.drawio)
+[Edit the persistence diagram](../v2/r1_persistence.drawio)
 
 1. The staged coordinator supplies the exact verified C04 manifest bytes to [prepare_application](../../memory_curator_engine/persistence/schema.py). C05 binds their SHA-256 to the installation journal. The release contract requires `Requires.ApplicationSchema` equal to `0001_probe` and entries under `Files` for `migrations/env.py` and `migrations/versions/0001_probe.py`. Check both independent code pins and manifest digests before executing a private copy. Reject extra scripts and unexpected heads. The person running the skill supplies no SQL configuration.
 2. C07 verifies the cluster and pgvector. An unpooled migrator connects only to `memorycurator`, assumes the non-login owner within the transaction and takes a transaction-scoped advisory lock. A competing setup waits at most three seconds for that lock. The application never runs Alembic on Temporal.
@@ -20,7 +22,7 @@ C08 proves a synthetic application result can be committed once and retrieved af
 
 ![Replay, conflict and uncertain commit handling](../V2_r1_idempotency.png)
 
-[Edit the replay diagram](r1_idempotency.drawio)
+[Edit the replay diagram](../v2/r1_idempotency.drawio)
 
 [Probe](../../memory_curator_engine/persistence/probe.py) validates the synthetic caption, three bounded integer coordinates and two media references before entering SQL. The input digest covers the original reference. The result digest covers the rendered reference, caption and vector. Each reference contains an opaque UUID, byte count and SHA-256. File reads, rendering, provider calls and hashing media stay outside the transaction. Callers retain the operation UUID across deliveries and assign a new one for an intentional revision.
 

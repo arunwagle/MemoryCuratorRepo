@@ -25,13 +25,7 @@ The launcher downloads about 411 MB of pinned inputs on a fresh Linux installati
 
 The source doctor checks installation integrity. A verified result alone does not test a render or confer release approval. The packaged `local` commands have a separate lifecycle. Keep the original collection outside the checkout and studio.
 
-## Create and review
-
-1. Use the returned workspaces for editorial review. The skill examines the evidence and prepares the story and music decisions. Keep the same collection path and product scope throughout.
-2. Repeat the command with `--stage review`. Inspect drafts, source references, audio coverage, chapter changes and output checks. Correct the original plan and repeat review as needed.
-3. After review use `--stage deliver`. Use the returned edition paths. A first cut, missing authorized soundtrack, unresolved dialogue or failed quality gate can hold a product. Never mark it delivered manually.
-
-Without a filter the coordinator schedules applicable albums, daily scored slideshows, reels, timeline, documentary and Time Capsule. For a smaller run use `--only reels --reel 1` or `--only timeline` on every stage. The [editing and audio rules](LONG_FORM.md) also apply on Linux.
+See the [shared studio guides](../README.md) for requests, review and delivery.
 
 ## Privacy and recovery
 
@@ -39,23 +33,3 @@ Without a filter the coordinator schedules applicable albums, daily scored slide
 - The optional `transcribe` command quotes before spending. Only a separately approved scope and cap permit sending audio. Linux uses Secret Service through `/usr/bin/secret-tool` with attributes `service=MemoryCurator.OpenAI` and `account` equal to the Linux username. Without a working secret store keep production offline. Never put a key in the repository, command arguments or chat.
 - Landlock restricts worker file access. Seccomp blocks socket creation and connection attempts. The application uses CPU encoding, local face detection and available cached models. Apple Vision OCR and VideoToolbox are Mac capabilities. Model absence does not authorize a paid fallback.
 - For a busy installation, wait for the active command to finish. For insufficient capacity, free space outside the studio or narrow the scope. After interruption run the source doctor and repeat the same request. Identity mismatches, unknown receipts or unsafe storage require inspection. Never erase the cluster, bypass isolation or repeat an uncertain paid request.
-
-## Development checks
-
-![Native testing and recovery](../V2_linux_checks.png)
-
-[Edit the testing diagram in draw.io](linux_checks.drawio) · [Actions workflow](../../.github/workflows/linux-studio.yml)
-
-| Phase | Evidence                                                                                                                      |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------- |
-| L1    | Ubuntu 22.04 and 24.04 x86-64 jobs verify the pinned inputs and probe native tools.                                           |
-| L2    | Host selection tests cover Apple Silicon, unsupported architectures and glibc limits.                                         |
-| L3    | A clean home exercises offline installation, installed file verification and reuse.                                           |
-| L4    | Private PostgreSQL, pgvector, migrations, Temporal and restart tests run on loopback.                                         |
-| L5    | Permission, isolation, secret handling, cost and governance checks use disposable fixtures.                                   |
-| L6    | CPU rendering and synthetic model tests exercise local paths without paid inference.                                          |
-| L7    | CLI and staged source requests exercise the shared workflow. A two-day fixture exercises all six product families and replay. |
-| L8    | Recovery tests interrupt delivery and exercise cancellation, storage exhaustion and timeouts.                                 |
-| L9    | Compare the Ubuntu matrix with Mac regression tests. Keep [release qualification](R1_QUALIFICATION.md) independent.           |
-
-The tests use generated media. They do not establish quality on personal footage, live paid-provider access, all Linux distributions, GPU acceleration or approval of a signed distribution.

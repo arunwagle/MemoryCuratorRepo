@@ -1,5 +1,7 @@
 # C03 · Bootstrap technology and distribution decisions
 
+> Planning record. For what runs today, see the [private studio architecture](../v2/README.md).
+
 [Checkpoint A](R1_CHECKPOINT_A.md) · [Commit plan](R1_IMPLEMENTATION_PLAN.md) · [Installation requirements](R1_LOCAL_FOUNDATIONS.md#accepted-installation-requirements)
 
 **Decision status.** The maintainer accepted macOS arm64 feasibility at C02 (`39f249f`). Linux x86-64 runtime execution remains unverified. Both targets stay in the qualification registry. The maintainer accepted [all twelve decisions](R1_LOCAL_FOUNDATIONS.md#accepted-bootstrap-decisions). Only the read-only Go probe is in C03. The [C04 feasibility evaluation](C04_ACQUISITION.md) selected Go TUF for metadata verification.

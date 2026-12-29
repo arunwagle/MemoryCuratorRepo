@@ -1,112 +1,108 @@
-# MemoryCurator
+# MemoryCurator V2
 
-Turn a folder of photos and videos into photo books, daily reels, a widescreen timeline, one documentary and a searchable trip archive.
+Turn a folder of photos and videos into a photo book, a reel about one moment, or a complete collection of stories. MemoryCurator runs locally on Apple Silicon Macs and x86-64 Linux. Use the Codex skill for editorial review or the command line for direct control.
 
-## Start in Codex
+[Quick start](#quick-start) · [Prompts](#prompts-to-try) · [Agentic flow](#agentic-flow) · [Architecture](#how-v2-works) · [Documentation](docs/README.md) · [Releases](docs/release/README.md)
 
-Open this repository in Codex. Give the agent the folder containing your trip and ask it to run the [MemoryCurator skill](.agents/skills/memory-curator/SKILL.md).
+## Quick start
+
+Download a trusted ZIP of this repository and extract it, or clone it with Git. Keep your photos and videos outside the checkout. Open Terminal in the repository folder.
+
+### Mac
+
+Use macOS 14 or newer on Apple Silicon with Apple’s command line tools installed. If needed, run `xcode-select --install` and finish installation first.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py setup
+/usr/bin/python3 -IB scripts/private_studio.py doctor
+```
+
+Allow about 343 MB of downloads. macOS Keychain stores the local database credentials. [Mac setup and troubleshooting](docs/v2/PRIVATE_MAC.md)
+
+### Linux
+
+Use a regular account on Ubuntu 22.04 or 24.04 x86-64. You need Python 3.10+, curl, tar, OpenSSL, libseccomp2 and a kernel with Landlock ABI 3 or newer. Older Ubuntu kernels may need an update.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py setup
+/usr/bin/python3 -IB scripts/private_studio.py doctor
+```
+
+Allow about 411 MB of downloads. Linux stores local database credentials in owner-only files. [Linux setup and troubleshooting](docs/v2/PRIVATE_LINUX.md)
+
+Both platforms need at least 5 GiB free for setup, plus room for drafts. Look for `"state": "verified"` in the doctor result. The first production can also run setup automatically. No project configuration or cloud account is required.
+
+## Prompts to try
+
+Open the repository in Codex. Copy one prompt and replace the example folder with the parent folder of your media. Phone and camera files can stay in separate subfolders.
+
+**Make one highlights PDF**
 
 ```text
-$memory-curator Use the photos and videos in "/path/to/my/trip".
+$memory-curator Create just a photo album from "/path/to/my/trip".
 ```
 
-Replace the example path with your folder. Phone photos and GoPro clips can stay in separate subfolders. The agent uses capture times and any spoken day markers it finds. You don’t need to sort files, label days or write a configuration file.
+**Find one activity across the trip**
 
-## Ask for one thing
+```text
+$memory-curator Make one Instagram reel of all the pushups we did across every day in "/path/to/my/trip". Open with the funniest one.
+```
 
-Ask the skill for a photo album to get just `Highlights.pdf`, or a complete photo album for just `Complete.pdf`. The full collection workflow remains the default for an unrestricted trip request.
+**Create only the daily slideshows**
 
-For a custom reel try “Make an Instagram video of all the pushups we did during the trip.” The skill reviews candidates across days, checks each action against its source and compares story orders. The optional local visual model ranks sampled moments. A candidate still needs editorial confirmation. Missing evidence or no confirmed matches holds the reel.
+```text
+$memory-curator Use "/path/to/my/trip" for a floating photo slideshow per day. Use a different upbeat track for each day.
+```
 
-The private CLI accepts one request at a time. Repeat the same request through plan, review and delivery. The skill handles those stages and editorial decisions for you.
+**Make the full collection**
+
+```text
+$memory-curator Use the photos and videos in "/path/to/my/trip" to make all applicable editions.
+```
+
+The full workflow can produce highlights and complete photo books, scored daily slideshows, daily reels, a chronological timeline, one chaptered documentary and a searchable Time Capsule. Missing footage, music rights or review evidence can hold an individual product.
+
+### Prefer Terminal?
+
+For one highlights PDF, run this from the repository on either platform.
 
 ```sh
-/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/collection" --request "a photo album" --stage plan
-/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/collection" --request "a reel about pushups" --stage plan
+/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/my/trip" --request "a photo album"
 ```
 
-## Private use on Linux
+For video, the [skill](.agents/skills/memory-curator/SKILL.md) handles the editorial work between stages. A direct CLI run may stop at a first cut. See [product choices and staged commands](docs/trip-editions.md).
 
-On an x86-64 Ubuntu workstation, open a trusted checkout and run the same [skill](.agents/skills/memory-curator/SKILL.md) or start with a plan.
+## What changed since V1?
 
-```sh
-/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/your/collection" --stage plan
-```
+V1 could rank shots, render recipes and check individual files. It relied on the editor to coordinate the work. Three gaps shaped V2.
 
-See the [Linux setup and verification guide](docs/v2/PRIVATE_LINUX.md) for kernel requirements, offline setup, credentials and review. The [host diagram](docs/V2_private_hosts.png) shows where the platforms differ.
+- **Agent coordination.** V1 had no shared process for comparing evidence-backed stories and independently reviewing the chosen cut. In V2 the skill directs the edit and the runtime checks the plan.
+- **Cost estimates.** V1 lacked a common way to quote paid work and enforce a spending limit. V2 previews the cost of [optional GoPro transcription](docs/v2/AUDIO.md#optional-gopro-audio-evidence) and requires approval for that audio and a cap. Normal private runs allow no paid calls.
+- **Guardrails.** V1 checks varied by phase. V2 limits permissions and resources per job, isolates rendering and ties delivery to the reviewed revision.
 
-## Private use on Apple Silicon
+[Compare V1 and V2, including memory and recovery](docs/v1/README.md)
 
-Download a trusted copy of this repository and open the extracted folder in Terminal. With macOS 14 or later and Apple's command line tools installed, run the following command.
+## Agentic flow
 
-```sh
-/usr/bin/python3 -IB scripts/private_mac.py create "/path/to/your/collection"
-```
+For reels, timelines and documentaries, the [Executive Producer](memory_curator_engine/studio/editor.py) acts as the **supervisor**. It coordinates local specialist tools that propose a story, shape the edit and critique the result. The skill makes the editorial choice. The runtime controls permissions, budgets and delivery.
 
-Setup is automatic. The first run needs about 343 MB of downloads and 5 GiB of free space plus room for your media. No Apple developer membership or cloud account is required. The private Mac command and repository skill use the V2 studio with local PostgreSQL, Temporal and Keychain. Renderers work offline.
+![The Executive Producer supervises story planning, edit direction and independent critics. Their results inform editorial review before the runtime verifies delivery.](docs/V2_agentic_flow.png)
 
-**For reviewed video, use the skill.** A direct CLI request without a grounded story leaves narrative first cuts in the private workspace. The current Mac profile holds audible mixes without verified speech analysis. It can deliver eligible books and archives independently. See the [Mac workflow and limitations](docs/v2/PRIVATE_MAC.md).
+[Editable draw.io file](docs/v2/agentic_flow.drawio) · [How delegation works](docs/v2/decisions/ADR-002.md)
 
-<details>
-<summary>First run on a new computer</summary>
+For example, if a proposed reel repeats the same scene, a critic can flag it. The supervisor can try a different cut within the revision limit. If the problem persists, the studio holds the reel for review.
 
-Use Python 3.10 or newer. The agent can set up the project for you. To install it yourself, run these commands from the repository root on macOS or Linux.
+## How V2 works
 
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[discovery]'
-```
+![MemoryCurator V2 architecture from request through local services, media analysis, editorial review and verified private delivery](docs/MemoryCurator_Flow_Diagram.png)
 
-The skill may download speech and vision models on the first run. If a model is unavailable, the agent reports which checks it couldn’t perform. See [Trip editions](docs/trip-editions.md) for standalone CLI commands.
+[Full-size diagram](docs/MemoryCurator_Flow_Diagram.png) · [Editable draw.io file](docs/MemoryCurator_Flow_Diagram.drawio) · [V2 architecture and source map](docs/v2/README.md)
 
-</details>
+1. **Select the scope.** The skill or CLI identifies the collection and requested products. Temporal coordinates the work. PostgreSQL stores decisions and progress.
+2. **Find the material.** The engine orders media by capture time, skips exact duplicates, flags similar shots and scores quality. Available models add scene and speech clues.
+3. **Build and review.** The editor checks the originals, compares story options and reviews the results. Isolated workers render drafts. A failed check can send one product back for revision.
+4. **Deliver privately.** The studio verifies the source and reviewed files before copying approved outputs to `MemoryCurator Output/Edition 01/` inside your collection. New revisions get new numbers.
 
-## What you get
+Originals stay in place. Nothing posts to social media. Optional paid transcription needs separate approval for the audio and cost. Keep the Time Capsule private because it may include names, conversations and location details.
 
-The agent builds the editions your footage supports. Find them in `MemoryCurator Output/Edition 01/` inside your trip folder. An unchanged V2 retry checks and reuses the existing edition. A new delivery receives a new number.
-
-| Edition            | What’s inside                                                                          |
-| ------------------ | -------------------------------------------------------------------------------------- |
-| Photo books        | `Highlights.pdf` for a quick look and `Complete.pdf` for the full selection            |
-| Daily reels        | Different stories from each day when there’s enough distinct footage                   |
-| `Timeline.mp4`     | Widescreen excerpts in capture order with the original sound                           |
-| `Documentary.mp4`  | One film with chapters connecting the whole trip                                       |
-| `Time Capsule.zip` | A private memory book, previews and searchable indexes. Unzip it and open `index.html` |
-
-**Want just one thing?** Try `$memory-curator Make only the photo books for this trip.`
-
-**Want a revision?** Try `$memory-curator Give the Day 1 climb more time and hold the wide shot at the summit.`
-
-## How it works
-
-The agent plans each edition using the steps below. The diagram also shows how it reviews and delivers the results.
-
-| Step                | What it does                                                                                                               |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Inventory           | Lists photos and clips from each camera and puts them in capture order.                                                    |
-| Duplicate detection | Skips exact copies and flags similar shots for review. A second recording may have better sound or a different expression. |
-| Quality scoring     | Checks sharpness, exposure and stability, then ranks each file for different uses.                                         |
-| Media intelligence  | Looks for people, scenery and signs, and transcribes speech when local models are available.                               |
-| Video processing    | Finds usable excerpts and flags problems such as a hand covering the lens.                                                 |
-| Story builder       | Chooses moments for distinct daily stories and connects the days into one documentary.                                     |
-
-The agent then **reviews private drafts** for missing days, repeated footage, awkward crops and audio issues. It fixes problems and checks the revised drafts again. Before delivery, MemoryCurator verifies that the sources and reviewed files still match.
-
-![The Codex agent runs the skill, plans stories from the media, builds five types of output, repeats review after fixes and delivers a verified edition.](docs/MemoryCurator_Flow_Diagram.png)
-
-[Edit the workflow diagram in draw.io](docs/MemoryCurator_Flow_Diagram.drawio) · [Mac reel and timeline checks](docs/v2/LONG_FORM.md#runtime-controls)
-
-## Privacy and originals
-
-The compatibility CLI uses `.hikes/` in its working directory. Linux V2 uses `~/.local/share/memory-curator/installation/studio/`. Mac V2 stores plans, drafts and reviews under `~/Library/Application Support/MemoryCurator Source/installation/studio/`. It leaves originals in place and never posts to social media.
-
-**Keep the Time Capsule private.** It can contain names, sign text and conversations. It includes previews and references, so keep your original media and backups.
-
-## Explore further
-
-[V2 architecture and roadmap](docs/V2_DESIGN.md) · [Detailed diagrams](docs/v2/README.md) · [R0 compatibility plan](docs/R0_COMPATIBILITY_PLAN.md)
-
-[Workflow and CLI](docs/trip-editions.md) · [Technical design](docs/TECHNICAL_DESIGN.md) · [Project story](docs/MEMORYCURATOR_PROJECT_STORY.md)
-
-[Prompt library](docs/PROMPT_ONLY_WORKFLOW.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md)
+[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE) · [Third-party notices](NOTICE.md)

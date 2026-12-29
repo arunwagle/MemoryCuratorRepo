@@ -4,7 +4,7 @@ Use these specifications to adapt a phase, port it to another language or design
 
 ## Choose a prompt
 
-The eight prompts cover the configured pipeline. Inventory and duplicate detection share one prompt. Media Intelligence and Time Capsule are documented in the [technical design](TECHNICAL_DESIGN.md#workflow-phases).
+The eight prompts cover the configured pipeline. Inventory and duplicate detection share one prompt. Media Intelligence and Time Capsule are documented in the [technical design](v1/REFERENCE.md#workflow-phases).
 
 | Prompt                                                                         | Expected result                                         |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------- |
@@ -39,4 +39,4 @@ memory-curator prompt-guide
 memory-curator create "/path/to/trip" --plan-only
 ```
 
-See [Trip editions](trip-editions.md) for the automatic workflow and [configured commands](TECHNICAL_DESIGN.md#configured-phase-commands) for existing YAML projects.
+See [Trip editions](trip-editions.md) for the automatic workflow and [configured commands](v1/REFERENCE.md#configured-phase-commands) for existing YAML projects.

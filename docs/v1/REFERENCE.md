@@ -1,41 +1,10 @@
-# MemoryCurator Technical Design
+# V1 configured pipeline reference
 
-MemoryCurator is a Python media curation engine for trips, events, and activity-based memories. It turns raw photos and videos into structured inventories, duplicate-safe manifests, quality-ranked media, story moments, PDF photo albums, selected activity timelines, daily reels, chaptered documentaries and a private searchable Time Capsule.
-
-## Skill workflow
-
-Invoke [the repository skill](../.agents/skills/memory-curator/SKILL.md) in Codex with a trip folder in context. See [trip production](trip-editions.md) for the plan, private review and delivery stages. The agent owns editorial decisions and checks the resulting media. The engine handles chronology, rendering and automated checks. A direct CLI first cut is available through `memory-curator create "/path/to/trip"`.
-
-The phase reference below also covers the optional workflow for existing YAML configurations. Example paths are illustrative. The skill uses the same concepts and its own private plans.
-
-## Prompt-Only Option
-
-You can also use MemoryCurator as a prompt/design library without running the Python engine:
-
-```bash
-memory-curator prompt-guide
-```
-
-The phase prompts live in [prompts](../prompts), and the usage guide is [docs/PROMPT_ONLY_WORKFLOW.md](PROMPT_ONLY_WORKFLOW.md). This is useful for people who want Codex, ChatGPT, or another coding agent to implement one phase, port the idea to another language, or customize the architecture for a different media workflow.
+For existing YAML projects. Start with the [V1 summary](README.md) or use the [V2 quick start](../../README.md#quick-start) for new collections.
 
 ## Privacy and Data Safety
 
 Keep source files in place and leave private outputs, analysis and local preferences out of Git. The skill stores its workspace in `.hikes` and delivers numbered editions to the trip folder.
-
-## Architecture Diagram
-
-![MemoryCurator end-to-end flow](MemoryCurator_Flow_Diagram.png)
-
-Editable source: [docs/MemoryCurator_Flow_Diagram.drawio](MemoryCurator_Flow_Diagram.drawio)
-
-## Core Principles
-
-- Originals are protected. Source media under `/path/to/trip/data/...` is never deleted, moved, or overwritten by normal phases.
-- The skill uses JSON plans and reports. Configured phases also exchange CSV manifests and produce Markdown reports.
-- The skill delivers to `MemoryCurator Output/Edition NN/`. Configured phases can use a separate curated root for generated media.
-- Activity context matters. Rafting, ATV, beach, restaurants, temples, and club scenes should not be scored the same way.
-- Dry run first, execute second. Most creative or destructive-looking phases support dry-run reporting before final rendering.
-- AI is optional and additive. The current system uses deterministic Python/OpenCV/FFmpeg-style analysis first, with hooks for OpenAI, Whisper, and future vision models.
 
 ## Repository Layout
 
@@ -73,7 +42,7 @@ source .venv/bin/activate
 python -m pip install -e '.[discovery]'
 ```
 
-The source of truth for dependencies is [pyproject.toml](../pyproject.toml). Run these commands in a fresh environment from the repository root. Choose one installation for your use case.
+The source of truth for dependencies is [pyproject.toml](../../pyproject.toml). Run these commands in a fresh environment from the repository root. Choose one installation for your use case.
 
 | Installation                                  | Purpose                                                                                                 |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -118,7 +87,7 @@ selected_timeline:
 
 How model loading works:
 
-- OpenCV YuNet ships in the package with its [license notice](../NOTICE.md). A configured local model path overrides the default.
+- OpenCV YuNet ships in the package with its [license notice](../../NOTICE.md). A configured local model path overrides the default.
 - OpenCLIP model weights are managed by the `open_clip`/PyTorch stack. With `model: ViT-B-32` and `pretrained: openai`, the first run may download the checkpoint through the model registry used by `open_clip`, commonly via Hugging Face Hub or OpenCLIP's configured download source depending on package version.
 - The code sets `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` when configured, so Hugging Face Hub access does not silently use a personal token.
 - If you need fully offline or reproducible model loading, download the checkpoint yourself and set `selected_timeline.semantic_similarity.checkpoint_path` to the local file.
@@ -1150,7 +1119,7 @@ Unlike reels or albums, Time Capsule should optimize for preserving meaning, not
 
 The skill builds a private `Time Capsule.zip` with an offline keyword search page, JPEG previews, a Markdown memory book, people and place indexes, a source manifest, scene observations, timestamped transcripts when available and SHA-256 checksums. It indexes duplicate and unreadable files too. The archive references original recordings by relative name. Keep the originals and independent backups.
 
-The configured command uses `modules.time_capsule.enabled` and prepares the ZIP in each inventory set’s private phase workspace. See [trip editions](trip-editions.md) for review and delivery.
+The configured command uses `modules.time_capsule.enabled` and prepares the ZIP in each inventory set’s private phase workspace. See [trip editions](../trip-editions.md) for review and delivery.
 
 ### Enhancements
 
@@ -1263,29 +1232,3 @@ Possible backends:
 ## Adding a New Trip
 
 Invoke `$memory-curator` with the collection in context. Original camera folders can stay separate under the trip parent.
-
-## Current Product Roadmap
-
-Near-term:
-
-- Improve frame-level video introspection for all activities.
-- Improve selected timeline ranking with learned or AI-assisted classifiers.
-- Add configurable music bed support for reels.
-- Improve vertical crop tracking around people and action.
-- Add better transcript/mute phrase accuracy.
-- Add stronger album duplicate diversity and person balancing.
-
-Medium-term:
-
-- Extend visual evidence to more offline OCR backends.
-- Add local and OpenAI vision labeling.
-- Add face/person clustering.
-- Add semantic search.
-- Add documentary narration and chapter generation.
-- Add feedback-driven ranking.
-
-Long-term:
-
-- Build MemoryCurator as a generic open-source trip curation engine.
-- Support pluggable backends for local AI, OpenAI APIs, and paid media intelligence services.
-- Add UI for reviewing duplicate groups, moments, selected timelines, reels, and album pages.

@@ -1,5 +1,7 @@
 # C04 · Secure runtime acquisition
 
+> Planning record. For what runs today, see the [private studio architecture](../v2/README.md).
+
 [Accepted decisions](R1_LOCAL_FOUNDATIONS.md#accepted-acquisition-decisions) · [Commit boundaries](R1_IMPLEMENTATION_PLAN.md)
 
 C04.1 evaluates TUF and defines trust and manifest contracts. C04.2 restricts connected and offline acquisition. C04.3 validates archives and manages private cache recovery. C04.4 exercises A01–A24. C05 owns installation. Linux remains unverified.
@@ -14,7 +16,7 @@ The module requires Go 1.27. The development toolchain moved from 1.26.12 to 1.2
 
 ![Runtime trust and acquisition](../V2_r1_acquisition.png)
 
-[Editable source](r1_acquisition.drawio) · [Distribution overview](../V2_r1_distribution.png) · [Developer checks](../../bootstrap/README.md)
+[Editable source](../v2/r1_acquisition.drawio) · [Distribution overview](../V2_r1_distribution.png) · [Developer checks](../../bootstrap/README.md)
 
 1. The [controller](../../bootstrap/internal/acquisition/acquire.go) accepts trusted lifecycle state, a private cache directory and an optional offline directory. A healthy installation skips update checks. Changing an installed version requires explicit upgrade authorization. The zero controller denies acquisition. Only package tests create an authorized policy today. No production keys, endpoints, model permissions or acquisition flags ship with the CLI.
 2. The release build will embed the initial root and independently pin a target, build, release number, dependency lock, compatibility record and permitted origin. The C03 report must match that policy before acquisition. An agent, environment variable, downloaded manifest or supplied kit cannot select a different authority. Production provisioning and C14 integration remain pending.

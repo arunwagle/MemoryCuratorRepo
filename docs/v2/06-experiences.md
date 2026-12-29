@@ -1,6 +1,6 @@
 # Experience and event design
 
-[Design index](README.md) · [Stable identities](../V2_DESIGN.md#stable-identities) · [R0 compatibility plan](../R0_COMPATIBILITY_PLAN.md)
+[Design index](README.md) · [Stable identities](decisions/ADR-004.md#stable-identities) · [R0 compatibility plan](../plans/R0_COMPATIBILITY_PLAN.md)
 
 ## Domain-independent production
 

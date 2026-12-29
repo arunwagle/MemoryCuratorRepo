@@ -1,6 +1,6 @@
 # Contributing to MemoryCurator
 
-Start with the [skill workflow](docs/trip-editions.md). The default experience takes a folder of media and requires no configuration. The [technical design](docs/TECHNICAL_DESIGN.md) also covers the optional YAML pipeline.
+Start with the [skill workflow](docs/trip-editions.md). The default experience takes a folder of media and requires no configuration. The [technical design](docs/v1/REFERENCE.md) also covers the optional YAML pipeline.
 
 ## Development setup
 
@@ -18,7 +18,7 @@ python scripts/check_release.py
 python scripts/check_r0.py --smoke
 ```
 
-The [R0 runner](docs/v2/R0_BASELINE.md) runs the full suite. With `--smoke` it also repeats the contract tests and compares two disposable two-day productions. Use `python -m unittest discover -s tests/contracts -t tests -v` for a focused pass. See the [release checklist](docs/OPEN_SOURCE_CHECKLIST.md) for packaging. For a Databricks proxy, see the [installation notes](docs/TECHNICAL_DESIGN.md#installation).
+The [R0 runner](docs/release/R0_BASELINE.md) runs the full suite. With `--smoke` it also repeats the contract tests and compares two disposable two-day productions. Use `python -m unittest discover -s tests/contracts -t tests -v` for a focused pass. See the [release checklist](docs/release/OPEN_SOURCE_CHECKLIST.md) for packaging. For a Databricks proxy, see the [installation notes](docs/v1/REFERENCE.md#installation).
 
 ## Contribution guidelines
 

@@ -1,11 +1,11 @@
 include NOTICE.md CONTRIBUTING.md SECURITY.md requirements.txt requirements-databricks.txt
 include .agents/skills/memory-curator/SKILL.md .agents/skills/memory-curator/agents/openai.yaml
 include docs/MemoryCurator_Flow_Diagram.drawio docs/MemoryCurator_Flow_Diagram.png
-include docs/*.md prompts/*.md
+recursive-include docs *.md *.drawio
+include prompts/*.md
 include .github/ISSUE_TEMPLATE/*.md .github/pull_request_template.md
 include scripts/check_release.py scripts/smoke_trip.py
 global-exclude *.py[cod] .DS_Store
 include .github/workflows/ci.yml
-exclude docs/MemoryCurator_Project_Story_Cover_1920x1080.png
 include scripts/check_r0.py
 recursive-include tests/contracts *.py *.json

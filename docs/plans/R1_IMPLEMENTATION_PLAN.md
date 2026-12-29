@@ -1,10 +1,12 @@
 # R1 implementation plan
 
-[End-to-end development review](IMPLEMENTATION_REVIEW.md) · [Editable managed service diagram](r1_services_lab.drawio)
+> Planning record. For what runs today, see the [private studio architecture](../v2/README.md).
+
+[End-to-end development review](../release/IMPLEMENTATION_REVIEW.md) · [Editable managed service diagram](../v2/r1_services_lab.drawio)
 
 [Checkpoint A results](R1_CHECKPOINT_A.md) · macOS feasibility accepted. Linux execution remains unverified. [C03 technology decisions](C03_BOOTSTRAP_REVIEW.md) · [Local probe results](C03_BOOTSTRAP_REVIEW.md#local-c03-results) · [C04 secure acquisition](C04_ACQUISITION.md) · [C05 private installation](C05_INSTALLATION.md) · [C06 models and costs](C06_MODELS_AND_COSTS.md) · [C07 PostgreSQL](C07_POSTGRES.md) · [C08 persistence](C08_PERSISTENCE.md)
 
-[Consolidated design](R1_LOCAL_FOUNDATIONS.md) · [22 acceptance cases](R1_LOCAL_FOUNDATIONS.md#acceptance-matrix) · [Qualification procedure](R1_QUALIFICATION.md)
+[Consolidated design](R1_LOCAL_FOUNDATIONS.md) · [22 acceptance cases](R1_LOCAL_FOUNDATIONS.md#acceptance-matrix) · [Qualification procedure](../release/R1_QUALIFICATION.md)
 
 **Approved plan.** The maintainer accepted all 40 requirements and the 19-commit sequence. C01 through C08 are local commits. C09 through C19 have local implementation and development evidence with outstanding host obligations. Checkpoint A is accepted for macOS only. R0 at `55af2a5` remains the compatibility reference. Preserve the existing CLI, skill, YAML support and media pipeline. No frontend, mandatory cloud, production workflow migration or disaster recovery work is included.
 
@@ -12,7 +14,7 @@
 
 ![Direct commit dependencies, with model provisioning and database work joining at lifecycle management](../V2_r1_dependencies.png)
 
-[Editable draw.io source](r1_dependencies.drawio) · [Full-size PNG](../V2_r1_dependencies.png)
+[Editable draw.io source](../v2/r1_dependencies.drawio) · [Full-size PNG](../V2_r1_dependencies.png)
 
 Read the arrows as immediate prerequisites. C06 → C11 establishes model and resource limits while C07 → C10 establishes persistence and the worker. C12 joins both. The numbered order is a valid serial implementation. C01 starts qualification infrastructure early so every commit can supply evidence. C17–C19 close the R1.7 gate.
 
@@ -62,17 +64,17 @@ Read the arrows as immediate prerequisites. C06 → C11 establishes model and re
 
 ## 4 · Qualify the exact candidate
 
-| Commit                                 | Needs | Proposed change and files                                                                                                                                                                                    | Proof in this commit                                                                                                                                                                                                                                      |
-| -------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C17 · Build an independent host runner | C16   | R1-Q03–Q07, Q09. Add `scripts/qualify_local.py`, isolated test fixtures under `tests/resilience/` and `tests/performance/` and host instructions. The lab controller runs outside the clean guest.           | L01–L22 as applicable. Require a disposable target before destructive fault tests. Capture boot identity change, network-denial evidence, sleep, pressure, sustained work and repeated cleanup. Reject the personal workstation and unverified isolation. |
-| C18 · Validate and summarize evidence  | C17   | R1-Q07, Q10–Q14. Complete `scripts/check_r1.py`, schema checks and `tests/qualification/` negative cases. Generate machine and human summaries from the same validated records.                              | Reject missing, duplicate, skipped, stale, wrong-platform and mismatched evidence. Inject false success counts and failed retries. Confirm no partial run or agent override can approve a phase.                                                          |
-| C19 · Require the qualification gate   | C18   | R1-Q01, Q08, Q12–Q14. Extend [CI](../../.github/workflows/ci.yml), add integration and qualification workflows, budget controls, [release checklist](../OPEN_SOURCE_CHECKLIST.md) and operator instructions. | Exercise success and negative paths including cancelled dependencies, unavailable lab evidence and budget exhaustion. Check that the R0 gate remains independent. Run full qualification on the final SHA after merge or candidate selection.             |
+| Commit                                 | Needs | Proposed change and files                                                                                                                                                                                            | Proof in this commit                                                                                                                                                                                                                                      |
+| -------------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C17 · Build an independent host runner | C16   | R1-Q03–Q07, Q09. Add `scripts/qualify_local.py`, isolated test fixtures under `tests/resilience/` and `tests/performance/` and host instructions. The lab controller runs outside the clean guest.                   | L01–L22 as applicable. Require a disposable target before destructive fault tests. Capture boot identity change, network-denial evidence, sleep, pressure, sustained work and repeated cleanup. Reject the personal workstation and unverified isolation. |
+| C18 · Validate and summarize evidence  | C17   | R1-Q07, Q10–Q14. Complete `scripts/check_r1.py`, schema checks and `tests/qualification/` negative cases. Generate machine and human summaries from the same validated records.                                      | Reject missing, duplicate, skipped, stale, wrong-platform and mismatched evidence. Inject false success counts and failed retries. Confirm no partial run or agent override can approve a phase.                                                          |
+| C19 · Require the qualification gate   | C18   | R1-Q01, Q08, Q12–Q14. Extend [CI](../../.github/workflows/ci.yml), add integration and qualification workflows, budget controls, [release checklist](../release/OPEN_SOURCE_CHECKLIST.md) and operator instructions. | Exercise success and negative paths including cancelled dependencies, unavailable lab evidence and budget exhaustion. Check that the R0 gate remains independent. Run full qualification on the final SHA after merge or candidate selection.             |
 
-**Checkpoint D after C19.** Freeze the candidate, build once per target, run the [qualification procedure](R1_QUALIFICATION.md) and attach the report to that revision outside the source tree. A report-only commit would change the SHA. Record the maintainer decision against the tested revision. Changes to code, locks, tests or signed artifacts require matching new evidence. Passing R1 enables review for R2. R6 retains software release authority.
+**Checkpoint D after C19.** Freeze the candidate, build once per target, run the [qualification procedure](../release/R1_QUALIFICATION.md) and attach the report to that revision outside the source tree. A report-only commit would change the SHA. Record the maintainer decision against the tested revision. Changes to code, locks, tests or signed artifacts require matching new evidence. Passing R1 enables review for R2. R6 retains software release authority.
 
 ## Review before implementation
 
 1. Implement the accepted macOS-first Go probe and retain the Linux execution requirement for R1 qualification.
 2. Review the launcher handoff and service ownership at C05 and C12. The lock, activation point and retry deadline must have one owner at a time.
 3. Confirm access to disposable qualification hosts before scheduling C17. Missing access leaves the affected evidence unverified.
-4. Confirm the [proposed measurements and CI budget policy](R1_QUALIFICATION.md#measurement-and-budget-policy). No performance number is an approved release limit yet.
+4. Confirm the [proposed measurements and CI budget policy](../release/R1_QUALIFICATION.md#measurement-and-budget-policy). No performance number is an approved release limit yet.

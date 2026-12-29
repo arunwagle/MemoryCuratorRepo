@@ -1,6 +1,6 @@
 # Editorial production and independent evaluation
 
-[Design index](README.md) · [Three contracts](../V2_DESIGN.md#three-separate-contracts) · [Specialist contracts](../V2_DESIGN.md#versioned-specialist-contracts)
+[Design index](README.md) · [Three contracts](decisions/ADR-001.md#three-separate-contracts) · [Specialist contracts](decisions/ADR-002.md#versioned-specialist-contracts)
 
 ## Target decision flow
 
@@ -16,13 +16,13 @@ The Executive Producer may ask for alternative interpretations. A story speciali
 | Story proposal   | Keep the climb, preserve the reveal and protect a private phrase          | The selected story explains why the cited beats matter. The proposal cannot grant access. |
 | Executable plan  | Place the shot at 30 seconds, use source time 10 seconds and apply a mute | Resolve every span and audio asset before encoding. Pin the audience policy.              |
 
-## Daily photo films on Mac
+## Daily photo films
 
 ![Director, critique, local assembly and private delivery](../V2_photo_stories.png)
 
-[Editable draw.io source](photo_stories.drawio) · [Full-size PNG](../V2_photo_stories.png) · [Operating procedure](PRIVATE_MAC.md#daily-floating-slideshows-with-music)
+[Editable draw.io source](photo_stories.drawio) · [Full-size PNG](../V2_photo_stories.png) · [Operating procedure](PHOTOS.md#daily-floating-slideshows-with-music)
 
-The default private Mac workflow schedules `slideshows` as a separate Temporal child when photos exist. It uses its own editable book, music previews, critique and review revision. A music hold leaves other products independently reviewable. The skill owns the creative edit. The [photo director and critic](../../memory_curator_engine/albums/motion.py) share a versioned proposal inside the editable book. The separate `motion.rejections` map records the relative paths and reasons for rejected photographs. Remove them from the selections. Reintroducing one into the complete book blocks that revision.
+The default private workflow schedules `slideshows` as a separate Temporal child when photos exist. It uses its own editable book, music previews, critique and review revision. A music hold leaves other products independently reviewable. The skill owns the creative edit. The [photo director and critic](../../memory_curator_engine/albums/motion.py) share a versioned proposal inside the editable book. The separate `motion.rejections` map records the relative paths and reasons for rejected photographs. Remove them from the selections. Reintroducing one into the complete book blocks that revision.
 
 The [compiler](../../memory_curator_engine/studio/contracts.py) records the critic's measurements and input fingerprints before rendering. The [studio](../../memory_curator_engine/studio/assess.py) checks the finished set against that plan. Editing a score, selection or listening decision changes the review inputs. The agent must inspect the result before the CLI can deliver the selected revision. The original silent overview remains available.
 

@@ -1,5 +1,7 @@
 # C05 · Private installation and recovery
 
+> Planning record. For what runs today, see the [private studio architecture](../v2/README.md).
+
 [Accepted decisions](R1_LOCAL_FOUNDATIONS.md#accepted-staging-decisions) · [Implementation plan](R1_IMPLEMENTATION_PLAN.md)
 
 The native launcher owns the per-user layout, exclusive writer lock, journal, staging and recovery. C05 stops at a sealed candidate. Only the trusted coordinator may receive the inherited descriptor. C12 owns activation, C14 connects the skill and CLI, and C15 checks rollback compatibility. No service starts during staging. Linux execution remains unverified.
@@ -8,7 +10,7 @@ The native launcher owns the per-user layout, exclusive writer lock, journal, st
 
 ![Staging under a single lock](../V2_r1_staging.png)
 
-[Editable staging source](r1_staging.drawio) · [Build and test](../../bootstrap/README.md)
+[Editable staging source](../v2/r1_staging.drawio) · [Build and test](../../bootstrap/README.md)
 
 1. The native [layout](../../bootstrap/internal/installation/layout_darwin.go) derives `~/Library/Application Support/MemoryCurator` from the current user's home. Validate ownership and each directory component. Create missing private directories with owner-only access. Never change system installations, media folders or existing project workspaces.
 2. Call `Open` and `Cache`, then supply the open acquisition directory to C04. Keep both roots open. C04 releases its cache lock before returning. Pass a new acquisition result to [Stage](../../bootstrap/internal/installation/installer_darwin.go). Healthy reuse bypasses staging. Release the installation lock before any new acquisition.
@@ -31,7 +33,7 @@ The native launcher owns the per-user layout, exclusive writer lock, journal, st
 
 ![Reconciliation from durable evidence](../V2_r1_reconcile.png)
 
-[Editable recovery source](r1_reconcile.drawio) · [Go journal](../../bootstrap/internal/installation/journal_darwin.go) · [Python reader](../../memory_curator_engine/operations/state.py)
+[Editable recovery source](../v2/r1_reconcile.drawio) · [Go journal](../../bootstrap/internal/installation/journal_darwin.go) · [Python reader](../../memory_curator_engine/operations/state.py)
 
 The journal uses a synced private temporary file, atomic replacement and a parent directory sync. A stale writer cannot advance a different revision. The candidate ID also identifies the staging operation. Check real resources under the lock on every retry.
 

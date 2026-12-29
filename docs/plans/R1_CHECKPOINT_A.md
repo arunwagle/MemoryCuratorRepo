@@ -1,6 +1,8 @@
 # Checkpoint A · Native feasibility
 
-[Implementation sequence](R1_IMPLEMENTATION_PLAN.md) · [Qualification rules](R1_QUALIFICATION.md) · [Design pushed to main](https://github.com/arunwagle/MemoryCuratorRepo/commit/bd5ce2079a03417b8aba7dc3b6dd3834006488d8)
+> Planning record. For what runs today, see the [private studio architecture](../v2/README.md).
+
+[Implementation sequence](R1_IMPLEMENTATION_PLAN.md) · [Qualification rules](../release/R1_QUALIFICATION.md) · [Design pushed to main](https://github.com/arunwagle/MemoryCuratorRepo/commit/bd5ce2079a03417b8aba7dc3b6dd3834006488d8)
 
 **Accepted for macOS arm64 feasibility only.** The maintainer accepted C01 and C02 through `39f249f` on the local branch. The Apple Silicon probe passed. Linux execution is unverified by maintainer direction. Distribution clearance and minimum host versions remain open. No installer, production worker or user database was provisioned.
 
@@ -14,7 +16,7 @@
 | macOS arm64   | 342,882,494 bytes. Verified test signature and native headers. Two builds of the normalized ZIP produced identical bytes.                    | macOS 27.3.1 arm64. The proposed macOS 14 floor was not exercised.                                                           |
 | Linux x86-64  | 411,232,809 bytes. Verified test signature and native headers for the interpreter, database tools, extensions, Temporal server and SQL tool. | Cross-packaged on macOS. No Linux code executed. No Linux dependency, CPU feature, glibc, RPC or clean-host pass is claimed. |
 
-At this checkpoint the Linux CI jobs exercised R0 only. See the [later Linux development tests](PRIVATE_LINUX.md). They cannot qualify these local bundles.
+At this checkpoint the Linux CI jobs exercised R0 only. See the [later Linux development tests](../release/LINUX.md). They cannot qualify these local bundles.
 
 | Target                                                   | SHA-256 of the final test ZIP                                      |
 | -------------------------------------------------------- | ------------------------------------------------------------------ |

@@ -1,5 +1,7 @@
 # C06 · Model provisioning and cost previews
 
+> Planning record. For what runs today, see the [private studio architecture](../v2/README.md).
+
 [Accepted decisions](R1_LOCAL_FOUNDATIONS.md#accepted-model-and-spending-decisions) · [Implementation plan](R1_IMPLEMENTATION_PLAN.md)
 
 C06 isolates optional model provisioning and estimates synthetic provider costs. A local capability request can return verified local bytes, a labeled preliminary alternative or a hold. It cannot call a provider. Cost estimates confer no authority. Linux remains unverified.
@@ -8,7 +10,7 @@ C06 isolates optional model provisioning and estimates synthetic provider costs.
 
 ![Local model selection and fallback](../V2_r1_models.png)
 
-[Editable diagram](r1_models.drawio) · [Resolver](../../memory_curator_engine/operations/models.py) · [Signed fixture tests](../../tests/integration/test_model_provisioning.py)
+[Editable diagram](../v2/r1_models.drawio) · [Resolver](../../memory_curator_engine/operations/models.py) · [Signed fixture tests](../../tests/integration/test_model_provisioning.py)
 
 The internal `ensure_capability` interface accepts a capability, a quality floor and a requirement level. The default is required. Core readiness and installation request no models. Neither the CLI nor the skill calls this development interface yet.
 
@@ -23,7 +25,7 @@ The internal `ensure_capability` interface accepts a capability, a quality floor
 
 ![Forecast, authorization and future settlement](../V2_r1_cost.png)
 
-[Editable diagram](r1_cost.drawio) · [Forecast arithmetic](../../memory_curator_engine/operations/costs.py) · [Synthetic scenarios](../../tests/integration/test_cost_previews.py)
+[Editable diagram](../v2/r1_cost.drawio) · [Forecast arithmetic](../../memory_curator_engine/operations/costs.py) · [Synthetic scenarios](../../tests/integration/test_cost_previews.py)
 
 The trusted planner supplies the expected stage set including mandatory evaluations, a scope digest covering input classification and policy, retry and revision limits, and bounded work units. Real media inventory and inference are absent from C06. An offer identifies a capability, model, quality score and every billable unit. The caller supplies an explicit provider and model allowlist. A versioned price card must be current at the trusted clock time. No credential lookup, price lookup or account balance is needed for a synthetic preview.
 

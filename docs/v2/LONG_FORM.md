@@ -1,6 +1,6 @@
-# Long-form editing on Apple Silicon
+# Long-form editing
 
-The [Mac launcher](PRIVATE_MAC.md) uses the existing plan, review and deliver stages. No frontend or project configuration is needed. A plan is a private proposal. A technical pass alone cannot certify a story or authorize publication.
+The [shared launcher](../../scripts/private_studio.py) uses the existing plan, review and deliver stages. No frontend or project configuration is needed. A plan is a private proposal. A technical pass alone cannot certify a story or authorize publication.
 
 ## Editorial targets
 
@@ -35,7 +35,7 @@ Inspect the shot sheets in `sanitation/review.html` and play suspect source inte
 
 Use the original recording's time axis. For an ordinary cut, subtract the shot's output start and add the relevant layer's source start. For held edges or retimed shots check the original recording directly. Check each layer separately. Pad the interval to cover the defect, then check the first good frames on either side.
 
-The skill reads decisions with `printf '{}\n' | /usr/bin/python3 -IB scripts/private_mac.py footage-review COLLECTION`. The same command accepts a JSON object on standard input. For example, replace the placeholder with the full source key from `knowledge.json` and use measured source milliseconds.
+The skill reads decisions with `printf '{}\n' | /usr/bin/python3 -IB scripts/private_studio.py footage-review COLLECTION`. The same command accepts a JSON object on standard input. For example, replace the placeholder with the full source key from `knowledge.json` and use measured source milliseconds.
 
 ```json
 {"reject":[{"sha256":"<source SHA-256>","start_ms":3200,"end_ms":5100,"reason":"gear"}]}
@@ -47,7 +47,7 @@ Plan again after changes. Overlapping candidates and video preview samples are e
 
 ## Remaining qualification
 
-These checks measure properties of an edit. They cannot determine whether a destination gets enough screen time, understand every off-camera exchange, identify every sensitive utterance or predict Instagram engagement. Editorial judgment, full audio verification and independent release qualification remain necessary. These changes do not authorize external publication. Linux remains unverified.
+These checks measure properties of an edit. They cannot determine whether a destination gets enough screen time, understand every off-camera exchange, identify every sensitive utterance or predict Instagram engagement. Editorial judgment, full audio verification and independent release qualification remain necessary. These changes do not authorize external publication. See [Linux development coverage](../release/LINUX.md) for host-specific tests.
 
 ## Review evidence before encoding
 

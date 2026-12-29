@@ -1,8 +1,8 @@
 # R0 compatibility evidence and review
 
-**Status** — The maintainer accepted fixture v1 and the tested R0 baseline. [R1 design review](R1_LOCAL_FOUNDATIONS.md) is next. Runtime, CLI and skill behavior remain unchanged.
+**Status** — The maintainer accepted fixture v1 and the tested R0 baseline. [R1 design review](../plans/R1_LOCAL_FOUNDATIONS.md) is next. Runtime, CLI and skill behavior remain unchanged.
 
-[Work order](../R0_COMPATIBILITY_PLAN.md) · [Execution diagrams](01-baseline.md) · [Scenario contracts](06-experiences.md)
+[Work order](../plans/R0_COMPATIBILITY_PLAN.md) · [Execution diagrams](../v2/01-baseline.md) · [Scenario contracts](../v2/06-experiences.md)
 
 ## Reference and isolation
 
