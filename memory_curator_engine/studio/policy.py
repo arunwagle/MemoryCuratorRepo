@@ -70,7 +70,7 @@ class Limits:
     tokens: int = 0
     seconds: int = 5400
     revisions: int = 3
-    reel_revisions: int = 5
+    reel_revisions: int = 6
     workers: int = 2
 
     def __post_init__(self):
@@ -113,8 +113,12 @@ def authorize(store, operation, stage, product, scope, profile):
     stream = "grant-" + stage + "-" + product
     # Preserve the exact grant fingerprint when replaying a pre-upgrade stage.
     previous = store.latest(operation, stream)
-    if previous and "reel_revisions" not in previous["payload"]["limits"]:
-        decision["limits"].pop("reel_revisions")
+    if previous:
+        old_limits = previous["payload"]["limits"]
+        if "reel_revisions" not in old_limits:
+            decision["limits"].pop("reel_revisions")
+        elif old_limits["reel_revisions"] == 5:
+            decision["limits"]["reel_revisions"] = 5
     store.append(operation, stream, 1, "authorized", decision)
     return decision
 
