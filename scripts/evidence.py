@@ -16,13 +16,18 @@ def require(condition):
         raise ValueError("incomplete_or_mismatched_evidence")
 
 
-def validate_report(data, sha, now):
-    required = expected()
+def validate_report(data, sha, now, *, private_mac=False):
+    targets = ("macos-arm64",) if private_mac else TARGETS
+    require(
+        data.get("scope", "distribution")
+        == ("private-mac" if private_mac else "distribution")
+    )
+    required = {key: test for key, test in expected().items() if key[0] in targets}
     require(
         data["schema"] == 1 and data["sha"] == sha and re.fullmatch("[a-f0-9]{40}", sha)
     )
     require(data["registry"] == digest(REGISTRY) and data["r0"] == "PASS")
-    require(set(data["targets"]) == set(TARGETS))
+    require(set(data["targets"]) == set(targets))
     for target, run in data["targets"].items():
         require(run["lock"] == digest(ROOT / "deploy/local/locks" / (target + ".json")))
         require(run["isolation"] == "disposable" and run["outbound_denied"] is True)
@@ -56,6 +61,15 @@ def validate_report(data, sha, now):
             require(row["boot_changed"] is True)
         counts[key[0]] += 1
     require(seen == set(required) and dict(counts) == data["counts"])
+    require(all(type(v) is int for v in data["counts"].values()))
+    if private_mac:
+        return {
+            "qualification": "PRIVATE_MAC_HOST_PASS",
+            "distribution": False,
+            "linux": "UNVERIFIED",
+            "sha": sha,
+            "counts": dict(counts),
+        }
     return {"qualification": "PASS", "sha": sha, "counts": dict(counts)}
 
 
@@ -64,7 +78,22 @@ def unique(pairs):
     return dict(pairs)
 
 
-def verify(folder):
+def verify(folder, *, private_mac=False):
+    require(folder.resolve() == folder.absolute())
+    for name in ("report.json", "report.sig"):
+        file = folder / name
+        require(
+            file.is_file()
+            and not file.is_symlink()
+            and 0 < file.stat().st_size <= 2**20
+        )
+    require(
+        not subprocess.check_output(
+            ["git", "status", "--porcelain", "--untracked-files=all"],
+            cwd=ROOT,
+            timeout=10,
+        )
+    )
     # Only a protected, reviewed lab public key in the candidate can authorize reports.
     key = ROOT / "deploy/local/qualification-public.pem"
     require(key.is_file() and not key.is_symlink())
@@ -89,7 +118,7 @@ def verify(folder):
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
     data = json.loads(raw, object_pairs_hook=unique)
-    summary = validate_report(data, sha, time.time())
+    summary = validate_report(data, sha, time.time(), private_mac=private_mac)
     for row in data["observations"]:
         file = folder / row["digest"]
         require(

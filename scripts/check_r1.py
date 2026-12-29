@@ -79,7 +79,17 @@ def main():
     parser.add_argument(
         "--verify", type=Path, help="Verify a signed candidate report and all evidence"
     )
+    parser.add_argument(
+        "--verify-private-mac",
+        type=Path,
+        help="Verify independent Mac-only host evidence. Never qualifies distribution.",
+    )
     args = parser.parse_args()
+    private_mac = args.verify_private_mac is not None
+    if private_mac:
+        if args.verify:
+            parser.error("Select a single qualification scope")
+        args.verify = args.verify_private_mac
     if args.verify:
         if args.registry_only:
             parser.error("Cannot combine registry and verification")
@@ -88,7 +98,7 @@ def main():
         from evidence import verify
 
         try:
-            summary = verify(args.verify)
+            summary = verify(args.verify, private_mac=private_mac)
         except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
             print(
                 json.dumps(

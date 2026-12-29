@@ -55,6 +55,21 @@ class Evidence(unittest.TestCase):
         self.assertEqual(
             evidence.validate_report(data, sha, 40)["qualification"], "PASS"
         )
+        mac = deepcopy(data)
+        mac["scope"] = "private-mac"
+        mac["targets"].pop("linux-x86_64")
+        mac["counts"].pop("linux-x86_64")
+        mac["observations"] = [
+            r for r in mac["observations"] if r["target"] == "macos-arm64"
+        ]
+        result = evidence.validate_report(mac, sha, 40, private_mac=True)
+        self.assertFalse(result["distribution"])
+        self.assertEqual(result["linux"], "UNVERIFIED")
+        with self.assertRaises(ValueError):
+            evidence.validate_report(mac, sha, 40)
+        mac["observations"].pop()
+        with self.assertRaises(ValueError):
+            evidence.validate_report(mac, sha, 40, private_mac=True)
         for change in (
             lambda d: d["observations"].pop(),
             lambda d: d["observations"].append(d["observations"][0]),

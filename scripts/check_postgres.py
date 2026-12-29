@@ -12,7 +12,13 @@ from build_mac_kit import LOCAL, prepare
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    archive = parser.parse_args().archive.resolve(strict=True)
+    parser.add_argument(
+        "--controls-only",
+        action="store_true",
+        help="Run only the non-rendering policy and recovery fixture",
+    )
+    args = parser.parse_args()
+    archive = args.archive.resolve(strict=True)
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         parser.error("Storage qualification requires an Apple Silicon development host")
     with tempfile.TemporaryDirectory(prefix="mc-studio-") as work:
@@ -20,6 +26,20 @@ def main():
         python = prepare(archive, root)
         pg = root / "pg"
         # Never access login Keychain or inherit libpq environment overrides.
+        environment = {
+            "HOME": str(root),
+            "TMPDIR": str(root),
+            "PATH": "/usr/bin:/bin",
+            "MC_TEST_PG": str(pg),
+            "LC_ALL": "C",
+        }
+        if args.controls_only:
+            subprocess.run(
+                [python, "-B", "scripts/check_studio_controls.py"],
+                cwd=LOCAL.parents[1],
+                check=True,
+                env=environment,
+            )
         subprocess.run(
             [
                 python,
@@ -30,18 +50,12 @@ def main():
                 "-s",
                 "tests/integration",
                 "-p",
-                "test_*.py",
+                "test_controls_services.py" if args.controls_only else "test_*.py",
                 "-v",
             ],
             cwd=LOCAL.parents[1],
             check=True,
-            env={
-                "HOME": str(root),
-                "TMPDIR": str(root),
-                "PATH": "/usr/bin:/bin",
-                "MC_TEST_PG": str(pg),
-                "LC_ALL": "C",
-            },
+            env=environment,
         )
 
 
