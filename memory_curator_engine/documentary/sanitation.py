@@ -3,7 +3,6 @@
 import subprocess
 from pathlib import Path
 
-import cv2
 import numpy as np
 
 from ..discovery.index import save
@@ -14,6 +13,8 @@ STRIDE = WIDTH * HEIGHT * 3
 
 
 def features(frame):
+    import cv2
+
     y, red, blue = cv2.split(cv2.cvtColor(frame, cv2.COLOR_BGR2YCrCb))
     # Broad, soft, warm patches entering at the border can be a finger.
     # Thresholds deliberately favour recall. A jacket or rock can also trigger review.
@@ -77,6 +78,8 @@ def reasons(row):
 
 def has_black_borders(frame):
     """Detect paired, flat black bands around visible content, excluding fades."""
+    import cv2
+
     y = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     h, w = y.shape
     x, z = max(1, w // 40), max(1, h // 40)
@@ -90,20 +93,31 @@ def has_black_borders(frame):
 
 
 def scan(frames, plan, dest):
+    import cv2
+
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     findings = []
+    overview = []
+    rows = []
     count = 0
     frames = iter(frames)
-    for shot in plan["shots"]:
+    for number, shot in enumerate(plan["shots"], 1):
         worst = {}
         ranges = {}
         start = count
+        # Keep both edges and the interior even when no detector fires.
+        samples = [round((shot["frames"] - 1) * i / 4) for i in range(5)]
+        strip = []
         run = 0
+        streak = {}
+        longest = {}
         for _ in range(shot["frames"]):
             frame = next(frames, None)
             if frame is None:
                 raise ValueError("Film ends before the planned shot list")
+            while len(strip) < len(samples) and count - start == samples[len(strip)]:
+                strip.append(frame.copy())
             row = features(frame)
             run = run + 1 if has_black_borders(frame) else 0
             if run >= 6:
@@ -113,7 +127,11 @@ def scan(frames, plan, dest):
                 )
                 if issue not in worst or run > worst[issue][0]:
                     worst[issue] = (run, count, frame.copy())
-            for issue in reasons(row):
+            issues = reasons(row)
+            for reason in set(streak) | set(issues):
+                streak[reason] = streak.get(reason, 0) + 1 if reason in issues else 0
+                longest[reason] = max(streak[reason], longest.get(reason, 0))
+            for issue in issues:
                 score = {
                     "possible lens obstruction": row[0] + row[1],
                     "exposure": max(row[2], row[5], 1 - row[3] / 8),
@@ -125,6 +143,23 @@ def scan(frames, plan, dest):
                 if issue not in worst or score > worst[issue][0]:
                     worst[issue] = (score, count, frame.copy())
             count += 1
+        page = f"shots-{(number - 1) // 10 + 1:03}.jpg"
+        overview.append(
+            {
+                "sheet": page,
+                "row": len(rows) + 1,
+                "id": shot["id"],
+                "output_frames": [start + i for i in samples],
+                "layers": shot["layers"],
+                "edge_hold": shot.get("edge_hold"),
+                "keep_frames": shot.get("keep_frames"),
+            }
+        )
+        rows.append(np.hstack(strip))
+        if len(rows) == 10 or number == len(plan["shots"]):
+            if not cv2.imwrite(str(dest / page), np.vstack(rows)):
+                raise OSError("Cannot write shot overview")
+            rows.clear()
         for issue, (score, index, frame) in worst.items():
             name = f"{index}.jpg"
             cv2.imwrite(str(dest / name), frame)
@@ -137,6 +172,7 @@ def scan(frames, plan, dest):
                     "time": round(index / FPS, 3),
                     "frame": index,
                     "reason": issue,
+                    "consecutive_frames": longest.get(issue, int(score)),
                     "score": round(float(score), 4),
                     "preview": name,
                 }
@@ -159,13 +195,25 @@ def scan(frames, plan, dest):
         1
         for item in findings
         if item["reason"] == "black borders"
-        or (item["reason"] == "possible lens obstruction" and item["score"] > 0.55)
+        or (
+            item["reason"] == "possible lens obstruction"
+            and (
+                item["score"] > 0.55
+                or (item["score"] >= 0.32 and item["consecutive_frames"] >= FPS // 2)
+            )
+        )
+        or (
+            item["reason"] in {"low detail", "exposure"}
+            and item["consecutive_frames"] >= FPS
+            and item["score"] > 0.90
+        )
     )
     report = {
         "priority": priority,
         "frames": count,
         "findings": findings,
         "credits": pages,
+        "overview": overview,
     }
     save(dest / "scan.json", report)
     return report
@@ -239,12 +287,20 @@ def review_page(report, dest, movie):
     sheets = "".join(
         f'<img src="{src}" alt="Closing sheet">' for src in report["credits"]
     )
+    overview = "".join(
+        f'<a href="{target}#t={row["output_frames"][0] / FPS:.3f}">'
+        f'<img loading="lazy" src="{row["sheet"]}" alt="Shots from {i + 1}"></a>'
+        for i, row in enumerate(report.get("overview", []))
+        if row["row"] == 1
+    )
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>MemoryCurator · Film review</title>
     <style>body{{margin:4vw;background:#0c1e21;color:#eee;font:16px/1.6 system-ui}}main{{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}}
     a{{text-decoration:none;color:#eee;background:#193337;padding:15px}}a:hover{{outline:2px solid #eec27f}}img{{display:block;width:100%}}b{{color:#ffda95;display:block}}</style>
     <h1>Film review</h1><p>{report["frames"]:,} frames checked · {len(cards)} flags · {report["priority"]} high priority</p>
     <p>Open a frame to review the surrounding footage. Frame ranges are zero-based and relative to each shot. Check for false alarms such as jackets or shadows before editing.</p>
-    <main>{"".join(cards)}</main><h2>Closing sheets</h2><main>{sheets}</main></html>"""
+    <main>{"".join(cards)}</main><h2>All shots in playback order</h2>
+    <p>Each row shows five samples from one shot. Open a sheet to play from its first shot. See scan.json for source layers and frame positions.</p>
+    {overview}<h2>Closing sheets</h2><main>{sheets}</main></html>"""
     (dest / "review.html").write_text(html, encoding="utf8")
 
 

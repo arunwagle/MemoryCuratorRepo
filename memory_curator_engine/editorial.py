@@ -72,6 +72,9 @@ def signature(folder):
     ]
     paths.extend(sorted(folder.glob("reels/*/edit.json")))
     for pattern in (
+        "reels/*/repairs.json",
+        "timeline/repairs.json",
+        "documentaries/repairs.json",
         "reels/*/sanitation/scan.json",
         "documentaries/sanitation/scan.json",
         "reels/*/review.json",
@@ -79,6 +82,10 @@ def signature(folder):
         "documentaries/review.json",
     ):
         paths.extend(folder.glob(pattern))
+    if (folder / "albums/book.json").is_file() and "motion" in read(
+        folder / "albums/book.json", {}
+    ):
+        paths.extend(folder.glob("score-*.wav"))
     # Track the local audio used in the reviewed edits, including external cues.
     audio = set()
     for recipe in folder.glob("reels/*/edit.json"):
@@ -109,7 +116,17 @@ def record_review(folder, output):
             "path": path.relative_to(folder).as_posix(),
             "sha256": fingerprint(path),
         }
-        if path.suffix == ".mp4":
+        if path.suffix == ".mp4" and path.parent == folder / "albums":
+            from .albums.motion import movies
+            from .albums.social import MOVIE
+
+            book = read(folder / "albums/book.json")
+            allowed = {MOVIE}
+            if "motion" in book:
+                allowed.update(movies(book))
+            if path.name != name or name not in allowed:
+                raise ValueError("Unexpected album movie")
+        elif path.suffix == ".mp4":
             scan = read(path.parent / "sanitation/scan.json")
             files[name].update(
                 flags=len(scan["findings"]),
@@ -138,7 +155,7 @@ def reviewed_files(folder):
         if (
             Path(name).name != name
             or not path.is_relative_to(folder.resolve())
-            or path.suffix not in {".pdf", ".mp4", ".zip"}
+            or path.suffix not in {".pdf", ".mp4", ".zip", ".jpg"}
             or path.suffix != Path(name).suffix
             or fingerprint(path) != item["sha256"]
         ):

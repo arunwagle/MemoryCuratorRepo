@@ -202,7 +202,7 @@ def sections(plan):
         yield c, plan["shots"][c["first"] : end]
 
 
-def render(folder, out, plan):
+def render(folder, out, plan, *, retained=None):
     root = Path(read(folder / "settings.json")["input"]).expanduser().resolve()
     index = read(folder / "inventory.json", {})
     shots = plan["shots"]
@@ -232,7 +232,7 @@ def render(folder, out, plan):
                 film.picture(root, work, s, plan["edit"], work / "part.mp4")
                 (work / "part.mp4").replace(cached)
             os.link(cached, part)
-            files.append(f"file '{part.name}'")
+            files.append(f"file '{part.name}'\nduration {s['frames'] / pilot.FPS:.9f}")
         audit_shots = list(shots)
         for part in film.credits(root, work, plan):
             files.append(f"file '{part.name}'")
@@ -259,9 +259,13 @@ def render(folder, out, plan):
         sanitation.review_page(visual, out / "sanitation", out / "documentary.mp4")
         save(out / "review.json", report)
         save(out / "selected.json", plan)
-        audio.unlink()
-        for shot in shots:
-            (cache / (film.token(shot, plan["edit"]) + ".mp4")).unlink(missing_ok=True)
+        completed = {cache / (film.token(s, plan["edit"]) + ".mp4") for s in shots}
+        completed.add(audio)
+        if retained is not None:
+            retained.update(completed)
+        else:
+            for path in completed:
+                path.unlink(missing_ok=True)
 
 
 def finish(work, plan):
@@ -322,7 +326,7 @@ def finish(work, plan):
     )
 
 
-def run(args, project):
+def run(args, project, *, treatment_book=None, retained=None):
     if not re.fullmatch(r"[\w][\w .-]*", args.trip):
         raise ValueError("Use a simple trip name")
     folder = project / ".hikes" / args.trip
@@ -343,7 +347,11 @@ def run(args, project):
     ranked = {
         p["title"]: p for p in read(folder / "stories.json", {}).get("ranked", [])
     }
-    book = read(folder / "documentaries.json", {})
+    book = (
+        treatment_book
+        if treatment_book is not None
+        else read(folder / "documentaries.json", {})
+    )
     stories = book.get("stories", [])
     if args.writer and (stories or args.execute or args.story):
         raise ValueError("Use --writer to create a new story board before selection")
@@ -374,7 +382,10 @@ def run(args, project):
                 raise ValueError(
                     "Plan the selected story first, then execute with --story"
                 )
-            render(folder, out, plan)
+            if retained is None:
+                render(folder, out, plan)
+            else:
+                render(folder, out, plan, retained=retained)
             print(out / "documentary.mp4")
             return 0
         save(path, plan)

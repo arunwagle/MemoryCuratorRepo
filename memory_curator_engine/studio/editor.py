@@ -37,6 +37,67 @@ class Specialist(Protocol):
 
 
 class ExecutiveProducer:
+    def direct(self, folder, product, data, tracks=(), *, preferences=None, blocked=()):
+        """Dispatch only local specialist tools, leaving final approval to the editor."""
+        from collections import defaultdict
+
+        from .contracts import write
+        from .critics import review
+        from .direction import direct
+
+        seconds = defaultdict(float)
+        for src in data["sources"].values():
+            if src.get("widescreen", True):
+                seconds[src["day"]] += src["duration"]
+        if not seconds or min(seconds.values()) < 400 or sum(seconds.values()) < 900:
+            return None
+        from ..operations.postgres_identity import atomic
+        from .contracts import order
+
+        paths = {
+            "documentary": [folder / "documentaries.json"],
+            "timeline": [folder / "timeline/edit.json"],
+            "reels": [folder / "stories.json", *folder.glob("reels/*/edit.json")],
+        }[product]
+        if any(p.resolve() != p for p in paths):
+            raise Hold("unsafe_plan")
+        originals = {p: p.read_bytes() for p in paths}
+
+        # A single coordinator owns retries. Renderers and proposal tools cannot
+        # reset this counter, alter policy, approve a revision or initiate egress.
+        history = []
+        from .policy import Limits
+
+        for revision in range(Limits().revisions):
+            if revision:
+                for p, content in originals.items():
+                    atomic(p, content)
+            direct(
+                folder,
+                product,
+                tracks,
+                blocked=blocked,
+                revision=revision,
+                preferences=preferences,
+            )
+            selection = digest(order(folder, product))
+            if any(h["selection"] == selection for h in history):
+                raise Hold("unchanged_revision")
+            try:
+                decision = review(folder, product)
+            except Hold as exc:
+                if str(exc) not in {"repeated_scene", "insufficient_scene_variety"}:
+                    raise
+                history.append({"selection": selection, "reason": str(exc)})
+                write(folder / "editorial-checks.json", {"history": history})
+            else:
+                write(
+                    folder / "editorial-checks.json",
+                    {"history": history, "accepted_for_review": decision},
+                )
+                return decision
+        raise Hold("revision_budget_exhausted")
+
     def propose(self, items, tool: Specialist | None = None):
         catalog = tuple(items)
         refs = {e.key: e for e in catalog}

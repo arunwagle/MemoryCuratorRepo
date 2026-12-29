@@ -88,6 +88,14 @@ def order(folder, product):
         book = load(folder / "documentaries.json")
         (chosen,) = [s for s in book["stories"] if s["title"] == book["selected"]]
         return [beat[0] for chapter in chosen["chapters"] for beat in chapter["beats"]]
+    if product == "reels" and (folder / "direction.json").exists():
+        # Serialized option maps may be sorted. Story beats own playback order.
+        stories = {s["title"]: s for s in load(folder / "stories.json")["ranked"]}
+        return [
+            mid
+            for path in sorted(folder.glob("reels/*/edit.json"))
+            for mid, _ in stories[load(path)["title"]]["beats"]
+        ]
     if product == "reels":
         return [
             mid
@@ -97,7 +105,7 @@ def order(folder, product):
     return []
 
 
-def plan(folder, product, source):
+def plan(folder, product, source, *, preferences=None):
     data = catalog(folder, product, source)
     write(folder / "evidence-catalog.json", data)
     beats = order(folder, product)
@@ -113,6 +121,12 @@ def plan(folder, product, source):
                     "rationale": "Preview the closing moment first",
                 }
             )
+    if beats and (folder / "direction.json").exists():
+        from .direction import alternatives as treatments
+
+        options = treatments(folder, product, beats)
+        if len(options) > 1:
+            alternatives = options
     proposal = {
         "schema": 1,
         "catalog": data["revision"],
@@ -122,12 +136,53 @@ def plan(folder, product, source):
         "selected": 0,
     }
     write(folder / "story-proposal.json", proposal)
+    if alternatives and (folder / "direction.json").exists():
+        from .story_review import compare
+
+        write(
+            folder / "story-review.json",
+            compare(
+                load(folder / "knowledge.json"),
+                alternatives,
+                load(folder / "direction.json")["signals"],
+                preferences,
+            ),
+        )
     return data
 
 
-def compile_plan(folder, product, source, expected):
+def reviewed_chapters(original, review):
+    from .chapters import relabel
+
+    try:
+        data = relabel(original, review)
+    except ValueError as error:
+        raise Hold("invalid_chapters") from error
+    return {**data, "revision": digest(data)}
+
+
+def compile_plan(folder, product, source, expected, *, preferences=None):
     data = catalog(folder, product, source)
-    if data["revision"] != expected or load(folder / "evidence-catalog.json") != data:
+    original = load(folder / "evidence-catalog.json")
+    if (
+        original.get("revision") != expected
+        or digest({k: v for k, v in original.items() if k != "revision"}) != expected
+    ):
+        raise Hold("stale_catalog")
+    chapter_path = folder / "chapter-review.json"
+    reference = (
+        reviewed_chapters(original, load(chapter_path))
+        if chapter_path.exists()
+        else original
+    )
+    if chapter_path.exists():
+        knowledge = load(folder / "knowledge.json")
+        if any(
+            knowledge["sources"][m["file"]]["day"] != m["day"]
+            for m in knowledge["moments"].values()
+        ):
+            raise Hold("invalid_chapters")
+    if data != reference:
         raise Hold("stale_catalog")
     proposal = load(folder / "story-proposal.json")
     if (
@@ -185,6 +240,11 @@ def compile_plan(folder, product, source, expected):
                 raise Hold("missing_day_evidence")
     inputs = {}
     for pattern in (
+        "chapter-review.json",
+        "footage-exclusions.json",
+        "reel-scope.json",
+        "direction.json",
+        "score-*.wav",
         "timeline/edit.json",
         "documentaries.json",
         "reels/*/edit.json",
@@ -193,12 +253,57 @@ def compile_plan(folder, product, source, expected):
         "memories.json",
         "feedback.json",
         "settings.json",
+        "audio-review.json",
+        "source-speech.json",
     ):
         for path in folder.glob(pattern):
             if path.resolve() != path:
                 raise Hold("unsafe_plan")
             inputs[str(path.relative_to(folder))] = fingerprint(path)
+    metrics = {}
+    if product in NARRATIVE and "direction.json" in inputs:
+        from .critics import review
+        from .story_review import check_quotes, compare
+
+        metrics = review(folder, product)
+        knowledge = load(folder / "knowledge.json")
+        critique = compare(
+            knowledge, options, load(folder / "direction.json")["signals"], preferences
+        )
+        critique["grounded_captions"] = check_quotes(
+            folder, knowledge, product, (preferences or {}).get("audience", "private")
+        )
+        write(folder / "compiled-critique.json", critique)
+        inputs["compiled-critique.json"] = fingerprint(
+            folder / "compiled-critique.json"
+        )
+    if product == "slideshows" and "albums/book.json" not in inputs:
+        raise Hold("invalid_media_plan")
+    if product in ("albums", "slideshows") and "albums/book.json" in inputs:
+        book = load(folder / "albums/book.json")
+        if product == "slideshows" and "motion" not in book:
+            raise Hold(
+                "slideshow_day_limit"
+                if len(book["complete"]) > 10
+                else "slideshow_music_required"
+            )
+        if "motion" in book:
+            from ..albums.motion import critique
+
+            try:
+                metrics = critique(folder, book)
+            except (ValueError, KeyError, TypeError) as error:
+                raise Hold("invalid_media_plan") from error
+            if "audio-review.json" not in inputs or set(
+                load(folder / "audio-review.json")
+            ) != set(metrics):
+                raise Hold("incomplete_audio_review")
+            write(folder / "compiled-critique.json", metrics)
+            inputs["compiled-critique.json"] = fingerprint(
+                folder / "compiled-critique.json"
+            )
     compiled = {
+        "measurements": metrics,
         "schema": 1,
         "compiler": "private-1",
         "catalog": expected,
@@ -214,6 +319,26 @@ def compile_plan(folder, product, source, expected):
 
 def bindings(folder):
     names = ["evidence-catalog.json", "story-proposal.json", "render-plan.json"]
+    for name in ("lens-review.json", "review-decisions.json"):
+        if (folder / name).exists():
+            names.append(name)
+    if (folder / "compiled-critique.json").exists():
+        names.append("compiled-critique.json")
+    if (folder / "chapter-review.json").exists():
+        names.append("chapter-review.json")
+    if (folder / "footage-exclusions.json").exists():
+        names.append("footage-exclusions.json")
+    if (folder / "direction.json").exists():
+        names.append("direction.json")
+    if "direction.json" in names or (
+        (folder / "albums/book.json").is_file()
+        and "motion" in load(folder / "albums/book.json")
+    ):
+        names.extend(p.name for p in folder.glob("score-*.wav"))
+    if (folder / "source-speech.json").exists():
+        names.append("source-speech.json")
+    if (folder / "audio-review.json").exists():
+        names.append("audio-review.json")
     if any((folder / name).resolve() != folder / name for name in names):
         raise Hold("unsafe_contract")
     return {name: fingerprint(folder / name) for name in names}

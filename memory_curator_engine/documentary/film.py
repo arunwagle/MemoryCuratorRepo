@@ -20,6 +20,8 @@ def token(shot, edit=None):
         "clean",
         "keep_frames",
         "edge_hold",
+        "chapter_in",
+        "chapter_out",
     )
     values = {k: shot[k] for k in fields if k in shot}
     if edit and (shot.get("heading") or shot.get("subs")):
@@ -203,6 +205,7 @@ def soundtrack(root, folder, work, plan, sections):
                         n / rate,
                         s.get("level", -22),
                         s.get("highpass", 140),
+                        optional_ambience=s.get("dialogue") is False,
                     )
                 gain = 10 ** (s.get("music", -10 if s.get("subs") else -2) / 20)
                 if mix:
@@ -222,6 +225,7 @@ def soundtrack(root, folder, work, plan, sections):
                 cue[:ramp] *= np.linspace(prev, gain, ramp)[:, None]
                 cue[ramp:] *= gain
                 prev = gain
+                pilot.chapter_envelope(audio, s)
                 audio += cue
                 if s is shots[-1]:
                     fade = min(n, rate)
@@ -250,7 +254,15 @@ def audio_key(folder, plan):
     if plan.get("outro"):
         tracks.add(plan["outro"]["file"])
     state = {
-        "plan": plan,
+        "mix_version": 2,
+        # A held picture edge never changes the source audio interval.
+        "plan": {
+            **{k: v for k, v in plan.items() if k != "edit"},
+            "shots": [
+                {k: v for k, v in shot.items() if k != "edge_hold"}
+                for shot in plan["shots"]
+            ],
+        },
         "tracks": {name: fingerprint(folder / name) for name in tracks},
     }
     return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
@@ -275,6 +287,16 @@ def audit(movie, shots):
             raise ValueError(
                 f"Unexpected picture format: {frames} frames at {fps} fps, {width}x{height}"
             )
+        # Fade-ins start on black. Check their midpoint separately before
+        # excluding the intentionally dark first frame from the keyframe count.
+        offset = 0
+        for shot in shots:
+            if shot.get("chapter_in"):
+                cap.set(cv2.CAP_PROP_POS_FRAMES, offset + shot["frames"] // 2)
+                ok, frame = cap.read()
+                if not ok or frame.std() <= 5:
+                    raise ValueError("Missing picture following chapter fade")
+            offset += shot["frames"]
     finally:
         cap.release()
     # Every independently encoded shot starts on a key frame. Credit pages fade up from black.
@@ -295,7 +317,7 @@ def audit(movie, shots):
     )
     sampled = np.frombuffer(raw, dtype="uint8").reshape(-1, 90, 160)
     if len(sampled) < len(shots) or sum(sampled.std(axis=(1, 2)) > 5) < sum(
-        not s.get("credits") for s in shots
+        not s.get("credits") and not s.get("chapter_in") for s in shots
     ):
         raise ValueError("Check dark or missing shots")
     peak = total = 0.0

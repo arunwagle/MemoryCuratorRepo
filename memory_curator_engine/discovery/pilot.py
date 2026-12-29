@@ -4,7 +4,9 @@ Run with python -m memory_curator_engine.discovery.pilot TRIP_FOLDER EDIT_JSON.
 """
 
 import argparse
+import hashlib
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -14,6 +16,21 @@ from .index import read, save
 
 FPS = 30
 RATE = 48000
+
+
+def best_font():
+    from PIL import ImageFont
+
+    for name in (
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "DejaVuSans-Bold.ttf",
+        "arialbd.ttf",
+    ):
+        try:
+            return str(ImageFont.truetype(name, 20).path)
+        except OSError:
+            continue
+    return None
 
 
 def sequence(data, story, edit):
@@ -43,6 +60,22 @@ def plan(data, story, edit):
     for mid, direction in story["beats"]:
         m = data["moments"][mid]
         opts = edit["shots"].get(mid, {})
+        if "speech_window" in opts:
+            # Keep a reviewed utterance intact when it straddles a sample boundary.
+            a, b = opts["speech_window"]
+            src = data["sources"][m["file"]]
+            if not (
+                0 <= a < b <= src["duration"]
+                and b - a <= 14
+                and a < m["end"]
+                and b > m["start"]
+                and any(
+                    a <= x < y <= b and x < m["end"] and y > m["start"]
+                    for x, y, _ in src.get("segments", [])
+                )
+            ):
+                raise ValueError("Unbound speech window")
+            m = {**m, "start": a, "end": b}
         frames = round((m["end"] - m["start"]) * FPS)
         if frames < 1:
             raise ValueError(f"Empty shot {mid}")
@@ -177,6 +210,37 @@ def ff(*args):
     ).stdout
 
 
+def encoder(work, detailed):
+    """Probe inside the current sandbox. Choose a single encoder for the whole cut."""
+    import sys
+
+    if detailed and sys.platform == "darwin":
+        target = work / "probe.mp4"
+        try:
+            ff(
+                "-f",
+                "lavfi",
+                "-i",
+                "color=size=1920x1080:rate=30",
+                "-frames:v",
+                2,
+                "-an",
+                "-c:v",
+                "h264_videotoolbox",
+                "-b:v",
+                "18M",
+                "-bf",
+                0,
+                target,
+            )
+            return "videotoolbox"
+        except subprocess.CalledProcessError:
+            pass
+        finally:
+            target.unlink(missing_ok=True)
+    return "x264"
+
+
 def video(root, work, shot, edit, output, *, title_card=None):
     inputs, filters = [], []
     duration = shot["frames"] / FPS
@@ -218,8 +282,8 @@ def video(root, work, shot, edit, output, *, title_card=None):
             ):
                 raise ValueError("Invalid edge correction")
             edge = (
-                f"trim=start_frame={left}:end_frame={shot['frames'] - right},setpts=PTS-STARTPTS,"
-                f"tpad=start_mode=clone:start={left}:stop_mode=clone:stop={right},"
+                f"tpad=stop_mode=clone:stop=5,trim=start_frame={left}:end_frame={shot['frames'] - right},setpts=N/(30*TB),"
+                f"tpad=start_mode=clone:start={left}:stop_mode=clone:stop={right},setpts=N/(30*TB),"
             )
         filters.append(
             f"[{i}:v]fps=30,{edge}{framing},setsar=1,tpad=stop_mode=clone:stop_duration=0.15[v{i}]"
@@ -263,6 +327,15 @@ def video(root, work, shot, edit, output, *, title_card=None):
         add(edit["account"], [], 0, duration)
     for a, b, line in shot.get("subs", []):
         add("", line.split("|"), a, b, True)
+    if shot.get("chapter_in") or shot.get("chapter_out"):
+        transitions = []
+        fade = min(0.55, duration / 4)
+        if shot.get("chapter_in"):
+            transitions.append(f"fade=in:d={fade}")
+        if shot.get("chapter_out"):
+            transitions.append(f"fade=out:st={duration - fade}:d={fade}")
+        filters.append(f"[{last}]" + ",".join(transitions) + "[transition]")
+        last = "transition"
     ff(
         *inputs,
         "-filter_complex",
@@ -272,12 +345,11 @@ def video(root, work, shot, edit, output, *, title_card=None):
         "-frames:v",
         shot["frames"],
         "-an",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "veryfast",
-        "-crf",
-        20,
+        *(
+            ["-c:v", "h264_videotoolbox", "-b:v", "18M", "-bf", 0, "-g", 60]
+            if edit.get("_encoder") == "videotoolbox"
+            else ["-c:v", "libx264", "-preset", "veryfast", "-crf", 20]
+        ),
         "-pix_fmt",
         "yuv420p",
         "-threads",
@@ -286,7 +358,7 @@ def video(root, work, shot, edit, output, *, title_card=None):
     )
 
 
-def pcm(file, start, seconds, level, cutoff):
+def pcm(file, start, seconds, level, cutoff, *, optional_ambience=False):
     import numpy as np
 
     raw = ff(
@@ -310,6 +382,10 @@ def pcm(file, start, seconds, level, cutoff):
     audio = np.frombuffer(raw, dtype="<f4").reshape(-1, 2)
     length = round(seconds * RATE)
     if len(audio) < length - RATE * 0.15:
+        if optional_ambience:
+            # The audio stream can stop before the video. Drop this ambience
+            # entirely so no incomplete word survives at the stream boundary.
+            return np.zeros((length, 2), np.float32)
         raise ValueError(f"Audio too short in {file}")
     result = np.zeros((length, 2), np.float32)
     result[: len(audio[:length])] = audio[:length]
@@ -322,14 +398,81 @@ def pcm(file, start, seconds, level, cutoff):
     return result
 
 
-def mix(root, shots, music, dest):
+def camera_end(shot):
+    """Optional editor-confirmed end of clean camera sound in shot seconds."""
+    seconds = shot["frames"] / FPS
+    end = shot.get("camera_end", seconds)
+    if type(end) not in (int, float) or not 0 < end <= seconds:
+        raise ValueError("Invalid camera audio end")
+    return end
+
+
+def chapter_envelope(audio, shot):
+    """Fade only the camera channel. Preserve the attack of a day announcement."""
+    import numpy as np
+
+    if "camera_end" in shot:
+        end = round(camera_end(shot) * RATE)
+        n = min(end, round(0.25 * RATE))
+        audio[end - n : end] *= np.linspace(1, 0, n)[:, None]
+        audio[end:] = 0
+    if shot.get("chapter_in"):
+        n = min(len(audio) // 3, int(RATE * (0.05 if shot.get("dialogue") else 0.6)))
+        if n:
+            audio[:n] *= np.linspace(0, 1, n)[:, None]
+    if shot.get("chapter_out"):
+        n = min(len(audio) // 2, int(RATE * (0.15 if shot.get("dialogue") else 2)))
+        if n:
+            audio[-n:] *= np.linspace(1, 0, n)[:, None]
+
+
+def score_track(folder, cues, size):
+    import numpy as np
+
+    from ..discovery.index import fingerprint
+
+    bed = np.zeros((size, 2), np.float32)
+    end = 0
+    for cue in cues:
+        path = folder / cue["file"]
+        start = round(cue["at"] * RATE)
+        n = round(cue["seconds"] * RATE)
+        if (
+            path.parent != folder
+            or path.resolve() != path
+            or not path.is_file()
+            or path.name != "score-" + fingerprint(path) + ".wav"
+            or start < end
+            or n <= 0
+            or start + n > size
+        ):
+            raise ValueError("Invalid soundtrack cue")
+        offset = cue.get("offset", 0)
+        if type(offset) not in (int, float) or not 0 <= offset <= 1.5:
+            raise ValueError("Invalid cue offset")
+        section = pcm(path, offset, n / RATE, -19, 35)
+        fade = min(3 * RATE, n // 2)
+        if fade:
+            ramp = np.linspace(0, 1, fade)[:, None]
+            section[:fade] *= ramp
+            section[-fade:] *= ramp[::-1]
+        bed[start : start + n] = section
+        end = start + n
+    return bed
+
+
+def mix(root, shots, music, dest, *, score=(), folder=None):
     import numpy as np
 
     seconds = sum(s["frames"] for s in shots) / FPS
     track = (
-        pcm(music, 0, seconds, -17, 35)
-        if music
-        else np.zeros((round(seconds * RATE), 2), np.float32)
+        score_track(folder, score, round(seconds * RATE))
+        if score
+        else (
+            pcm(music, 0, seconds, -17, 35)
+            if music
+            else np.zeros((round(seconds * RATE), 2), np.float32)
+        )
     )
     prev = 0
     for s in shots:
@@ -345,8 +488,10 @@ def mix(root, shots, music, dest):
                 n / RATE,
                 s.get("level", -27),
                 s.get("highpass", 140),
+                optional_ambience=s.get("dialogue") is False,
             )
         )
+        chapter_envelope(ambience, s)
         gain = 10 ** (s.get("music", 0) / 20)
         ramp = min(n, RATE // 2)
         track[a : a + ramp] *= np.linspace(prev, gain, ramp)[:, None]
@@ -369,10 +514,16 @@ def master_filter(path):
             return "anull"
     limiter = "alimiter=limit=0.77:level=0:latency=1"
     return (
-        "loudnorm=I=-15:TP=-3.5:LRA=10,aresample=48000,"
-        if path.stat().st_size >= 3 * RATE * 8
-        else ""
-    ) + limiter
+        (
+            "loudnorm=I=-15:TP=-3.5:LRA=10,aresample=48000,"
+            if path.stat().st_size >= 3 * RATE * 8
+            else ""
+            # Normalization can emit a late timestamp jump while flushing its buffer.
+            # Derive presentation timestamps from the actual sample count after all filters.
+        )
+        + limiter
+        + ",asettb=1/48000,asetpts=N"
+    )
 
 
 def audit(movie, shots, landscape=False):
@@ -456,8 +607,19 @@ def direct(executable, context, data, edit):
     raise ValueError("Director could not produce a valid edit")
 
 
-def run(folder, recipe, director=None, critic=None, *, standalone=False):
+def run(
+    folder,
+    recipe,
+    director=None,
+    critic=None,
+    *,
+    standalone=False,
+    corrections=None,
+    scratch=None,
+):
     edit = read(recipe)
+    for key, hold in (corrections or {}).items():
+        edit["shots"].setdefault(key, {})["edge_hold"] = hold
     root = Path(read(folder / "settings.json")["input"])
     story = (
         {"title": edit["title"]}
@@ -486,17 +648,34 @@ def run(folder, recipe, director=None, critic=None, *, standalone=False):
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         work = Path(tmp)
         files = []
+        edit["_encoder"] = encoder(work, "score" in edit and edit.get("landscape"))
         for i, shot in enumerate(shots):
             print(i + 1, shot["id"], flush=True)
             part = work / f"s{i}.mp4"
-            video(root, work, shot, edit, part)
-            files.append(f"file '{part.name}'")
+            if scratch is None:
+                video(root, work, shot, edit, part)
+            else:
+                key = hashlib.sha256(
+                    json.dumps(
+                        [shot, {k: v for k, v in edit.items() if k != "shots"}],
+                        sort_keys=True,
+                    ).encode()
+                ).hexdigest()
+                cached = scratch / (key + ".mp4")
+                if not cached.exists():
+                    video(root, work, shot, edit, part)
+                    os.link(part, cached)
+                else:
+                    os.link(cached, part)
+            files.append(f"file '{part.name}'\nduration {shot['frames'] / FPS:.9f}")
         (work / "list").write_text("\n".join(files))
         mix(
             root,
             shots,
             out / edit["music"] if edit.get("music") else None,
             work / "mix.raw",
+            score=edit.get("score", ()),
+            folder=folder,
         )
         ff(
             "-f",
@@ -528,6 +707,7 @@ def run(folder, recipe, director=None, critic=None, *, standalone=False):
             work / "final.mp4",
         )
         report = audit(work / "final.mp4", shots, edit.get("landscape", False))
+        report["encoder"] = edit["_encoder"]
         (work / "final.mp4").replace(movie)
         save(out / "review.json", report)
         if critic:

@@ -77,7 +77,15 @@ def build(root, folder, report, data, intel):
             archive.writestr(name, raw)
             checks.append(f"{hashlib.sha256(raw).hexdigest()}  {name}")
 
-        for i, (name, src) in enumerate(report["sources"].items()):
+        sources = report["sources"]
+        if sources and set(sources) == set(data.get("sources", {})):
+            from ..selected_timeline.trip import capture_order
+
+            names = capture_order(data)
+        else:
+            names = sources
+        for i, name in enumerate(names):
+            src = sources[name]
             info = intel["sources"].get(name, {})
             video = data.get("sources", {}).get(name, {})
             edit = edits.get(name, {})

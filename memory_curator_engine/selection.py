@@ -182,6 +182,22 @@ def selected_timeline(data):
     return rows
 
 
+def bound_previews(data, inventory):
+    """Clamp container-based previews to the shorter measured video stream before planning."""
+    for name, source in data["sources"].items():
+        limit = inventory[name].get("duration_seconds")
+        if limit and limit > 0:
+            source["duration"] = min(source["duration"], limit)
+    moments = data["moments"]
+    for key, item in list(moments.items()):
+        limit = data["sources"][item["file"]]["duration"]
+        if item["end"] > limit:
+            if limit - item["start"] < 1 or item["frame"]["time"] >= limit:
+                del moments[key]
+            else:
+                item["end"] = limit
+
+
 def widescreen_data(data, inventory):
     """Keep the full source index for the archive but plan with native 16:9 shots."""
     sources = {}
@@ -197,7 +213,7 @@ def widescreen_data(data, inventory):
     return {**data, "sources": sources, "moments": moments}
 
 
-def validate_plans(folder, root, report, albums, reels, film):
+def validate_plans(folder, root, report, albums, reels, film, *, reel_scope=None):
     """Resolve edits against the inspected sources before starting any encoder."""
     from .discovery import pilot
     from .discovery.editor import overlap
@@ -208,6 +224,14 @@ def validate_plans(folder, root, report, albums, reels, film):
         book = read(folder / "albums/book.json")
         if not book or Path(book["root"]).resolve() != root:
             raise ValueError("The album must use this trip's originals")
+        if book.get("social"):
+            from .albums.social import chapters
+
+            chapters(book)
+            if "motion" in book:
+                from .albums.motion import critique
+
+                critique(folder, book)
         for page in book["complete"]:
             for name in page["photos"]:
                 source = sources.get(name, {})
@@ -272,7 +296,11 @@ def validate_plans(folder, root, report, albums, reels, film):
                         )
                     prior.append(interval)
             selections[edit["title"]] = [s["id"] for s in shots]
-        if days - covered:
+        if reel_scope is not None:
+            if covered != {reel_scope["day"]} or len(selections) != 1:
+                raise ValueError("Wrong single reel scope")
+            ordered = [reel_scope["day"]]
+        elif days - covered:
             raise ValueError(f"Missing reel coverage: {sorted(days - covered)}")
     if film:
         book = read(folder / "documentaries.json")
