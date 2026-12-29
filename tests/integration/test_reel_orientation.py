@@ -251,3 +251,41 @@ class ReelOrientation(unittest.TestCase):
             with av.open(str(path)) as movie:
                 frame = next(movie.decode(video=0))
                 self.assertEqual((frame.width, frame.height), (320, 180))
+
+    def test_sideways_detections_map_back_to_source(self):
+        from unittest.mock import Mock
+
+        import numpy as np
+
+        from memory_curator_engine.studio.framing import face_boxes
+
+        model = Mock()
+        model.detect.side_effect = [
+            (0, None),
+            (0, [[10, 60, 20, 10]]),
+            (0, [[70, 130, 20, 10]]),
+        ]
+        boxes = face_boxes(np.zeros((100, 200, 3), dtype=np.uint8), model)
+        np.testing.assert_allclose(boxes, [(0.3, 0.7, 0.35, 0.9)] * 2)
+
+    def test_face_margin_both_axes_and_pan(self):
+        from memory_curator_engine.studio.framing import score_shot
+
+        boxes = [(0.31, 0.72, 0.35, 0.80), (0.29, 0.75, 0.33, 0.84)]
+        _, pos = score_shot(
+            [], 1920, 1080, {"center": 0.46, "end_center": 0.76}, boxes=boxes
+        )
+        for x in (pos["portrait"][1], pos["portrait", "end"]):
+            self.assertLess(x - (9 / 16) ** 2 / 2, 0.26)
+            self.assertGreater(x + (9 / 16) ** 2 / 2, 0.38)
+        _, pos = score_shot([], 1080, 1920, {}, boxes=boxes)
+        self.assertGreater(pos["landscape"][1] + (9 / 16) ** 2 / 2, 0.87)
+
+    def test_face_conflict_lowers_score_and_preserves_visible_group(self):
+        from memory_curator_engine.studio.framing import score_shot
+
+        boxes = [(0.1, 0.4, 0.15, 0.6), (0.18, 0.4, 0.23, 0.6), (0.9, 0.4, 0.95, 0.6)]
+        scores, pos = score_shot([], 1920, 1080, {}, boxes=boxes)
+        self.assertAlmostEqual(scores["portrait"], (9 / 16) ** 2 * 2 / 3)
+        self.assertEqual(scores["landscape"], 1)
+        self.assertLess(pos["portrait"][1], 0.25)

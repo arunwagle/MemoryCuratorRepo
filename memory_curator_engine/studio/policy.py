@@ -70,7 +70,7 @@ class Limits:
     tokens: int = 0
     seconds: int = 5400
     revisions: int = 3
-    reel_revisions: int = 6
+    reel_revisions: int = 7
     workers: int = 2
 
     def __post_init__(self):
@@ -117,8 +117,8 @@ def authorize(store, operation, stage, product, scope, profile):
         old_limits = previous["payload"]["limits"]
         if "reel_revisions" not in old_limits:
             decision["limits"].pop("reel_revisions")
-        elif old_limits["reel_revisions"] == 5:
-            decision["limits"]["reel_revisions"] = 5
+        elif old_limits["reel_revisions"] in (5, 6):
+            decision["limits"]["reel_revisions"] = old_limits["reel_revisions"]
     store.append(operation, stream, 1, "authorized", decision)
     return decision
 

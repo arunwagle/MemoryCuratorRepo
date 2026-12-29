@@ -3133,8 +3133,9 @@ def frame_selections(config: ReelConfig, project_root: Path, selections: list[Re
         return config, selections
     import cv2
 
-    from ..studio.framing import score_shot
+    from ..studio.framing import detector, face_boxes, score_shot
 
+    model = detector()
     short, long = sorted((config.render.width, config.render.height))
     totals = {"portrait": 0.0, "landscape": 0.0}
     anchors = []
@@ -3143,8 +3144,9 @@ def frame_selections(config: ReelConfig, project_root: Path, selections: list[Re
         source = resolve_project_path(project_root, clip.source_media_path)
         capture = cv2.VideoCapture(str(source))
         images = []
+        boxes = []
         try:
-            for fraction in (0.15, 0.5, 0.85):
+            for fraction in (0.05, 0.35, 0.72, 0.94):
                 at = clip.segment_start_seconds + fraction * (clip.segment_end_seconds - clip.segment_start_seconds)
                 capture.set(cv2.CAP_PROP_POS_MSEC, at * 1000)
                 ok, frame = capture.read()
@@ -3152,11 +3154,12 @@ def frame_selections(config: ReelConfig, project_root: Path, selections: list[Re
                     height, width = frame.shape[:2]
                     gray = cv2.cvtColor(cv2.resize(frame, (160, 160)), cv2.COLOR_BGR2GRAY)
                     images.append(gray.astype(float))
+                    boxes.extend(face_boxes(frame, model))
         finally:
             capture.release()
         if not images:
             raise ValueError(f"Cannot inspect selected clip for framing: {source}")
-        values, positions = score_shot(images, width, height, {}, long / short)
+        values, positions = score_shot(images, width, height, {}, long / short, boxes=boxes)
         for mode, value in values.items():
             totals[mode] += clip.segment_duration_seconds * value
         anchors.append(positions)

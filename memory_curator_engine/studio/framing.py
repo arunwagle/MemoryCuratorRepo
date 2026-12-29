@@ -92,6 +92,105 @@ def crop_score(images, fraction, vertical, anchor=None):
     return float(values[pos]), float(centers[pos])
 
 
+def face_boxes(frame, detector):
+    """Return normalized boxes in display coordinates, including side-on action."""
+    import cv2
+
+    h, w = frame.shape[:2]
+    scale = min(1, 1920 / max(w, h))
+    if scale < 1:
+        frame = cv2.resize(frame, (round(w * scale), round(h * scale)))
+    boxes = []
+    for rotation in (None, cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE):
+        view = frame if rotation is None else cv2.rotate(frame, rotation)
+        h, w = view.shape[:2]
+        detector.setInputSize((w, h))
+        faces = detector.detect(view)[1]
+        if faces is None:
+            continue
+        for face in faces:
+            x, y, bw, bh = map(float, face[:4])
+            left, top, right, bottom = x / w, y / h, (x + bw) / w, (y + bh) / h
+            if rotation == cv2.ROTATE_90_CLOCKWISE:
+                left, top, right, bottom = top, 1 - right, bottom, 1 - left
+            elif rotation == cv2.ROTATE_90_COUNTERCLOCKWISE:
+                left, top, right, bottom = 1 - bottom, left, 1 - top, right
+            boxes.append((left, top, right, bottom))
+    return boxes
+
+
+def detector():
+    import cv2
+
+    from ..common.paths import BUNDLED_YUNET
+
+    return cv2.FaceDetectorYN_create(
+        str(BUNDLED_YUNET), "", (320, 320), 0.72, 0.3, 5000
+    )
+
+
+def shot_faces(folder, moment):
+    """Sample the selected interval locally. Never store face crops or identities."""
+    import cv2
+
+    from ..discovery.index import read
+
+    root = read(folder / "settings.json", {}).get("input")
+    if not root:
+        return []
+    root = Path(root).resolve()
+    path = root / moment["file"]
+    if path.resolve() != path or not path.is_relative_to(root):
+        raise Hold("unsafe_reference")
+    if not path.is_file():
+        return []
+    capture = cv2.VideoCapture(str(path))
+    boxes = []
+    try:
+        model = detector()
+        for fraction in (0.05, 0.35, 0.72, 0.94):
+            at = moment["start"] + fraction * (moment["end"] - moment["start"])
+            capture.set(cv2.CAP_PROP_POS_MSEC, at * 1000)
+            ok, frame = capture.read()
+            if ok:
+                boxes.extend(face_boxes(frame, model))
+    finally:
+        capture.release()
+    return boxes
+
+
+def protect_faces(center, fraction, vertical, boxes):
+    """Prefer whole faces, then breathing room, then the existing composition."""
+    if not boxes or fraction >= 0.999:
+        return center, 1.0
+    half = fraction / 2
+    axis = int(vertical)
+    intervals = [(max(0, b[axis]), min(1, b[axis + 2])) for b in boxes]
+
+    def clamp(x):
+        return max(half, min(1 - half, x))
+
+    windows = []
+    candidates = {clamp(center)}
+    for a, b in intervals:
+        margin = min(fraction * 0.16, (b - a) * 1.45)
+        lo = max(0, a - margin)
+        hi = min(1, b + margin)
+        windows.append((lo, hi))
+        for x in (b - half, a + half, hi - half, lo + half, (a + b) / 2):
+            candidates.add(clamp(x))
+
+    def rank(x):
+        def count(spans):
+            return sum(x - half <= a + 1e-8 and b <= x + half + 1e-8 for a, b in spans)
+
+        visible = sum(max(0, min(b, x + half) - max(a, x - half)) for a, b in intervals)
+        return count(intervals), count(windows), round(visible, 7), -abs(x - center), -x
+
+    best = max(candidates, key=rank)
+    return best, rank(best)[0] / len(intervals)
+
+
 def compare(folder, edit, data, sources):
     scores = {"portrait": 0.0, "landscape": 0.0}
     positions = {}
@@ -105,11 +204,15 @@ def compare(folder, edit, data, sources):
         images = samples(folder, moment, data["sources"][moment["file"]])
         seconds = moment["end"] - moment["start"]
         total += seconds
-        values, anchors = score_shot(images, width, height, shot)
+        values, anchors = score_shot(
+            images, width, height, shot, boxes=shot_faces(folder, moment)
+        )
         for mode, value in values.items():
             scores[mode] += seconds * value
             if mode in anchors:
                 positions[mode, mid] = anchors[mode]
+                if (mode, "end") in anchors:
+                    positions[mode, mid, "end"] = anchors[mode, "end"]
     return {
         mode: round(value / total, 5) if total else 0 for mode, value in scores.items()
     }, positions
@@ -175,13 +278,19 @@ def resolve(folder, edit, data, sources, beats, request=None):
             continue
         if (mode, mid) in positions:
             key, center = positions[mode, mid]
-            shot.setdefault(key, center)
+            shot[key] = center
+            if (
+                key == "center"
+                and "end_center" in shot
+                and (mode, mid, "end") in positions
+            ):
+                shot["end_center"] = positions[mode, mid, "end"]
         shot.pop("vista", None)
         shot["full_frame"] = True
     return {"orientation": mode, "crop_scores": scores}
 
 
-def score_shot(images, width, height, shot, aspect=16 / 9):
+def score_shot(images, width, height, shot, aspect=16 / 9, *, boxes=()):
     scores, positions = {}, {}
     ratio = width / height
     for mode, target in (("portrait", 1 / aspect), ("landscape", aspect)):
@@ -194,7 +303,17 @@ def score_shot(images, width, height, shot, aspect=16 / 9):
             raise Hold("invalid_scenario_recipe")
         fraction = min(target / ratio, ratio / target)
         score, center = crop_score(images, fraction, vertical, anchor)
-        scores[mode] = score
+        center, coverage = protect_faces(center, fraction, vertical, boxes)
+        if boxes and fraction < 0.999:
+            score, _ = crop_score(images, fraction, vertical, center)
+            if not vertical and "end_center" in shot:
+                end = shot["end_center"]
+                if not isinstance(end, (int, float)) or not 0 <= end <= 1:
+                    raise Hold("invalid_scenario_recipe")
+                positions[mode, "end"] = protect_faces(end, fraction, vertical, boxes)[
+                    0
+                ]
+        scores[mode] = score * coverage
         if fraction < 0.999:
             positions[mode] = (key, center)
     return scores, positions

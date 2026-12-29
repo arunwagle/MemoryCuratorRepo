@@ -33,6 +33,8 @@ Read [the editorial targets, local music library and review checks](LONG_FORM.md
 
 Each daily, individually selected or custom reel gets its own canvas. Two reels from the same day can use different formats. No prompt is needed. Review compares portrait and landscape crops for each selected interval. It weights retained motion (45%), image detail (30%) and picture area (25%) by screen time. With no preview frames it uses area alone. Missing dimensions cast no vote. A tie favors portrait. These scores estimate visual coverage. Inspect faces, hands, action and landmarks in the actual draft.
 
+For each selected shot the bundled YuNet detector checks four local video samples upright and sideways. Framing moves crop centers and pan endpoints to include whole detected faces with room around them. When several faces cannot fit together, the fraction of face detections retained reduces the score for that orientation. No identities or face images are saved. Inspect fast movement, occlusions and groups in the draft because sampling can miss faces.
+
 The renderer fills the screen with the original picture and preserves its proportions. Use normalized `center` and `end_center` for a horizontal pan or `center_y` for a vertical crop. Review checks all four edges of every reel frame for solid black strips, ignoring dark fades. A detected strip blocks delivery for review. Delivery checks the exact planned dimensions for each file.
 
 Use `--request "a landscape reel of pushups"` or `--request "a vertical reel of pushups"` to specify a format. Without an explicit request, an editor can override the choice with a boolean `landscape` in the corresponding `reels/*/edit.json`. Omit that key to keep automatic selection when revising the shots.
