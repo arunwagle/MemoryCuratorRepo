@@ -1,0 +1,34 @@
+name: Linux private studio
+on:
+  push:
+    branches: [feature/linux-v2, main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: linux-studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Verify locked Linux inputs and exercise native services
+        run: |
+          set -eu
+          uname -sm
+          nproc
+          df -h "$RUNNER_TEMP"
+          python -IB scripts/linux_inputs.py "$RUNNER_TEMP/cache"
+          python -IB scripts/build_local_bundle.py linux-x86_64 --cache "$RUNNER_TEMP/cache" --output "$RUNNER_TEMP/bundle" --probe
