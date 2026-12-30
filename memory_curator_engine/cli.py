@@ -123,6 +123,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers = parser.add_subparsers(dest="command")
     subparsers.add_parser("estimate", help="Price projected or measured API token counts from JSON on stdin")
+    usage = subparsers.add_parser("usage", help="Query local PostgreSQL for production costs")
+    usage.add_argument("--backfill", action="store_true", help="Import completed Studio usage from this checkout")
+    usage.add_argument("question", nargs="?", default="last", help="Ask about a run ID, edition, day or month")
     cleanup = subparsers.add_parser("cleanup", help="Preview abandoned private studio scratch")
     cleanup.add_argument("--apply", action="store_true", help="Remove eligible scratch directories")
     local = subparsers.add_parser("local", help="Manage the private local runtime")
@@ -142,7 +145,10 @@ def build_parser() -> argparse.ArgumentParser:
             sub.add_argument("--approve-increase", action="store_true")
             sub.add_argument("--run-id")
             sub.add_argument("--run-budget-cents", type=int)
+    from memory_curator_engine.studio.forecast import add_options
+
     create = subparsers.add_parser("create", help="Build albums, reels, a timeline, a documentary and a private Time Capsule from a folder")
+    add_options(create)
     create.add_argument("folder", nargs="?", type=Path, default=Path.cwd())
     create.add_argument("--request", help="One natural-language product or themed Instagram reel (private studio)")
     create.add_argument("--reel", type=int, help="One numbered recipe with --only reels (private studio)")
@@ -601,13 +607,17 @@ def main() -> int:
     if command == "estimate":
         from memory_curator_engine.studio.token_cost import main as estimate
         return estimate()
-    if command in ("cleanup", "transcribe", "speech-review", "audio-preview", "footage-review", "preferences"):
+    if command in ("usage", "cleanup", "transcribe", "speech-review", "audio-preview", "footage-review", "preferences"):
         from memory_curator_engine.operations import host
         launcher = Path(__file__).resolve().parents[1] / "scripts/private_studio.py"
         if not host.supported() or not launcher.is_file():
             parser.error(f"{command} requires a trusted supported checkout")
         cmd = ["/usr/bin/python3", "-IB", str(launcher), command]
-        if command == "cleanup":
+        if command == "usage":
+            cmd.append("--question=" + args.question)
+            if args.backfill:
+                cmd.append("--backfill")
+        elif command == "cleanup":
             if args.apply:
                 cmd.append("--apply")
         else:
@@ -641,6 +651,7 @@ def main() -> int:
 
         from memory_curator_engine.operations import host
         checkout = Path(__file__).resolve().parents[1]
+        from memory_curator_engine.studio.forecast import options
         launcher = checkout / "scripts/private_studio.py"
         if (host.target() is not None
                 and (project_root == checkout or Path(sys.prefix).resolve() == checkout / ".venv")
@@ -656,7 +667,10 @@ def main() -> int:
                 cmd += ["--reel", str(args.reel)]
             if args.stage or args.plan_only:
                 cmd += ["--stage", args.stage or "plan"]
+            cmd.extend(options(args))
             return subprocess.run(cmd, check=False).returncode
+        if any(options(args)):
+            parser.error("Production estimates require a trusted studio checkout")
         if getattr(args, "request", None) is not None:
             parser.error("--request requires a trusted studio checkout")
         if getattr(args, "reel", None) is not None:

@@ -37,9 +37,7 @@ def estimate(data):
         raise ValueError("missing_usage")
     cap = count(data.get("budget_cents", DEFAULT_RUN_CENTS))
     other = count(data.get("other_api_nano_usd", 0))
-    lines = []
-    total = 0
-    input_count = output_count = 0
+    groups = []
     for request in requests:
         model = request["model"]
         if model not in RATES or request.get("service_tier", "default") not in (
@@ -65,10 +63,19 @@ def estimate(data):
         output = count(usage["output_tokens"])
         if cached > incoming:
             raise ValueError("invalid_cached_input")
+        groups.append((model, incoming, cached, output, incoming > 272000, basis))
+    return price_groups(groups, cap, other)
+
+
+def price_groups(groups, cap, other):
+    """Price counts grouped by the original request tier, never by the sum of a run."""
+    lines = []
+    total = input_count = output_count = 0
+    for model, incoming, cached, output, long, basis in groups:
         input_count += incoming
         output_count += output
-        long = incoming > 272000
         rates = RATES[model][int(long)]
+        before = total
         costs = {}
         for name, tokens, rate in zip(
             ("input", "cached_input", "output"),
@@ -87,6 +94,7 @@ def estimate(data):
                 "basis": basis,
                 "context": "long" if long else "short",
                 "items": costs,
+                "cost_nano_usd": total - before,
             }
         )
     combined = total + other

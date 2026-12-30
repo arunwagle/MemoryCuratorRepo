@@ -274,23 +274,47 @@ def validate(base, raw):
     return runtime / "python/bin/python3.12"
 
 
-def show_private_cost(product, edition):
-    """The private production policy permits no paid tokens or automatic egress."""
-    from memory_curator_engine.intent import ALBUM_FILES, PRODUCTS
+def review_cost(args, route, model, samples):
+    from memory_curator_engine.studio.forecast import decision, forecast, summary
+    from memory_curator_engine.studio.run_budget import DEFAULT_RUN_CENTS
 
-    scopes = [ALBUM_FILES[edition]] if edition else ([product] if product else PRODUCTS)
-    print(
-        "Local processing only. New API charges by product:",
-        file=sys.stderr,
-    )
-    for name in scopes:
-        print(f"  {name}: $0.00", file=sys.stderr)
-    print(
-        "Local API subtotal: $0.00. Separate transcription requires a quote.\n"
-        "All-in cost unavailable if an external assistant is used. Its charges are outside the API cap.",
-        file=sys.stderr,
-        flush=True,
-    )
+    try:
+        report = forecast(
+            args.folder,
+            product=args.only,
+            request=route,
+            reel=args.reel,
+            model=args.pricing_model,
+            host_model=model,
+            samples=samples,
+            rerender=args.rerender,
+            review_model=args.review_model,
+            budget_cents=DEFAULT_RUN_CENTS
+            if args.budget_cents is None
+            else args.budget_cents,
+            other_api_cents=args.other_api_cents or 0,
+            revisions=args.extra_edits or 0,
+        )
+        status = decision(report, args.approve_quote)
+    except (ValueError, OSError, OverflowError) as exc:
+        print(
+            json.dumps(
+                {
+                    "state": "held",
+                    "reason": str(exc)
+                    if isinstance(exc, ValueError)
+                    else "inventory_unavailable",
+                    "decision": "cost_unknown",
+                    "paid_execution_enabled": False,
+                }
+            )
+        )
+        return 3
+    print(summary(report, status), file=sys.stderr, flush=True)
+    if args.quote_only or status == "approve_increase_or_abort":
+        print(json.dumps(report))
+        return 0 if args.quote_only else 3
+    return None
 
 
 def main():
@@ -305,6 +329,7 @@ def main():
             "doctor",
             "cleanup",
             "estimate",
+            "usage",
             "audio-preview",
             "speech-review",
             "footage-review",
@@ -351,7 +376,24 @@ def main():
         action="store_true",
         help="Remove abandoned studio scratch with cleanup",
     )
+    from memory_curator_engine.studio.forecast import add_options, has_options
+
+    parser.add_argument(
+        "--question", help="Usage report for a run ID, last run, daily or monthly costs"
+    )
+    parser.add_argument(
+        "--backfill",
+        action="store_true",
+        help="Match prior Codex deliveries from this checkout",
+    )
+    add_options(parser)
     args = parser.parse_args()
+    if (args.question is not None or args.backfill) and args.action != "usage":
+        parser.error("--question and --backfill require usage")
+    if has_options(args) and args.action not in ("create", "draft", "deliver"):
+        parser.error("Production estimates require create, draft or deliver")
+    if args.quote_only and args.approve_quote is not None:
+        parser.error("Quote previews cannot approve an increase")
     if args.action == "estimate":
         from memory_curator_engine.studio.token_cost import main as estimate
 
@@ -363,7 +405,7 @@ def main():
     if args.action == "cleanup" and (args.archive or args.only):
         parser.error("cleanup accepts only --apply")
     intent = None
-    edition = None
+    route = None
     if args.request is not None:
         from memory_curator_engine.intent import resolve
 
@@ -374,7 +416,6 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
         args.only = route["product"]
-        edition = route.get("edition")
         args.reel = route.get("reel")
         if "topic" in route or "edition" in route:
             intent = "intent=" + json.dumps(route)
@@ -426,11 +467,18 @@ def main():
         )
     ) != bool(args.folder) or (args.only and not args.folder):
         parser.error(f"Supply a folder for {args.action}")
-    if args.action in ("create", "draft"):
-        show_private_cost(args.only, edition)
-    os.umask(0o077)
     home = Path.home().resolve()
     root = host.studio_home(home)
+    additions = []
+    if args.action in ("create", "draft", "deliver", "usage"):
+        from memory_curator_engine.studio.usage_history import history
+
+        model, samples, additions = history(root, backfill=args.backfill)
+    if args.action in ("create", "draft", "deliver"):
+        result = review_cost(args, route, model, samples)
+        if result is not None:
+            return result
+    os.umask(0o077)
     parent = root.parent
     if args.action == "cleanup" and not os.path.lexists(root):
         print(json.dumps(scratch.sweep(root, apply=args.apply)))
@@ -480,7 +528,7 @@ def main():
             or args.folder == HERE.parent
         ):
             parser.error("Choose a separate collection directory")
-    if args.action == "doctor" and not base.exists():
+    if args.action in ("doctor", "usage") and not base.exists():
         print('{"profile":"private-source","state":"absent"}')
         return 3
     parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -491,7 +539,7 @@ def main():
         if args.action == "cleanup":
             print(json.dumps(scratch.sweep(root, apply=args.apply)))
             return 0
-        if args.action != "doctor":
+        if args.action not in ("doctor", "usage"):
             report = scratch.sweep(root, apply=True)
             if report["removed"] or report["skipped"]:
                 print("Scratch cleanup:", json.dumps(report), file=sys.stderr)
@@ -501,6 +549,30 @@ def main():
                 raise ValueError("no_private_draft")
             provision(root, raw, items, args.archive)
         python = validate(private(base), raw)
+        if additions or args.action == "usage":
+            runner = "import sys;sys.path.insert(0,sys.argv.pop(1));from memory_curator_engine.studio.usage_db import main;sys.exit(main())"
+            with scratch.temporary(root) as (directory, lease):
+                answer = subprocess.run(
+                    [python, "-I", "-B", "-c", runner, HERE.parent, base],
+                    cwd=base,
+                    env={**ENV, "HOME": str(home), "TMPDIR": str(directory)},
+                    input=json.dumps(
+                        {
+                            "samples": additions,
+                            "question": (args.question or "last")
+                            if args.action == "usage"
+                            else None,
+                        }
+                    ).encode(),
+                    pass_fds=(lock, lease),
+                    check=False,
+                )
+            if not answer.returncode:
+                from memory_curator_engine.studio.usage_history import retire
+
+                retire(root)
+            if answer.returncode or args.action == "usage":
+                return answer.returncode
         if not args.folder:
             print(
                 json.dumps(
@@ -515,7 +587,7 @@ def main():
             return 0
 
         # Keep the lease alive if the launcher exits before its child.
-        def run_child(command, *, env, cwd, check):
+        def run_child(command, *, env, cwd, check, capture=False):
             parent = cwd if args.action == "audio-preview" else root
             with scratch.temporary(parent) as (directory, lease):
                 return subprocess.run(
@@ -523,6 +595,7 @@ def main():
                     env={**env, "TMPDIR": str(directory)},
                     cwd=cwd,
                     check=check,
+                    stdout=subprocess.PIPE if capture else None,
                     pass_fds=(lock, lease),
                 )
 
@@ -666,7 +739,27 @@ sys.exit(main())
             env={**ENV, "HOME": str(home)},
             cwd=base,
             check=False,
+            capture=True,
         )
+        if result.stdout:
+            if result.returncode == 0 and action in (
+                "plan",
+                "review",
+                "draft",
+                "create",
+                "finish",
+                "deliver",
+            ):
+                from memory_curator_engine.studio.usage_history import register
+
+                try:
+                    register(root, result.stdout, single=action == "create")
+                except (ValueError, OSError, KeyError, TypeError):
+                    print(
+                        "Usage link unavailable. Delivery status is unchanged.",
+                        file=sys.stderr,
+                    )
+            sys.stdout.write(result.stdout.decode("utf8"))
         return result.returncode
     finally:
         os.close(lock)

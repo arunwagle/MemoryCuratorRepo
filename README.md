@@ -18,7 +18,9 @@ $memory-curator Create just a photo album from "/path/to/my/trip".
 
 On the first request, MemoryCurator downloads and verifies its dependencies automatically. You can skip Terminal and project configuration. Allow at least 5 GiB of free space plus room for drafts. Check the [Mac](docs/v2/PRIVATE_MAC.md) or [Linux](docs/v2/PRIVATE_LINUX.md) requirements if needed.
 
-The skill compares [projected token and API costs](docs/v2/AUDIO.md#token-pricing) with a **$10 default budget per run**. At or below the cap, no extra budget approval is needed. Above it, choose whether to increase the budget, reduce scope or abort. If the assistant’s cost is unknown, the skill asks before proceeding with only the known API costs capped. Sending audio still requires permission.
+Before production, the skill shows a [whole-run estimate](docs/v2/AUDIO.md#what-a-prompt-costs) for assistant tokens and additional API charges. The default budget is **$10 per run**. If the planning allowance exceeds it, production pauses for a budget increase or cancellation. When the assistant model is unknown, a clearly labeled reference model supplies the estimate. Sending audio always requires separate permission.
+
+Ask **“What did my last MemoryCurator run cost?”** or **“Show my monthly usage.”** [Local PostgreSQL history](docs/v2/AUDIO.md#usage-history-and-calibration) groups measured tokens by run, date and model. Future estimates learn from comparable completed production turns. Missing history stays unpriced.
 
 ## Prompts to try
 

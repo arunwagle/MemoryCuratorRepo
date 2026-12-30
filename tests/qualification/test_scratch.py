@@ -133,11 +133,14 @@ with temporary(sys.argv[1]) as (path, fd):
         (self.root / "installation").mkdir(mode=0o700)
         collection = self.home / "trip"
         collection.mkdir()
+        (collection / "trail.jpg").touch()
         dirs = []
 
         def child(*args, **kwargs):
-            self.assertIn("Highlights.pdf: $0.00", sys.stderr.getvalue())
-            self.assertNotIn("reels:", sys.stderr.getvalue())
+            self.assertIn("Whole-run estimate $", sys.stderr.getvalue())
+            self.assertIn("Highlights.pdf  $", sys.stderr.getvalue())
+            self.assertNotIn("Whole-run estimate $0.00", sys.stderr.getvalue())
+            self.assertNotIn("reels  $", sys.stderr.getvalue())
             path = Path(kwargs["env"]["TMPDIR"])
             self.assertEqual(path.parent, self.root)
             self.assertTrue(path.is_dir())

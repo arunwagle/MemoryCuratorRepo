@@ -4,9 +4,52 @@
 
 ## What a prompt costs
 
-**The default budget is $10 per run.** The skill compares the projected cost of assistant work and new API calls with that cap. At or below the cap it proceeds without another budget question. Above it, the skill asks whether to increase the budget, reduce scope or abort. It pauses if the full estimate is unknown. Separate permission is always required to upload audio.
+**The default budget is $10 per run.** Check the full production offline before setup or rendering. Use the same product arguments as the intended production.
 
-The launcher enforces the approved transcription cap. An external assistant controls its own usage and billing. The skill can pause work between stages, but it cannot stop a host from charging for a turn already in progress. If the host does not expose enough information to bound its cost, choose whether to proceed with only direct API charges capped or abort.
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py create "/path/to/trip" --request "a reel of pushups" --quote-only
+```
+
+The human summary goes to stderr. The JSON report on stdout includes each projected call, stage, input and output quantities, rates, costs, forecast and decision. Use `expected` for the estimate and `planning_upper` for approval. Both cover planning through delivery. Rechecking the same forecast at each stage does not create three costs.
+
+| Setting | Meaning |
+|---|---|
+| `--pricing-model MODEL` | Price the expected assistant model. The default is the observed Codex model when supported, then a labeled GPT-6.3 Astra reference if no model ID is available. |
+| `--review-model MODEL` | Use a separate model for source inspection and final review. |
+| `--other-api-cents N` | Include other provider reservations and new upper quotes once, rounded up to whole cents. |
+| `--rerender` | Match prior rerenders of reviewed edits separately from first productions. |
+| `--extra-edits N` | Include additional edit and review passes, reusing the initial inventory. |
+| `--budget-cents N` | Set the whole-run threshold. Increasing the default requires confirmation. |
+| `--approve-quote ID` | After explicit approval, repeat the production command without `--quote-only` and with this exact ID. |
+
+The launcher recomputes the forecast before production. An over-budget run exits with status 3 before setup. Approve the displayed increase or abort. Equality passes. Carry the same arguments and approved quote ID through each stage. A changed source inventory, subject, product, rate or edit count invalidates that confirmation. An approval is a local CLI confirmation, not an account permission or authority to upload media.
+
+### How to interpret the forecast
+
+[Workload assumptions](../../memory_curator_engine/studio/forecast.py) are initial heuristics. They count planning once, allow 80 input tokens per photo and 320 per video for compact source review, and add product-specific allowances for editorial work, tool results and checks. A focused reel still requires examining all candidate videos. Every extra review batch carries 8,000 input tokens of repeated context. The planning allowance increases projected input and output by 50% before batching to allow for retries and longer exchanges. Additional provider fees are added once at their quoted upper amount. Comparison rounds up to cents only after summation.
+
+The starting estimate uses the offline [standard pricing snapshot](https://developers.openai.com/api/docs/pricing) without cache discounts. Historical calibration uses observed cached token counts. The planning allowance remains at least as high as the uncalibrated allowance. It is a forecast, not a guaranteed ceiling. Models specified here change the estimate only. Unknown explicit model IDs stop the run. A direct command with no assistant can incur no token charge even though the forecast shows an assistant-guided equivalent. The local renderer itself has no API fee. Replace estimates with provider usage when available. Codex account billing remains external.
+
+For paid audio, continue to use the separate run ID and reservation ledger below. Limit the audio cap to `planning_upper.non_token_cap_cents` under the approved budget. When a higher quote has been approved, recalculate the available cents from the approved amount less the rounded-up token allowance. The production estimator does not issue audio grants or automatically import the audio ledger.
+
+## Usage history and calibration
+
+Ask “What did my last run cost?”, “How much was Edition 08?” or “Show my daily and monthly usage.” The skill queries the local database without rendering. Command-line examples follow.
+
+```sh
+/usr/bin/python3 -IB scripts/private_studio.py usage --question "last"
+/usr/bin/python3 -IB scripts/private_studio.py usage --question "cost of run 8f998863"
+/usr/bin/python3 -IB scripts/private_studio.py usage --question "daily 2026-12"
+/usr/bin/python3 -IB scripts/private_studio.py usage --question "monthly"
+```
+
+Use `memory-curator usage "all"` for run IDs and editions. An ID prefix must contain at least eight hexadecimal characters and match one run. Editions can repeat across trips. Receipts without attributable usage appear under `unmetered_run_ids`. A null amount means there was no matched usage. Daily and monthly reports use local response dates and count only matched deliveries. Provider charges, subscriptions and unrelated work outside production turns are excluded.
+
+The run ID is the delivered Studio operation UUID. Each delivery gets at most one tenant-scoped `assistant-usage-v1` event in PostgreSQL. It records fresh, cached and output counts by model, context tier and local date with the rates used for the API-equivalent calculation. Reasoning is already included in output. No prompts, images, file paths or raw chat logs go into the usage event. A private local projection lets quote previews run without starting PostgreSQL.
+
+Codex reports final counters after its turn ends. The next production or usage lookup reconciles the linked session against finished Studio deliveries. Quote previews can read completed observations without writing. The importer checks response totals, ignores unfinished or ambiguous turns and deduplicates repeated deliveries. It uses the active Codex session and sessions linked by the launcher. To check older sessions explicitly, run `memory-curator usage --backfill "all"`. This considers only session headers matching this checkout and requires structured Studio results and local receipts. Unsupported or missing telemetry stays unpriced. A historical turn can include implementation or other work accompanying the edit. These are whole-turn equivalents, not account invoices.
+
+The [forecast](../../memory_curator_engine/studio/forecast.py) uses up to 20 recent matching runs. It matches product, focused reel status, first edit versus rerender, model set and photo/video counts within 25%. It blends measured token counts with two heuristic runs of prior weight. As observations accumulate the prior has less influence. Stage costs apportion the estimate according to each stage's original weight within that model. They are estimates because telemetry exposes turns rather than individual editorial stages. Multi-pass forecasts with explicit extra edits use the workload assumptions. Compare actual usage on later runs to judge accuracy.
 
 ## Token pricing
 
