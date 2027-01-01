@@ -8,7 +8,9 @@ A trusted checkout runs the [MemoryCurator skill](../../.agents/skills/memory-cu
 
 ## First run
 
-Use a non-root account on x86-64 Ubuntu with glibc 2.35 or newer, Python 3.10+, curl, tar, OpenSSL, libseccomp2, procfs and a kernel with Landlock ABI 3 or newer enabled. Ubuntu 22.04 with an older kernel may need a kernel update. Use a private home with no group or public write access. Allow at least four available CPUs, 8 GiB RAM and 5 GiB free for setup. Rendering needs additional space. A full-length film can reserve over 40 GiB.
+Use a non-root account on x86-64 Ubuntu 22.04, 24.04 or 26.04 LTS with glibc 2.35 or newer, Python 3.10+, curl, tar, OpenSSL, libseccomp2, procfs and a kernel with Landlock ABI 3 or newer enabled. Ubuntu 22.04 with an older kernel may need a kernel update. Use a private home with no group or public write access. Allow at least four available CPUs, 8 GiB RAM and 5 GiB free for setup. Rendering needs additional space. A full-length film can reserve over 40 GiB.
+
+On Ubuntu 26.04 the system Python 3.14 launches setup. The studio uses its own pinned Python 3.12 for media processing. Leave the system interpreter in place.
 
 From the checkout, run the skill with your collection path or use the following command.
 

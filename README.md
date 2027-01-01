@@ -116,7 +116,7 @@ The studio automatically removes its managed scratch files. After an interrupted
 If the first run fails, check your system prerequisites.
 
 - [Apple Silicon Mac](docs/v2/PRIVATE_MAC.md) requires macOS 14 or newer and Apple’s command line tools. If missing, run `xcode-select --install`. The first download is about 343 MB.
-- [Ubuntu Linux](docs/v2/PRIVATE_LINUX.md) requires a regular account on 22.04 or 24.04 x86-64, Python 3.10+, curl, tar, OpenSSL, libseccomp2 and Landlock ABI 3 or newer. The first download is about 411 MB.
+- [Ubuntu Linux](docs/v2/PRIVATE_LINUX.md) requires a regular account on 22.04, 24.04 or 26.04 x86-64, Python 3.10+, curl, tar, OpenSSL, libseccomp2 and Landlock ABI 3 or newer. The first download is about 411 MB.
 
 Both commands below are optional. Run them from the repository folder in Terminal on either platform.
 

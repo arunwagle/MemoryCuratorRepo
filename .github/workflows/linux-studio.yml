@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04]
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -28,6 +28,11 @@ jobs:
         run: |
           set -eu
           uname -sm
+          . /etc/os-release
+          test "ubuntu-$VERSION_ID" = "${{ matrix.os }}"
+          /usr/bin/python3 --version
+          getconf GNU_LIBC_VERSION
+          /usr/bin/python3 -B -m unittest discover -s tests/integration -p test_host.py
           nproc
           df -h "$RUNNER_TEMP"
           python -IB scripts/linux_inputs.py "$RUNNER_TEMP/cache"
