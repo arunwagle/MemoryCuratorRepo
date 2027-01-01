@@ -97,8 +97,11 @@ class LegacyContracts(LocalCase):
             self.invoke("reel-builder", "--trip", work.name, "--recipe", recipe),
         )
         self.assertFalse((recipe.parent / "reel.mp4").exists())
-        doc = read(work / "documentaries.json")
+        self.assertFalse((work / "documentaries.json").exists())
+        film = self.plan("documentary")
+        self.assertNotEqual(work, film)
+        doc = read(film / "documentaries.json")
         self.invoke(
-            "documentary-builder", "--trip", work.name, "--story", doc["selected"]
+            "documentary-builder", "--trip", film.name, "--story", doc["selected"]
         )
-        self.assertTrue(list(work.glob("documentaries/*/plan.json")))
+        self.assertTrue(list(film.glob("documentaries/*/plan.json")))

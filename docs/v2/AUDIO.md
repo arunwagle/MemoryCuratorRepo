@@ -12,15 +12,15 @@
 
 The human summary goes to stderr. The JSON report on stdout includes each projected call, stage, input and output quantities, rates, costs, forecast and decision. Use `expected` for the estimate and `planning_upper` for approval. Both cover planning through delivery. Rechecking the same forecast at each stage does not create three costs.
 
-| Setting | Meaning |
-|---|---|
+| Setting                 | Meaning                                                                                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--pricing-model MODEL` | Price the expected assistant model. The default is the observed Codex model when supported, then a labeled GPT-6.3 Astra reference if no model ID is available. |
-| `--review-model MODEL` | Use a separate model for source inspection and final review. |
-| `--other-api-cents N` | Include other provider reservations and new upper quotes once, rounded up to whole cents. |
-| `--rerender` | Match prior rerenders of reviewed edits separately from first productions. |
-| `--extra-edits N` | Include additional edit and review passes, reusing the initial inventory. |
-| `--budget-cents N` | Set the whole-run threshold. Increasing the default requires confirmation. |
-| `--approve-quote ID` | After explicit approval, repeat the production command without `--quote-only` and with this exact ID. |
+| `--review-model MODEL`  | Use a separate model for source inspection and final review.                                                                                                    |
+| `--other-api-cents N`   | Include other provider reservations and new upper quotes once, rounded up to whole cents.                                                                       |
+| `--rerender`            | Match prior rerenders of reviewed edits separately from first productions.                                                                                      |
+| `--extra-edits N`       | Include additional edit and review passes, reusing the initial inventory.                                                                                       |
+| `--budget-cents N`      | Set the whole-run threshold. Increasing the default requires confirmation.                                                                                      |
+| `--approve-quote ID`    | After explicit approval, repeat the production command without `--quote-only` and with this exact ID.                                                           |
 
 The launcher recomputes the forecast before production. An over-budget run exits with status 3 before setup. Approve the displayed increase or abort. Equality passes. Carry the same arguments and approved quote ID through each stage. A changed source inventory, subject, product, rate or edit count invalidates that confirmation. An approval is a local CLI confirmation, not an account permission or authority to upload media.
 
