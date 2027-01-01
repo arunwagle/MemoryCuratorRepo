@@ -10,7 +10,7 @@
 
 | Phase | Evidence                                                                                                                      |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------- |
-| L1    | Ubuntu 22.04 and 24.04 x86-64 jobs verify the pinned inputs and probe native tools.                                           |
+| L1    | Ubuntu 22.04, 24.04 and 26.04 x86-64 jobs verify the pinned inputs and probe native tools.                                    |
 | L2    | Host selection tests cover Apple Silicon, unsupported architectures and glibc limits.                                         |
 | L3    | A clean home exercises offline installation, installed file verification and reuse.                                           |
 | L4    | Private PostgreSQL, pgvector, migrations, Temporal and restart tests run on loopback.                                         |

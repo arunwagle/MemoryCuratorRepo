@@ -22,6 +22,7 @@ class Targets(unittest.TestCase):
             info.machine.return_value = "x86_64"
             for libc, result in [
                 (("glibc", "2.35"), True),
+                (("glibc", "2.43"), True),  # Ubuntu 26.04
                 (("glibc", "2.34"), False),
                 (("musl", "1.2"), False),
             ]:
