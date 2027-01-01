@@ -6,6 +6,8 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
+from ..operations.postgres_identity import Hold
+
 
 @contextmanager
 def session():
@@ -26,6 +28,8 @@ def session():
             if not line:
                 raise OSError("Media reader exited before returning a result")
             result = json.loads(line)
+            if "hold" in result:
+                raise Hold(result["hold"])
             if "error" in result:
                 raise ValueError(result["error"])
             return result["value"]
@@ -59,8 +63,14 @@ def serve():
                 value = None
             elif action == "transcribe" and transcribe is not None:
                 value = transcribe(Path(args[0]), None)
+            elif action == "check_movie":
+                from ..studio.framing import scan_movie
+
+                value = scan_movie(*args)
             else:
                 raise ValueError("Unexpected media request")
+        except Hold as exc:
+            response = {"hold": str(exc)}
         except (ImportError, RuntimeError, OSError, ValueError) as exc:
             response = {"error": f"{type(exc).__name__}: {exc}"}
         else:

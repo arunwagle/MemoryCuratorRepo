@@ -2,6 +2,7 @@
 
 import math
 import re
+import sys
 from pathlib import Path
 
 from ..operations.postgres_identity import Hold
@@ -329,6 +330,18 @@ def check_frame(frame):
 
 def check_movie(path):
     """Direct renders have no Studio assessment stage."""
+    if sys.platform == "darwin":
+        # OpenCV already runs in the renderer. Keep PyAV's FFmpeg in its worker.
+        from ..discovery.av_worker import session
+
+        with session() as request:
+            request("check_movie", str(Path(path).resolve()))
+    else:
+        scan_movie(path)
+
+
+def scan_movie(path):
+    """Decode every frame and fail closed on a partial scan."""
     import av
 
     with av.open(str(path)) as movie:

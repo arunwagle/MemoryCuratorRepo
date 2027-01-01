@@ -194,6 +194,7 @@ class ReelOrientation(unittest.TestCase):
 
     def test_one_frame_bar_blocks_daily_reel(self):
         from memory_curator_engine.studio.assess import visual
+        from memory_curator_engine.studio.framing import check_movie
 
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
@@ -207,6 +208,8 @@ class ReelOrientation(unittest.TestCase):
             )
             with self.assertRaisesRegex(Hold, "black_border_detected"):
                 visual(folder, {movie.name: movie}, reels=True)
+            with self.assertRaisesRegex(Hold, "black_border_detected"):
+                check_movie(movie)
 
     def test_legacy_builder_frames_before_naming_and_rendering(self):
         from types import SimpleNamespace
