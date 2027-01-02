@@ -1,0 +1,7 @@
+{
+  "api": 1,
+  "id": "memory-curator",
+  "name": "MemoryCurator",
+  "description": "Turn a collection into albums, reels, films or a searchable time capsule.",
+  "revision": "ee67cb03905c8b07deae02fb821813012e40bf4b"
+}

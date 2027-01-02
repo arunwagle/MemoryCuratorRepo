@@ -4,6 +4,8 @@ Turn a folder of photos and videos into a photo book, a reel about one moment, o
 
 [Quick start](#quick-start) · [Without Codex](#appendix-running-without-codex) · [Prompts](#prompts-to-try) · [Troubleshooting](#optional-troubleshooting) · [Agentic flow](#agentic-flow) · [Architecture](#how-v2-works) · [Documentation](docs/README.md) · [Releases](docs/release/README.md)
 
+For phone access on Ubuntu, install the optional [Personal Agent Runtime app](personal_agent/README.md). Choose a collection, type or speak a request, review any increase to the planning allowance and open verified results from your phone.
+
 ## Quick start
 
 **Download → Open in Codex → Prompt**

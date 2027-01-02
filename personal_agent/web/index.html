@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f1">
+  <title>MemoryCurator</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="/client.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="10" fill="#125d55"/>
+        <path d="M5 21c4 0 4-11 9-11s4 12 8 12c3 0 4-2 5-5M5 16c3 0 4 7 8 7s4-11 8-11c2 0 3 2 4 3" stroke="#fffbe8" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+      </svg>
+      <a href="/">All apps</a>
+    </div>
+    <span id="connection" role="status">Connecting</span>
+  </header>
+  <main>
+    <section class="cover" aria-labelledby="name">
+      <svg class="landscape" viewBox="0 0 560 225" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#f1d7a7"/><stop offset=".62" stop-color="#fff0ce"/>
+          </linearGradient>
+          <linearGradient id="sea" x2="0" y2="1">
+            <stop stop-color="#beddd0"/><stop offset="1" stop-color="#69a79e"/>
+          </linearGradient>
+          <linearGradient id="mist">
+            <stop stop-color="#f5e8cb"/><stop offset="1" stop-color="#f5e8cb" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="560" height="225" fill="url(#sky)"/>
+        <circle cx="418" cy="72" r="39" fill="#ed945d"/>
+        <path fill="#e8ab79" d="M168 146 295 69l15 5 37-23 60 57 19-9 42 47Z"/>
+        <path fill="#f8dab0" d="M310 74l37-23 36 34-34-20 4 10-19-8-16 13Z"/>
+        <path fill="#94b9ad" d="M220 140l78-56 73 23 29 22 56-42 31-9 79-63v124Z"/>
+        <path fill="#5a9389" d="M400 142q50-34 67-37c7-10 21-11 40-23l58-33v93ZM152 144l87-84 67 32 23 25 54 26Z"/>
+        <path fill="#277366" d="M193 145l87-50 85 46ZM428 143l60-19 46-25 35-10v56Z"/>
+        <path fill="url(#sea)" d="M0 143h560v82H0Z"/>
+        <path d="M390 148h58m-48 6h52m-64 6h39m-22 7h31m-47 8h35m-13 8h34m-51 8h26" fill="none" stroke="#fff1c2" stroke-width="2.7" stroke-linecap="round"/>
+        <path d="M453 225q20-30 74-47l36-23v70Z" fill="#175c56"/>
+        <path d="M491 203l14-32-7 3 9-23-4 1 7-27 9 29-4-2 10 24-7-3 13 33ZM521 199l11-34-6 4 11-29-6 3 10-40 11 41-5-3 13 32-8-5 13 35Z" fill="#175c56"/>
+        <path d="M471 43q7-2 10 3 1-6 8-7m-37-8q4 0 7 3 1-5 5-6" fill="none" stroke="#205651" stroke-width="2" stroke-linecap="round"/>
+        <path d="M360 181h29l-6 6h-16Z" fill="#8a4731"/>
+        <path d="M375 152v27h-13Z" fill="#fffef2"/>
+        <path d="M378 160v19h9Z" fill="#ffe2ad"/>
+        <rect width="342" height="225" fill="url(#mist)"/>
+      </svg>
+      <div class="caption">
+        <p class="eyebrow">Private studio</p>
+        <h1 id="name">MemoryCurator</h1>
+        <p>Your stories, in photos and film.</p>
+      </div>
+    </section>
+    <div class="dashboard" id="dashboard">
+      <section class="panel">
+        <h2>What would you like to make?</h2>
+        <form id="create">
+          <label for="collection">Collection</label><select id="collection"></select>
+          <label for="request">Your request</label>
+          <textarea id="request" rows="3" required maxlength="512" placeholder="Make a portrait reel of the waterfalls">Create a photo album</textarea>
+          <div class="voice">
+            <button type="button" id="mic" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3"/></svg>
+              <span id="mic-label">Speak &amp; send</span>
+            </button>
+            <button type="button" id="stop" hidden>Cancel</button>
+          </div>
+          <p id="voice-help" class="note">A final phrase submits a request. Your browser may send audio to its speech provider. Budget increases always need a tap.</p>
+          <p id="heard" role="status"></p>
+          <details><summary>Explore requests and examples</summary><div class="choices" id="choices"></div></details>
+          <label for="budget">Planning budget (USD)</label>
+          <input id="budget" type="number" min="0" max="10" step="0.01" value="10.00" inputmode="decimal" required>
+          <p class="note">We estimate the whole run first. Work starts within budget or pauses for your approval. This does not authorize paid processing or media uploads.</p>
+          <button type="submit" id="submit" disabled>Send request</button>
+          <p id="job-error" class="error" role="alert" hidden></p>
+        </form>
+      </section>
+      <section class="activity">
+        <div class="section-head"><h2 id="jobs-title">Your requests</h2><button id="refresh">Refresh</button></div>
+        <div id="jobs" aria-live="polite"></div>
+      </section>
+    </div>
+    <p id="network" role="alert" hidden></p>
+  </main>
+</body>
+</html>
